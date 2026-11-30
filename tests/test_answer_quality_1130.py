@@ -123,3 +123,33 @@ def test_each_part_gets_its_own_best_page(workspace):
     top = chat._ensure_sub_question_coverage([recall_a, recall_b], [recall_a, recall_b, revoke],
                                              {k: list(v) for k, v in order.items()})
     assert [c.id for c in top][:2] == ["r1", "v1"]
+
+
+# ------------------------------------------------------------------------------------------------ reactions
+@pytest.mark.parametrize("text", ["That is great", "that's very helpful, thanks", "great answer", "Wow, awesome",
+                                  "got it", "Makes sense", "You are amazing", "that's perfect thank you"])
+def test_a_reaction_to_the_answer_is_small_talk(text):
+    from backend.routing import intent as convo
+
+    history = [{"role": "user", "content": "who is your CEO?"},
+               {"role": "assistant", "content": "The CEO is named in the sources [S1]."}]
+    assert convo.is_acknowledgement(text)
+    assert convo.classify_message(text, history, llm=None).intent == convo.SMALL_TALK
+
+
+@pytest.mark.parametrize("text", ["That is not good", "is that good?", "That is great but how do I revoke?",
+                                  "what is great about blockchain", "helpful features of the product"])
+def test_questions_with_praise_words_are_not_reactions(text):
+    from backend.routing import intent as convo
+
+    assert not convo.is_acknowledgement(text)
+
+
+def test_that_is_great_after_an_answer_gets_a_friendly_reply(chat, public_user):
+    from backend.products import current_product
+
+    history = [{"role": "user", "content": "who is your CEO?"},
+               {"role": "assistant", "content": "The CEO is named in the sources [S1]."}]
+    resp = chat.answer("That is great", public_user, persist=False, history=history)
+    assert resp.answer == current_product().replies.acknowledged
+    assert "confirmed information" not in resp.answer

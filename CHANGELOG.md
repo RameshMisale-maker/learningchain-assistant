@@ -16,6 +16,9 @@ fixed since 27 Nov; 13 still fail - 5 scoring issues (correct answer marked down
 - **MA1:** each part of a two-part question counts as covered only when its own best page is in the context (the
   Recall page ranking second for "revoking" no longer hides the missing Revoke page).
 - **CF1:** rule 3 - when two sources give different rules and neither is newer, give both with their tags.
+- **Reactions:** "That is great", "that's very helpful", "great answer", "got it" are recognised as a
+  reaction to the last answer (`intent.PRAISE_RE`) and get the friendly acknowledgement instead of the "no confirmed
+  information" reply; questions that only contain such words ("That is great but how do I revoke?") still search.
 - Tests: tests/test_answer_quality_1130.py.
 
 ## 2026-11-27 - Evaluation 114/132 and fixes toward 132/132

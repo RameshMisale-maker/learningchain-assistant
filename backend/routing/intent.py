@@ -59,6 +59,16 @@ ACK_WORDS = {"ok", "okay", "okk", "k", "kk", "thanks", "thank you", "thank u", "
              "bye", "bye bye", "goodbye", "done", "ok thanks", "okay thanks", "ok thank you", "okay thank you",
              "ok bye", "okay bye", "thanks bye", "cool", "great", "fine", "sure", "alright", "all right", "noted"}
 _ACK_EMOJI = ("👍", "🙏", "😊", "🙂", "✅", "👌")   # thumbs up, folded hands, ...
+# a reaction to the last answer, not a new question: "that is great", "that's very helpful", "great answer",
+# "wow, awesome", "got it", "makes sense" (punctuation already removed; a negative "that is not good" does not match)
+PRAISE_RE = re.compile(
+    r"^(oh |wow |ok |okay |ah )?((that'?s|that s|that is|this is|it'?s|it s|it is|you are|you'?re|you re) )?"
+    r"((so|very|really|super|pretty|quite|truly) )?"
+    r"(great|good|nice|cool|awesome|amazing|perfect|excellent|helpful|useful|wonderful|fantastic|brilliant|"
+    r"clear|informative|superb|impressive|lovely|interesting)"
+    r"( (answer|reply|response|info|information|explanation|job|work|one))?( (thanks|thank you|thank u|thx))?$"
+    r"|^((that|this|it) (helps|helped|is what i needed|answers my question)|got it|understood|makes sense|"
+    r"well done|good job|great job|nice one)( (thanks|thank you|thank u|thx))?$")
 # "okay hello chatbot, Ramesh here", "hi, this is Ramesh", "hello bot I am Priya" - a greeting with an introduction
 _GREETING_INTRO = (
     r"^\s*(?:(?:ok(?:ay)?|so|well|hi+|hello+|hey+|helo|hai|namaste|good\s+(?:morning|afternoon|evening))[\s,!.]*)+"
@@ -299,6 +309,8 @@ def is_acknowledgement(text: str) -> bool:
     t = re.sub(r"(.)\1{2,}", r"\1", t)                              # "okkkk" -> "ok", "thanksss" -> "thanks"
     t = re.sub(r"\s+", " ", t).strip()
     words = t.split()
+    if words and len(words) <= 8 and PRAISE_RE.match(t):     # "that is great", "that's very helpful, thanks"
+        return True
     if not words or len(words) > 4:
         return False
     if t in ACK_WORDS or " ".join(dict.fromkeys(words)) in ACK_WORDS:   # "ok ok" -> "ok"
