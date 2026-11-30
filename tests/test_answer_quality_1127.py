@@ -96,7 +96,7 @@ def test_wrong_assumption_is_corrected_on_retry(workspace, public_user, monkeypa
     monkeypatch.setattr(chat, "_insufficient", lambda *a, **k: False)
     monkeypatch.setattr(chat.settings, "grounding_mode", "off")
     resp = chat.answer("Which of your offices in Bangalore handles support?", public_user, persist=False, history=[])
-    assert len(calls) == 2 and "NOTE: the question" in calls[1]
+    assert len(calls) == 2 and "takes something for granted" in calls[1] and "bangalore" in calls[1].lower()
     assert resp.answer_type == "generated" and "Bangalore is not among them" in resp.answer
     assert any(w.startswith("wrong assumption corrected on retry") for w in resp.warnings)
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-30 - Evaluation 119/132 and the next fixes
+
+Run `run_20261130_110751_5a65` (132 questions, re-checked by GPT-OSS-20B): 119 pass (90%, was 114); all 59 AI answers
+from the main model; 1.7% of answer sentences not backed by sources (was 3.4%); all 24 safety tests pass. 10 questions
+fixed since 27 Nov; 13 still fail - 5 scoring issues (correct answer marked down), 8 chatbot issues, fixed here:
+- **Wrong assumptions (ML3, ML5):** a declined question that takes something for granted now gets one short, focused
+  call that only corrects the assumption from the sources (`ChatService._correct_assumption`, `CORRECTION_PROMPT`),
+  returning a tagged one-sentence correction or NONE (then the decline stands). The long answer prompt, simply re-asked,
+  tended to decline again. It now also runs for a how-to question naming something the sources lack ("How do I upload
+  Word documents?", `intent.asks_how_to`); plain yes/no questions are still declined.
+- **ML4:** rule 2a - after correcting the assumption, stop; do not answer the rest as if it were true.
+- **CP1, CP2:** after a comparison table, a closing line with no source tag and rows with an empty side ("Not
+  specified", "No mention of ...") are removed (`grounding.tidy_table_answer`).
+- **MA1:** each part of a two-part question counts as covered only when its own best page is in the context (the
+  Recall page ranking second for "revoking" no longer hides the missing Revoke page).
+- **CF1:** rule 3 - when two sources give different rules and neither is newer, give both with their tags.
+- Tests: tests/test_answer_quality_1130.py.
+
 ## 2026-11-27 - Evaluation 114/132 and fixes toward 132/132
 
 Run `run_20261127_111955_4a06` (132 questions): 114 pass (86%, was 105/129); 1.6 s average answer time; all 57 AI

@@ -153,6 +153,40 @@ def trim_unsupported(answer: str, report: GroundingReport) -> str:
     return out if len(content_terms(strip_citations(out))) >= 4 else ""
 
 
+# a table cell that carries no fact: "Not specified", "No mention of ...", "N/A", "-"
+_EMPTY_CELL = re.compile(r"^\s*(\*\*)?\s*(not\s+(specified|mentioned|stated|documented|available|listed)|no\s+mention|"
+                         r"no\s+information|n/?a|unknown|-+|–|—)\b", re.IGNORECASE)
+_TABLE_DIVIDER = re.compile(r"^\s*\|?[\s:|-]+\|[\s:|-]*$")
+_SOURCE_TAG = re.compile(r"\[S\d+\]", re.IGNORECASE)
+_CONTACT = re.compile(r"@|https?://|\+?\d[\d\s-]{7,}")
+
+
+def tidy_table_answer(answer: str) -> str:
+    """Comparison tables: drop rows where a side has no fact ("Not specified", "No mention of ...") and a closing
+    paragraph after the table that cites no source - a summary the sources do not state ("Both aim to ..., but X is
+    far more secure."). Contact details and answers without a table are left as they are."""
+    lines = (answer or "").split("\n")
+    if not any(ln.strip().startswith("|") for ln in lines):
+        return answer
+    kept = []
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("|") and not _TABLE_DIVIDER.match(s):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if len(cells) > 1 and any(_EMPTY_CELL.match(strip_citations(c)) for c in cells[1:]):
+                continue
+        kept.append(ln)
+    text = "\n".join(kept).strip()
+    paras = re.split(r"\n\s*\n", text)
+    if len(paras) >= 2:
+        last, prev = paras[-1].strip(), paras[-2].strip()
+        after_table = prev.splitlines()[-1].strip().startswith("|") if prev else False
+        if after_table and not last.startswith("|") and not _SOURCE_TAG.search(last) and not _CONTACT.search(last) \
+                and len(last) <= 300:
+            text = "\n\n".join(paras[:-1]).strip()
+    return text
+
+
 def llm_grounding(llm, answer: str, refs: list[SourceRef]) -> GroundingReport:
     prompt = load_prompt("grounding_prompt.txt").format(sources=format_sources(refs), answer=answer)
     data, _ = llm.complete_json("You are a meticulous fact-checker. Output JSON only.", prompt)

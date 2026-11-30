@@ -157,6 +157,11 @@ never refusals, out-of-scope, account / escalation / clarification replies or se
 Grounding (27 Nov): other word forms of a source word count as found, and a single unsupported sentence is removed
 instead of replacing the answer with raw source text. A declined question that presupposes something ("Since ...",
 "Which of your offices in X") is retried once so the model corrects the assumption from the sources.
+Grounding (30 Nov): the retry is a short, focused correction call (`ChatService._correct_assumption`) that
+returns a one-sentence correction with a source tag or NONE; it also runs for a how-to question that names something
+the sources lack ("How do I upload Word documents?", `intent.asks_how_to`). After a comparison table, a closing line
+with no source tag and rows with an empty side ("Not specified") are removed (`grounding.tidy_table_answer`). For a
+two-part question, each part counts as covered only when its own best page is in the context.
 Opinion / comparison / worry questions that nothing documented answers ("any negatives?", "any alternative", "I assume
 lots of problems") get a reply to their point instead of the bare refusal sentence (`intent.opinion_kind`,
 product `replies.opinion_*`); it never claims that alternatives or problems do not exist.

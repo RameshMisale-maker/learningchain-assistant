@@ -205,6 +205,16 @@ def has_premise(text: str) -> bool:
     return bool(PREMISE_RE.search(text or ""))
 
 
+# "How do I upload <named file type> ...?" takes for granted that the named thing is supported
+HOW_TO_RE = re.compile(r"^\s*(how\s+(do|can|should|would|could)\s+(i|we|you|one|users?)\b|how\s+to\b|steps\s+to\b|"
+                       r"where\s+(do|can)\s+(i|we)\b)", re.IGNORECASE)
+
+
+def asks_how_to(text: str) -> bool:
+    """A how-to question ("How do I ...", "how to ...", "steps to ...")."""
+    return bool(HOW_TO_RE.search(text or ""))
+
+
 # "why?" / "why not?" / "how come?" - about the previous reply
 WHY_RE = re.compile(r"^\s*(but\s+)?(why|why\s+not|why\s+so|how\s+come|why\s+is\s+that|why\s+can'?t\s+you|"
                     r"why\s+won'?t\s+you|why\s+don'?t\s+you)\s*[?!.]*\s*$", re.IGNORECASE)

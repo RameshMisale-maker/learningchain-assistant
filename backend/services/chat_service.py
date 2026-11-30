@@ -19,14 +19,14 @@ from backend.common.timing import Timings, request_timings, stage
 from backend.db import repository
 from backend.generation.extractive import extractive_answer
 from backend.generation.grounding import (REFUSAL_TEXT, GroundingReport, cited_ids, is_refusal, lexical_grounding,
-                                          trim_unsupported,
+                                          tidy_table_answer, trim_unsupported,
                                           llm_grounding, normalize_citations, remove_invalid_citations,
                                           remove_unknown_urls, uncounted_numbers)
 from backend.generation.failover import AllProvidersDown, reset_dense_flag
 from backend.generation.structured import parse_reply
 from backend.services import response_cache, token_budget
 from backend.generation.llm_client import LLMClient, LLMRefusal, LLMResult, get_llm
-from backend.generation.prompt_builder import SourceRef, build_answer_prompt, select_context
+from backend.generation.prompt_builder import SourceRef, build_answer_prompt, format_sources, select_context
 from backend.retrieval.golden_matcher import GoldenMatch, GoldenMatcher
 from backend.retrieval.hybrid import Candidate, HybridRetriever
 from backend.retrieval.kb_index import get_index_manager
@@ -113,15 +113,23 @@ BROAD_TOPIC_CONFIDENT = 0.8       # "tell me about <topic>": answer directly onl
 PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "windows", "linux", "whatsapp", "telegram",
                             "aadhaar", "upi", "paytm", "gpay", "sla", "uptime"})
 GOLDEN_MAX_MISSING_INTENT = 0.35   # max IDF share of query terms absent from the approved question side
-PREMISE_NOTE = ("\n\nNOTE: the question assumes \"{terms}\", which no SOURCE mentions. Apply rule 2a: if the SOURCES "
-                "state the actual fact on that point (for example the list of locations, formats or providers), correct "
-                "the assumption with it - \"<fact from the SOURCES>, not <the assumption>\" with its source tag, in one "
-                "sentence. Only if the SOURCES say nothing about that point, reply with the sentence of rule 2.")
-PREMISE_NOTE_GENERIC = ("\n\nNOTE: the question takes something for granted (\"since ...\", \"which of ... in ...\"). Apply "
-                        "rule 2a: if the SOURCES state the actual fact on that point (for example the list of "
-                        "locations, formats or providers), correct the assumption with it - \"<fact from the SOURCES>, "
-                        "not <the assumption>\" with its source tag, in one sentence. Only if the SOURCES say nothing "
-                        "about that point, reply with the sentence of rule 2.")
+# a question built on a wrong assumption that the full answer prompt declined: a short, focused call that only
+# corrects the assumption from the SOURCES (the long answer prompt tends to repeat its decline when simply re-asked)
+CORRECTION_SYSTEM = ("You correct wrong assumptions in questions, using only the numbered SOURCES you are given. "
+                     "Reply in plain text, in the language of the QUESTION.")
+CORRECTION_PROMPT = (
+    "The QUESTION takes something for granted{assumed} that the SOURCES do not mention.\n"
+    "Step 1 - find what the SOURCES say actually exists for that same kind of thing: the office locations they list, "
+    "the file formats they support, the provider they name, who controls the data, and so on.\n"
+    "Step 2 - if Step 1 found it, write one or two sentences that politely correct the assumption with it and its "
+    "source tag, in one of these forms:\n"
+    "  \"<what the SOURCES state>, not <the assumption> [S1].\"\n"
+    "  \"<the list the SOURCES give> [S1] - <the assumption> is not among them.\"\n"
+    "A list of what exists IS the answer even though it does not name the assumption. You do not have to answer the "
+    "whole QUESTION: correcting the false part (e.g. that an office exists in that city) is the whole reply, even when "
+    "the SOURCES cannot answer the rest. Do not add steps, advice or anything else the SOURCES do not state.\n"
+    "Only if no SOURCE says anything about that kind of thing, reply with exactly: NONE\n\n"
+    "SOURCES:\n{sources}\n\nQUESTION: {question}")
 REFUSED_ANSWER_TYPES = ("refusal", "out_of_scope", "blocked", "access_denied", "error", "restricted", "budget_exceeded")
 GOLDEN_COMPARISON_MIN = 0.92   # golden match score needed to answer a comparison question with an approved answer
 GOLDEN_EXTRA_ASSISTS = 2       # approved answers (>= assist threshold) added as candidates besides the best match
@@ -583,23 +591,24 @@ class ChatService:
                 answer = remove_invalid_citations(normalize_citations(llm_result.text), {r.sid for r in refs})
                 answer = remove_unknown_urls(answer, {str(r.metadata.get("source_url") or "") for r in refs})
                 answer_type = "generated"
-                if is_refusal(answer) and convo.has_premise(original):
-                    # the question presupposes something no source mentions ("which of your offices in <city>"):
-                    # ask once more, naming the assumption, so the model corrects it from the facts the sources do
-                    # state (rule 2a) instead of declining; still declines when the sources say nothing on that point
-                    # (the presupposition itself is the trigger - plain yes/no questions never match it)
+                if is_refusal(answer):
+                    # the question presupposes something no source mentions ("which of your offices in <city>",
+                    # "since you store data on <provider>", "how do I upload <file type>"): one focused call corrects
+                    # it from the facts the sources do state (rule 2a) instead of declining; it still declines when
+                    # the sources say nothing on that point. Plain yes/no questions never trigger it.
                     assumed = self._terms_missing_from(original, refs)
-                    note = PREMISE_NOTE.format(terms=", ".join(assumed)) if assumed else PREMISE_NOTE_GENERIC
-                    retried = self.llm.complete(system, user_prompt + note, json_mode=s.structured_reply)
-                    parsed = parse_reply(retried.text) if s.structured_reply else None
-                    text = parsed.reply if parsed is not None else retried.text
-                    text = remove_invalid_citations(normalize_citations(text), {r.sid for r in refs})
-                    if text.strip() and not is_refusal(text):
-                        warnings.append("wrong assumption corrected on retry"
-                                        + (": " + ", ".join(assumed) if assumed else ""))
-                        answer = remove_unknown_urls(text, {str(r.metadata.get("source_url") or "") for r in refs})
-                        llm_result.prompt_tokens += retried.prompt_tokens
-                        llm_result.completion_tokens += retried.completion_tokens
+                    if convo.has_premise(original) or (assumed and convo.asks_how_to(original)):
+                        fixed = self._correct_assumption(original, refs, assumed, llm_result)
+                        if fixed:
+                            warnings.append("wrong assumption corrected on retry"
+                                            + (": " + ", ".join(assumed) if assumed else ""))
+                            answer = remove_unknown_urls(fixed, {str(r.metadata.get("source_url") or "")
+                                                                 for r in refs})
+                if comparison or "|" in answer:
+                    tidied = tidy_table_answer(answer)
+                    if tidied != answer:
+                        warnings.append("removed an empty table row or closing summary line")
+                        answer = tidied
                 undocumented = self._undocumented_terms(f"{query} {standalone}", answer)
                 if undocumented:
                     # the question asks about something no indexed document mentions (e.g. "iOS", "Aadhaar") and the
@@ -817,6 +826,29 @@ class ChatService:
                 out.append(w)
         return out
 
+    def _correct_assumption(self, question: str, refs, assumed: list[str], llm_result: LLMResult) -> str:
+        """Ask the model only to correct the question's wrong assumption from the SOURCES (CORRECTION_PROMPT).
+        Returns the correction - tagged with a valid source, not a decline - or "" (then the decline stands).
+        The tokens are added to `llm_result`."""
+        user = CORRECTION_PROMPT.format(assumed=f" ({', '.join(assumed)})" if assumed else "",
+                                        sources=format_sources(refs), question=question)
+        try:
+            out = self.llm.complete(CORRECTION_SYSTEM, user, max_tokens=500)
+        except Exception as exc:          # the decline stands
+            logger.warning("assumption correction failed: %s", exc)
+            return ""
+        llm_result.prompt_tokens += out.prompt_tokens or 0
+        llm_result.completion_tokens += out.completion_tokens or 0
+        text = (out.text or "").strip()
+        if text.startswith("{"):          # a model that still answers in the JSON reply format
+            parsed = parse_reply(text)
+            text = parsed.reply.strip() if parsed is not None else ""
+        text = remove_invalid_citations(normalize_citations(text), {r.sid for r in refs})
+        if not text or text.strip(" .\"'").upper() == "NONE" or is_refusal(text) or len(text) > 600 \
+                or not re.search(r"\[S\d+\]", text):
+            return ""
+        return text
+
     @staticmethod
     def _only_corrected(term: str, answer_low: str) -> bool:
         """True when every mention of `term` in the answer corrects a wrong assumption of the question rather than
@@ -1032,6 +1064,11 @@ class ChatService:
         min_score = self.settings.min_rerank_score
         out, have = list(top), {c.id for c in top}
         by_id = {c.id: c for c in ranked}
+
+        def page(c: Candidate) -> tuple:
+            return (c.meta.get("doc_name") or c.meta.get("source_file") or "", c.meta.get("section") or c.id)
+
+        pages = {page(c) for c in top}
         added = 0
         for sq, pool in pools.items():
             if not pool:
@@ -1039,7 +1076,9 @@ class ChatService:
             # re-rank copies: the shared candidates keep their scores against the full question
             scored = [c for c in self.reranker.rerank(sq, [replace(c, debug=dict(c.debug)) for c in pool])
                       if c.rerank_score >= min_score]
-            if not scored or any(c.id in have for c in scored[:2]):
+            # covered only when this part's own best page is in the context: for "revoking vs recalling" the
+            # Recall article can rank second for "revoking a certificate", but it does not answer that part
+            if not scored or scored[0].id in have or page(scored[0]) in pages:
                 continue
             best = by_id.get(scored[0].id, scored[0])
             # a leading slot, right after the best source: for "difference between revoking and recalling" the Revoke
@@ -1047,6 +1086,7 @@ class ChatService:
             out.insert(min(len(out), 1 + added), best)
             added += 1
             have.add(best.id)
+            pages.add(page(best))
         return out
 
     def _retrieve(self, query: str, route: RouteDecision, roles: set[str], qvec, top_n: int = 25,
