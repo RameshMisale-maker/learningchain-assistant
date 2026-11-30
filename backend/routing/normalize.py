@@ -42,6 +42,8 @@ logger = logging.getLogger(__name__)
 FUZZY_THRESHOLD = 80          # rapidfuzz ratio for words of 6+ letters
 FUZZY_THRESHOLD_SHORT = 86    # shorter words need a closer match ("admit" must not become "admin")
 SCOPES = ("IN_SCOPE", "OUT_OF_SCOPE", "GREETING", "UNCLEAR")
+MESSAGE_TYPES = ("question", "reaction", "opinion", "follow_up", "complaint", "small_talk")
+OPINION_KINDS = ("alternatives", "limitations", "value", "concern")   # same as intent.OPINION_KINDS
 
 # product / company names: canonical spelling -> known variants (matched as whole words, case-insensitive)
 def _glossary() -> dict[str, list[str]]:
@@ -81,12 +83,15 @@ class Understanding:
     language: str = "en"                 # en | hi | hinglish | other (LLM only)
     needs_account_tool: bool = False     # needs this user's own account data, not the help documentation
     unclear: bool = False                # an ambiguous word was kept as written
+    message_type: str = ""               # question | reaction | opinion | follow_up | complaint | small_talk (LLM only)
+    opinion_kind: str = ""               # alternatives | limitations | value | concern, for an opinion (LLM only)
 
     def to_dict(self) -> dict:
         return {"original_query": self.original, "normalized_query": self.normalized, "scope_check": self.scope,
                 "normalization": self.method, "corrections": [f"{a}->{b}" for a, b in self.corrections][:10],
                 "search_queries": self.search_queries, "language": self.language,
-                "needs_account_tool": self.needs_account_tool, "unclear": self.unclear}
+                "needs_account_tool": self.needs_account_tool, "unclear": self.unclear,
+                "message_type": self.message_type, "opinion_kind": self.opinion_kind}
 
 
 def _default_known(word: str) -> bool:
@@ -178,9 +183,13 @@ def _llm_call(llm, text: str, history: str = "(none)") -> dict | None:
     queries = data.get("search_queries") or []
     queries = [str(q).strip() for q in (queries if isinstance(queries, list) else [queries]) if str(q).strip()][:3]
     language = str(data.get("language") or "en").strip().lower()
+    mtype = str(data.get("message_type") or "").strip().lower().replace("-", "_").replace(" ", "_")
+    okind = str(data.get("opinion_kind") or "").strip().lower()
     return {"corrected": corrected, "scope": scope, "search_queries": queries,
             "language": language if language in ("en", "hi", "hinglish", "other") else "other",
-            "needs_account_tool": _as_bool(data.get("needs_account_tool")), "unclear": _as_bool(data.get("unclear"))}
+            "needs_account_tool": _as_bool(data.get("needs_account_tool")), "unclear": _as_bool(data.get("unclear")),
+            "message_type": mtype if mtype in MESSAGE_TYPES else "",
+            "opinion_kind": okind if mtype == "opinion" and okind in OPINION_KINDS else ""}
 
 
 def llm_clean(text: str, llm, history: str = "(none)") -> dict | None:
@@ -221,15 +230,16 @@ def reply_language(original: str, label: str | None) -> str:
 
 
 def understand(text: str, known: Callable[[str], bool] | None = None, llm=None,
-               history: list[dict] | None = None) -> Understanding:
+               history: list[dict] | None = None, classify: bool = False) -> Understanding:
     """Rule/fuzzy normalization, plus the LLM when words remain that neither the rules nor the knowledge base know,
-    or the message is written in another script (Hindi etc.)."""
+    or the message is written in another script (Hindi etc.), or `classify` asks for the message type (a short
+    message the conversation rules cannot place - see intent.needs_message_type)."""
     known = known or _default_known
     normalized, fixes = fuzzy_normalize(text, known)
     result = Understanding(original=text, normalized=normalized, method="rules" if fixes else "none",
                            corrections=fixes)
     other_script = bool(re.search(r"[^\x00-\x7f]", re.sub(r"[\u2018-\u201f\u2026\xa0]", "", normalized)))
-    if llm is not None and (unknown_words(normalized, known) or other_script):   # typos left, or Hindi etc.
+    if llm is not None and (unknown_words(normalized, known) or other_script or classify):
         history_text = "(none)"
         if history:
             from backend.generation.prompt_builder import format_history
@@ -241,4 +251,5 @@ def understand(text: str, known: Callable[[str], bool] | None = None, llm=None,
             result.language = cleaned["language"]
             result.needs_account_tool = cleaned["needs_account_tool"]
             result.unclear = cleaned["unclear"]
+            result.message_type, result.opinion_kind = cleaned["message_type"], cleaned["opinion_kind"]
     return result

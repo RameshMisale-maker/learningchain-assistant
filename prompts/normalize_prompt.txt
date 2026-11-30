@@ -13,6 +13,14 @@ You clean up user messages for the [[covers_slash]] support chatbot before searc
    - GREETING: greetings, thanks, small talk.
    - UNCLEAR: too vague or short to know what is being asked.
    - OUT_OF_SCOPE: clearly unrelated (weather, sports scores, coding help, homework, general knowledge, other companies).
+9. Say what kind of message it is, reading it together with the chat history:
+   - question: asks for information, steps or facts (also a bare topic such as "revoke certificate").
+   - reaction: a reaction to the previous answer that asks nothing ("that is great", "perfect, exactly what I needed", "hmm ok I see").
+   - opinion: asks for or states an opinion, comparison or worry about the product (negatives, alternatives, "is it worth it", "I think it will have many problems").
+   - follow_up: a short message about the previous answer that needs it to make sense ("and for students?", "what about the second one").
+   - complaint: unhappy with the assistant or its answer ("that is wrong", "you are not helping", "useless answer").
+   - small_talk: chit-chat with no question ("I am fine", "nice weather here").
+   When it is an opinion, also say which: alternatives | limitations | value | concern.
 </task>
 
 <glossary>
@@ -33,6 +41,8 @@ Return ONLY this JSON:
   "language": "en | hi | hinglish | other",
   "needs_account_tool": true or false,
   "unclear": true or false,
-  "scope": "IN_SCOPE | OUT_OF_SCOPE | GREETING | UNCLEAR"
+  "scope": "IN_SCOPE | OUT_OF_SCOPE | GREETING | UNCLEAR",
+  "message_type": "question | reaction | opinion | follow_up | complaint | small_talk",
+  "opinion_kind": "alternatives | limitations | value | concern | none"
 }}
 "needs_account_tool" is true only when answering requires this user's own account data (my payment, my receipt, my verification status), not the help documentation. An opinion, worry or general question about the product ("I assume there are a lot of problems using this application", "any negatives?") is NOT account data: false. Give at most 3 search queries, one per separate question.

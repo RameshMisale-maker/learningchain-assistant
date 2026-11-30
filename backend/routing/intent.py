@@ -749,7 +749,65 @@ def classify_message(text: str, history: list[dict] | None = None, known_word: C
         judged = _llm_classify(llm, t, history)
         if judged is not None:
             return judged
-    return MessageIntent(KNOWLEDGE, reason="knowledge question")
+    return MessageIntent(KNOWLEDGE, reason=DEFAULT_KNOWLEDGE_REASON)
+
+
+# ------------------------------------------------------------------------------------------------ message type (LLM)
+DEFAULT_KNOWLEDGE_REASON = "knowledge question"   # the rules found nothing conversational: handled as a question
+# rule decisions the clean-up call's message type may refine: the default, and the two word-based follow-up guesses
+# ("that's exactly what I needed" mentions "that", but it is a reaction, not a question about the previous answer)
+REFINABLE_REASONS = (DEFAULT_KNOWLEDGE_REASON, "reference to the previous turn", "short message about the previous topic")
+_ASKING_WORDS = {"what", "how", "who", "whom", "whose", "why", "when", "where", "which", "can", "could", "would",
+                 "should", "does", "do", "did", "will", "shall", "may", "tell", "explain", "show", "list", "describe",
+                 "give"}
+# words of a message addressed to someone ("that is great", "you are not helping", "I think it will fail") - a bare
+# keyword search ("revoke certificate") has none and never costs a classification call
+_CONVERSATIONAL_WORDS = {"i", "i'm", "im", "me", "my", "we", "our", "you", "your", "you're", "that", "that's", "this",
+                         "it", "it's", "its", "so", "very", "not", "no", "hmm", "ok", "okay", "wow", "oh", "yes",
+                         "really", "think", "feel", "guess", "assume"}
+# a question word opening a clause ("..., but how do I ...", "... and what about ...") - not "exactly what I needed"
+_CLAUSE_QUESTION_RE = re.compile(r"([,;.!]|\b(but|and|so|also|then|now)\b)\s*(" + "|".join(sorted(_ASKING_WORDS)) +
+                                 r")\b", re.IGNORECASE)
+_NEGATIVE_RE = re.compile(r"\b(not|no|never|wrong|incorrect|useless|bad|poor|worst|waste|stupid|nonsense|"
+                          r"doesn'?t|isn'?t|didn'?t|can'?t|won'?t|unhelpful|confusing|rubbish)\b", re.IGNORECASE)
+
+
+def needs_message_type(text: str) -> bool:
+    """A short message without a question ("that is great", "you are not helping", "I think it will have many
+    problems") that the rules would treat as a knowledge question: the clean-up call is asked what kind of message
+    it is. Real questions (a question word, a "?") and bare keyword searches never need it - no extra call."""
+    t = (text or "").strip()
+    words = _words(t)
+    if not words or len(words) > 10 or "?" in t or words[0] in ("is", "are") or words[0] in _ASKING_WORDS:
+        return False
+    if _CLAUSE_QUESTION_RE.search(t):          # "that is great, but how do I revoke" - a question after all
+        return False
+    return any(w in _CONVERSATIONAL_WORDS for w in words)
+
+
+def apply_message_type(message: MessageIntent, message_type: str, text: str,
+                       history: list[dict] | None = None) -> MessageIntent:
+    """Use the clean-up call's message type when the rules fell through to "knowledge question" or only guessed a
+    follow-up from its words (REFINABLE_REASONS). The reply is always a fixed text, so the label can change the route
+    but never the facts. Safety, greeting, account and the other rule-based intents are never overridden."""
+    if message.intent not in (KNOWLEDGE, FOLLOW_UP) or message.reason not in REFINABLE_REASONS or not message_type:
+        return message
+    history = history or []
+    has_history = bool(last_assistant_answer(history))
+    if message_type == "reaction":
+        reply = _replies().acknowledged if has_history else _replies().chit_chat
+        return MessageIntent(SMALL_TALK, reply=reply, method="llm", reason="llm: reaction to the previous answer")
+    if message_type == "small_talk":
+        return MessageIntent(SMALL_TALK, reply=_replies().chit_chat, method="llm", reason="llm: small talk")
+    if message_type == "complaint" and _NEGATIVE_RE.search(text or ""):
+        reply, used = frustration_reply(history)
+        return MessageIntent(FRUSTRATION, reply=reply, uses_history=used, method="llm",
+                             reason="llm: complaint about the assistant")
+    if message_type == "follow_up" and has_history:
+        return MessageIntent(FOLLOW_UP, uses_history=True, method="llm", reason="llm: follow-up to the previous answer")
+    if message_type == "opinion" and message.intent == KNOWLEDGE:
+        return MessageIntent(KNOWLEDGE, method="llm", reason="llm: opinion question")
+    return message
 
 
 def _llm_classify(llm, text: str, history: list[dict]) -> MessageIntent | None:

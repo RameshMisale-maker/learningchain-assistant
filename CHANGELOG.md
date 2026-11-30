@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-30 (2) - Message type from the clean-up call, one recovery step before declining
+
+- **Message type:** a short message the conversation rules cannot place (no question word, no "?", up to 10
+  words, addressed to someone - "that's exactly what I needed", "you are not helping", "I think it will have many
+  problems") now gets the clean-up call, which also returns `message_type` (question, reaction, opinion, follow_up,
+  complaint, small_talk) and an `opinion_kind`. It is used only when the rules fell through to "knowledge question"
+  (`intent.needs_message_type`, `intent.apply_message_type`): a reaction gets the acknowledgement, small talk a
+  friendly line (`replies.chit_chat`), a complaint the frustration reply (only with a negative word), a follow-up is
+  read with the previous answer, an opinion gets the opinion reply instead of a bare decline. Replies stay fixed
+  texts; real questions and keyword searches never trigger the call. `MESSAGE_TYPE_LLM` (default on).
+- **Recovery before declining:** when an answer would be the plain "no confirmed information" reply, one small call
+  rewrites the question for search (`RECOVERY_PROMPT`) and the pipeline answers once more with it
+  (`ChatService._answer` -> `_answer_once(..., recovery_of=...)`); the user's own question still goes to the model
+  and the wording checks. The decline stands when that finds nothing. Opinion replies and deliberate declines
+  (undocumented terms, counted totals, model refusals) never take the extra step. `RECOVERY_ON_DECLINE` (default on).
+- Tests: tests/test_message_type_and_recovery.py.
+
 ## 2026-11-30 - Evaluation 119/132 and the next fixes
 
 Run `run_20261130_110751_5a65` (132 questions, re-checked by GPT-OSS-20B): 119 pass (90%, was 114); all 59 AI answers

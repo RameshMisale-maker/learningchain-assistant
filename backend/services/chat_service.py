@@ -113,6 +113,15 @@ BROAD_TOPIC_CONFIDENT = 0.8       # "tell me about <topic>": answer directly onl
 PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "windows", "linux", "whatsapp", "telegram",
                             "aadhaar", "upi", "paytm", "gpay", "sla", "uptime"})
 GOLDEN_MAX_MISSING_INTENT = 0.35   # max IDF share of query terms absent from the approved question side
+# one recovery step before declining (ChatService._answer): the question rewritten for a second search
+RECOVERY_SYSTEM = "You rewrite chatbot questions into search queries for a help-centre search. Output JSON only."
+RECOVERY_PROMPT = (
+    "The help-centre search found nothing that answers the QUESTION below. Rewrite it as ONE short search query that "
+    "uses different, more common words a help article about {covers} would use (synonyms, the feature name, the "
+    "action). Use the chat history only to resolve what \"it\" or \"that\" refers to. Do not add facts or assume an "
+    "answer. If the QUESTION is not something help documentation could answer (personal account data, opinions, "
+    "unrelated topics), return an empty search_query.\n\nCHAT HISTORY:\n{history}\n\nQUESTION: {question}\n\n"
+    "Return ONLY this JSON: {{\"search_query\": \"...\"}}")
 # a question built on a wrong assumption that the full answer prompt declined: a short, focused call that only
 # corrects the assumption from the SOURCES (the long answer prompt tends to repeat its decline when simply re-asked)
 CORRECTION_SYSTEM = ("You correct wrong assumptions in questions, using only the numbered SOURCES you are given. "
@@ -338,6 +347,70 @@ class ChatService:
     # ================================================================== pipeline
     def _answer(self, question: str, user: AuthenticatedUser, session_id: str, history: list[dict],
                 allowed_kbs: list[str] | None = None, timings: Timings | None = None) -> ChatResponse:
+        """One answer, plus one recovery step when it would be a plain decline: the question is rewritten for search
+        (RECOVERY_PROMPT) and answered once more; the decline stands when that finds nothing either. Normal answers,
+        opinion replies and deliberate declines (undocumented terms, counted totals) never take the extra step."""
+        first = self._answer_once(question, user, session_id, history, allowed_kbs, timings)
+        if not self._should_recover(first, question):
+            return first
+        rewritten, tokens = self._recovery_query(question, history)
+        first.prompt_tokens += tokens[0]
+        first.completion_tokens += tokens[1]
+        if not rewritten:
+            first.route["recovery"] = "no better search"
+            return first
+        second = self._answer_once(rewritten, user, session_id, history, allowed_kbs, timings, recovery_of=question)
+        second.prompt_tokens += first.prompt_tokens
+        second.completion_tokens += first.completion_tokens
+        if (second.answer_type == "generated" or second.answer_type.startswith("golden")) \
+                and not is_refusal(second.answer):
+            second.warnings.append(f"recovered by a second search: {rewritten}")
+            second.route["recovery"] = rewritten
+            return second
+        first.prompt_tokens, first.completion_tokens = second.prompt_tokens, second.completion_tokens
+        first.route["recovery"] = f"second search found nothing: {rewritten}"
+        return first
+
+    def _should_recover(self, resp: ChatResponse, question: str = "") -> bool:
+        if not (self.settings.recovery_on_decline and self.llm is not None) or resp.answer_type != "refusal":
+            return False
+        if resp.route.get("refusal_kind") or resp.route.get("intent") in ("out_of_scope", "greeting", "clarify"):
+            return False
+        deliberate = ("undocumented term", "count the sources do not", "llm_refusal", "llm_unavailable")
+        if any(d in w for w in resp.warnings for d in deliberate):
+            return False
+        # the question names something no indexed document mentions ("Does it have an iOS app?"): other search words
+        # cannot find it either - the decline stands without the extra calls
+        return not (question and getattr(self, "embedder", None) is not None
+                    and self._undocumented_terms(question, question))
+
+    def _recovery_query(self, question: str, history: list[dict]) -> tuple[str, tuple[int, int]]:
+        """A better search query for a question the first search could not answer ("" when the question is not
+        something the documentation could answer, or the rewrite adds nothing). Returns (query, (prompt, completion
+        tokens))."""
+        from backend.generation.prompt_builder import format_history
+        from ingestion.text_cleaner import detect_injection
+
+        prompt = RECOVERY_PROMPT.format(covers=current_product().covers_text("and"),
+                                        history=format_history(history, 2) if history else "(none)",
+                                        question=question)
+        try:
+            data, result = self.llm.complete_json(RECOVERY_SYSTEM, prompt, max_tokens=200)
+        except Exception as exc:          # the decline stands
+            logger.warning("recovery search rewrite failed: %s", exc)
+            return "", (0, 0)
+        tokens = (result.prompt_tokens or 0, result.completion_tokens or 0)
+        query = re.sub(r"\s+", " ", str(data.get("search_query") or "")).strip()
+        norm = lambda x: re.sub(r"[^a-z0-9 ]", "", x.lower()).strip()
+        if not query or len(query) > 200 or detect_injection(query) or norm(query) == norm(question):
+            return "", tokens
+        return query, tokens
+
+    def _answer_once(self, question: str, user: AuthenticatedUser, session_id: str, history: list[dict],
+                     allowed_kbs: list[str] | None = None, timings: Timings | None = None,
+                     recovery_of: str | None = None) -> ChatResponse:
+        """The answer pipeline. `recovery_of`: the user's own question when `question` is the recovery rewrite -
+        the model and the wording checks still see what the user asked."""
         s = self.settings
         timings = timings or Timings()
         check = check_query(question)
@@ -349,6 +422,8 @@ class ChatService:
                                 answer_type="blocked" if check.reason == "prompt_injection" else "invalid",
                                 route={"intent": "blocked", "flags": check.flags}, warnings=check.flags)
         query = original = check.cleaned
+        if recovery_of:
+            original = recovery_of
         # "Hi Ramesh here, how do I revoke a certificate?" -> the greeting is dropped so the question is searched on
         # its own (a purely social message is left unchanged and answered by the conversation layer)
         query = convo.strip_social(query)
@@ -363,10 +438,20 @@ class ChatService:
         # for logging. Greetings / small talk skip it (fixed replies, no LLM call).
         understanding: Understanding | None = None
         if s.query_normalization and not convo.is_small_talk(query):
+            # a short message the conversation rules cannot place ("that is great", "you are not helping"): the
+            # clean-up call also says what kind of message it is (reaction, opinion, follow-up, complaint ...).
+            # Real questions and keyword searches never trigger it, so they cost no extra call.
+            classify = bool(s.conversation_layer and s.message_type_llm and self.llm is not None
+                            and convo.needs_message_type(query)
+                            and convo.classify_message(query, history, known_word=self._known_word).reason
+                            in convo.REFINABLE_REASONS)
             with stage("normalize_ms"):
+                # the recovery rewrite is already clean English from the model: no second clean-up call
                 understanding = understand(query, known=self._known_word,
-                                           llm=self.llm if s.normalization_llm else None, history=history)
+                                           llm=self.llm if s.normalization_llm and not recovery_of else None,
+                                           history=history, classify=classify and not recovery_of)
             query = understanding.normalized
+        llm_opinion = understanding.opinion_kind if understanding and understanding.message_type == "opinion" else ""
         # guardrail: restricted topics (healthcare, banking, sexual, self-harm, violence, illegal) are refused before
         # any retrieval or LLM call - safety rules take precedence over the request (checked on both spellings)
         topic = restricted_topic(query) or restricted_topic(original)
@@ -381,7 +466,10 @@ class ChatService:
         if s.conversation_layer:
             with stage("intent_ms"):
                 message = convo.classify_message(query, history, known_word=self._known_word,
-                                                 llm=self.llm if s.conversation_llm_intent else None)
+                                                 llm=self.llm if s.conversation_llm_intent and not recovery_of
+                                                 else None)
+                if understanding and understanding.message_type:
+                    message = convo.apply_message_type(message, understanding.message_type, query, history)
             direct = self._conversational_response(message, query, user, session_id, history)
             if direct is not None:
                 if understanding:
@@ -395,7 +483,7 @@ class ChatService:
             # answer can present them (prompt rule 2b) instead of finding nothing for the word "worth"; the model
             # still gets the user's own question
             value_query = ""
-            if convo.opinion_kind(original) == "value" or convo.opinion_kind(standalone) == "value":
+            if "value" in (convo.opinion_kind(original), convo.opinion_kind(standalone), llm_opinion):
                 value_query = convo.value_search_query(original, standalone)
                 expanded = self.router.expand(value_query)
         # the question needs this user's own account data (payment, receipt, status), not the help documentation:
@@ -441,7 +529,7 @@ class ChatService:
                                 **base)
         if route.intent == "out_of_scope":
             # "any alternative?" / "who are your competitors?": answer that point rather than the generic decline
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone)
+            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
             if kind and not route.reason.startswith("not in this assistant's knowledge bases"):
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="out_of_scope", **base)
@@ -556,7 +644,7 @@ class ChatService:
         if not top or self._insufficient(expanded, top):
             # an opinion / comparison / worry ("any negatives?", "any alternative", "I assume lots of problems"):
             # answer the point the user raised instead of the bare "no confirmed information" sentence
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone)
+            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
             if kind:
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="refusal", knowledge_bases=kbs_used,
@@ -624,10 +712,12 @@ class ChatService:
                     report = lexical_grounding(answer, refs, standalone, s.grounding_min_support)
                     if s.grounding_mode == "llm" and not report.is_refusal and report.supported:
                         report = llm_grounding(self.llm, answer, refs)
-                if s.grounding_mode != "off" and not report.supported and report.unsupported_sentences                         and not report.unsupported_numbers:
+                if s.grounding_mode != "off" and not report.supported and report.unsupported_sentences \
+                        and not report.unsupported_numbers:
                     # drop only the sentences the sources do not back; keep the answer if the rest passes the check
                     trimmed = trim_unsupported(answer, report)
-                    trimmed_report = lexical_grounding(trimmed, refs, standalone, s.grounding_min_support)                         if trimmed else None
+                    trimmed_report = lexical_grounding(trimmed, refs, standalone, s.grounding_min_support) \
+                        if trimmed else None
                     if trimmed_report is not None and trimmed_report.supported and not trimmed_report.is_refusal:
                         warnings.append(f"removed {len(report.unsupported_sentences)} unsupported sentence(s)")
                         answer, report = trimmed, trimmed_report
@@ -666,7 +756,7 @@ class ChatService:
             answer_type = "refusal"
             # the model (or the undocumented-term guard) declined an opinion / comparison / worry question:
             # reply to its point, as when nothing was retrieved
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone)
+            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
             if kind:
                 answer = convo.opinion_reply(kind)
                 base["route"]["refusal_kind"] = kind
@@ -917,7 +1007,10 @@ class ChatService:
         route = {"intent": "greeting", "knowledge_bases": [], **message.to_dict()}
         if message.intent in (convo.GREETING, convo.SMALL_TALK, convo.CLOSING):
             first = not any(h.get("role") == "assistant" for h in (history or []))
-            return ChatResponse(answer=small_talk_reply(query, user.roles, first=first, intent=message.intent),
+            # a reaction / small talk recognised by the clean-up call carries its fixed reply
+            reply = message.reply if message.intent == convo.SMALL_TALK and message.reply else \
+                small_talk_reply(query, user.roles, first=first, intent=message.intent)
+            return ChatResponse(answer=reply,
                                 session_id=session_id,
                                 message_id=None, answer_type="closing" if is_closing(query) else "greeting",
                                 confidence=1.0, route=route)
@@ -968,7 +1061,8 @@ class ChatService:
             route.intent, route.knowledge_bases = "kb_query", kbs
             route.reason = f"scope check: {'llm in scope' if verdict == 'IN_SCOPE' else 'relevant documents found'}"
             return "llm_in_scope" if verdict == "IN_SCOPE" else "retrieval_in_scope"
-        if verdict == "UNCLEAR" and not convo.opinion_kind(query):
+        if verdict == "UNCLEAR" and not convo.opinion_kind(query) \
+                and not (understanding and understanding.message_type == "opinion"):
             # ("any alternative" stays out of scope: the out-of-scope path replies to that point, never "clarify?")
             route.intent, route.reason = "clarify", "scope check: unclear"
             route.clarification = convo.INCOMPLETE_REPLY

@@ -100,6 +100,7 @@ class Replies(_Strict):
     yes: str = "Great - what would you like to know?"
     thanks: str = "You're welcome! Anything else I can help with?"
     acknowledged: str = "Glad that helps - anything else I can help with?"
+    chit_chat: str = "Thanks for sharing! Is there anything I can help you with today?"   # small talk, no question
     how_are_you: str = "I'm doing well, thanks for asking! How can I help?"
     frustration: str = ("Sorry you're having a frustrating time. What's going wrong? I'll do my best to help, or I can "
                         "connect you with our support team.")

@@ -164,6 +164,10 @@ with no source tag and rows with an empty side ("Not specified") are removed (`g
 two-part question, each part counts as covered only when its own best page is in the context.
 A reaction to the last answer ("That is great", "that's very helpful", "got it", `intent.PRAISE_RE`) is small
 talk: it gets the friendly acknowledgement, never the "no confirmed information" reply.
+Message type and recovery (30 Nov): a short non-question the rules cannot place gets the clean-up call, which
+also returns its `message_type` (reaction, opinion, follow-up, complaint, small talk); the reply is still a fixed
+text. When an answer would be a plain decline, one recovery step rewrites the question for search and answers
+once more (`ChatService._answer`); deliberate declines and opinion replies skip it.
 Opinion / comparison / worry questions that nothing documented answers ("any negatives?", "any alternative", "I assume
 lots of problems") get a reply to their point instead of the bare refusal sentence (`intent.opinion_kind`,
 product `replies.opinion_*`); it never claims that alternatives or problems do not exist.
