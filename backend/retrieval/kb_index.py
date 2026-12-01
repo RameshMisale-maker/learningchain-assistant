@@ -42,9 +42,30 @@ class KBIndex:
     id_to_pos: dict[str, int] = field(default_factory=dict)
     collection: str = ""            # vector collection the index was built from (index versioning)
 
+    _articles: dict[tuple[str, str], list[tuple[int, str, str, str]]] | None = field(default=None, repr=False)
+
     @property
     def size(self) -> int:
         return len(self.chunks)
+
+    def article_parts(self, doc_id: str, section: str) -> list[tuple[int, str, str, str]]:
+        """Every part of one article (same document + heading), in reading order:
+        [(order, part key, text, access roles)]. A long section split into several parents gives several parts;
+        a parent kept whole as one chunk is one part. Approved Q&A rows are never grouped."""
+        if self._articles is None:
+            groups: dict[tuple[str, str], dict[str, tuple[int, str, str]]] = {}
+            for c in self.chunks:
+                m = c.metadata
+                if m.get("doc_type") == "golden_qa" or not m.get("doc_id") or not m.get("section"):
+                    continue
+                key = str(m.get("parent_id") or c.id)
+                order = int(m.get("chunk_index") or 0)
+                parts = groups.setdefault((str(m["doc_id"]), str(m["section"])), {})
+                text = str(m.get("parent_text") or c.text)
+                if key not in parts or order < parts[key][0]:
+                    parts[key] = (order, text, str(m.get("access_roles") or ""))
+            self._articles = {k: sorted((o, pk, t, r) for pk, (o, t, r) in v.items()) for k, v in groups.items()}
+        return self._articles.get((doc_id, section), [])
 
     def idf(self, term: str) -> float:
         n = max(self.size, 1)

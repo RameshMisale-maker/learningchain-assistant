@@ -659,9 +659,17 @@ class ChatService:
             return ChatResponse(answer=REFUSAL_TEXT, answer_type="refusal", knowledge_bases=kbs_used,
                                 golden_match=golden_info, retrieved=retrieved_dbg, **base)
 
-        with stage("context_ms"):
-            refs = select_context(top, s.max_context_chars)
         comparison = route.intent == "comparison"
+        with stage("context_ms"):
+            # a part of a split article is widened to the whole article (later steps and notes are kept); not for a
+            # comparison or multi-part question, where each part needs its own slot
+            whole = s.article_context_chars > 0 and not comparison and len(sub_questions) < 2
+            refs = select_context(top, s.max_context_chars,
+                                  article_parts=self._article_parts if whole else None,
+                                  article_chars=s.article_context_chars)
+        if any(r.context_text and r.context_text != str(r.metadata.get("parent_text") or "") for r in refs):
+            base["route"]["whole_article"] = True
+        steps_question = convo.asks_how_to(original) or convo.asks_how_to(standalone)
         llm_result: LLMResult | None = None
         llm_ui_action = "none"
         report: GroundingReport | None = None
@@ -674,7 +682,9 @@ class ChatService:
                     system, user_prompt = build_answer_prompt(
                         standalone, refs, history, comparison, route.entities, original=original,
                         language=reply_language(original, understanding.language if understanding else None))
-                llm_result = self.llm.complete(system, user_prompt, json_mode=s.structured_reply)
+                llm_result = self.llm.complete(system, user_prompt, json_mode=s.structured_reply,
+                                               max_tokens=max(s.llm_max_tokens_steps, s.llm_max_tokens)
+                                               if steps_question else None)
                 structured = parse_reply(llm_result.text) if s.structured_reply else None
                 if structured is not None:
                     llm_result.text, llm_ui_action = structured.reply, structured.ui_action
@@ -1140,6 +1150,18 @@ class ChatService:
                 if GoldenMatcher.is_assist(m) and (exclude is None or m.chunk.id != exclude.chunk.id):
                     found.append(m)
         return sorted(found, key=lambda m: m.score, reverse=True)[:n]
+
+    @staticmethod
+    def _article_parts(cand) -> list:
+        """All parts of the matched article (same document + heading) from the in-memory index of its KB."""
+        try:
+            from backend.retrieval.kb_index import get_index_manager
+
+            return get_index_manager().get(cand.kb).article_parts(str(cand.meta.get("doc_id") or ""),
+                                                                  str(cand.meta.get("section") or ""))
+        except Exception:
+            logger.exception("Could not look up the article of %s", cand.id)
+            return []
 
     def _retrieve_sub_questions(self, sub_questions: list[str], route: RouteDecision, roles: set[str],
                                 candidates: list[Candidate]) -> dict[str, list[Candidate]]:

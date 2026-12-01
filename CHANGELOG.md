@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-01 (3) - Whole help-centre articles reach the answer
+
+Manual checks found answers missing later steps or notes. Cause: 20 of the 103 help-centre / FAQ sections are longer
+than one 1,800-character parent, so they are stored as several parts, and only the parts whose small search pieces
+matched (top 5) reached the model.
+- **Whole article:** a matched part of a split article is now widened to the whole article, all parts in reading
+  order, when the article is at most `ARTICLE_CONTEXT_CHARS` (default 6,000; 0 = off). Not for comparison or
+  multi-part questions (each part keeps its own slot), never across parts with different access roles; very long
+  documents (the 25,000-character release notes) stay split. Search pieces and the index are unchanged - no re-index
+  (`KBIndex.article_parts`, `prompt_builder.select_context` / `whole_article`).
+- **Complete steps:** how-to questions get `LLM_MAX_TOKENS_STEPS` (1,500, was 900) and prompt rule 17a asks for every
+  step the source lists, in order, with its notes and conditions - still nothing the sources do not state.
+- Tests: `tests/test_whole_article.py` (including the real 4,000-character "Send Bulk Emails" admin article).
+
 ## 2026-12-01 (2) - Sources panel removed; a page link only where it helps
 
 - Answers are shown without the "Sources (n)" panel (Streamlit app) or the "Sources" list (website chat page).

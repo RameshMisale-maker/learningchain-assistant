@@ -72,6 +72,8 @@ class Settings:
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-sonnet-4-5"))
     llm_temperature: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE", 0.0))
     llm_max_tokens: int = field(default_factory=lambda: _env_int("LLM_MAX_TOKENS", 900))
+    # how-to questions: room for every step of a long procedure (the answer is still only what the sources say)
+    llm_max_tokens_steps: int = field(default_factory=lambda: _env_int("LLM_MAX_TOKENS_STEPS", 1500))
     llm_timeout_seconds: int = field(default_factory=lambda: _env_int("LLM_TIMEOUT_SECONDS", 60))
     llm_max_retries: int = field(default_factory=lambda: _env_int("LLM_MAX_RETRIES", 2))
     # Pricing is configuration, not code: set it to your provider's current published price (USD per 1M tokens).
@@ -139,6 +141,9 @@ class Settings:
     min_query_coverage_llm: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE_LLM", 0.25))
     min_query_coverage: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE", 0.40))
     max_context_chars: int = field(default_factory=lambda: _env_int("MAX_CONTEXT_CHARS", 9000))
+    # A matched piece of an article that was split into several parts is widened to the WHOLE article (all its parts
+    # in order) when the article is at most this long, so later steps and notes are not lost. 0 = off (one part only).
+    article_context_chars: int = field(default_factory=lambda: _env_int("ARTICLE_CONTEXT_CHARS", 6000))
 
     # ---- Golden dataset ----
     golden_direct_threshold: float = field(default_factory=lambda: _env_float("GOLDEN_DIRECT_THRESHOLD", 0.78))

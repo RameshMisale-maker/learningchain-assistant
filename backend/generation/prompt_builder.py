@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from typing import Callable
 
 from backend.retrieval.hybrid import Candidate
 from config.settings import get_settings
@@ -75,16 +76,51 @@ def describe_source(meta: dict) -> str:
     return " ".join(parts)
 
 
-def select_context(candidates: list[Candidate], max_chars: int) -> list[SourceRef]:
+def article_key(cand: Candidate) -> str:
+    return f"article:{cand.kb}:{cand.meta.get('doc_id', '')}:{cand.meta.get('section', '')}"
+
+
+def whole_article(cand: Candidate, parts: list[tuple[int, str, str, str]], max_chars: int) -> str:
+    """The whole article (all its parts in order) when it was split into several parts, the matched part is one of
+    them, every part has the same access roles and the article is at most `max_chars`; else ""."""
+    if max_chars <= 0 or len(parts) < 2:
+        return ""
+    roles = str(cand.meta.get("access_roles") or "")
+    if any(r != roles for _, _, _, r in parts):
+        return ""
+    mine = str(cand.meta.get("parent_id") or cand.id)
+    if mine not in {pk for _, pk, _, _ in parts}:
+        return ""
+    text = "\n\n".join(t.strip() for _, _, t, _ in parts)
+    return text if len(text) <= max_chars else ""
+
+
+def select_context(candidates: list[Candidate], max_chars: int,
+                   article_parts: Callable[[Candidate], list] | None = None,
+                   article_chars: int = 0) -> list[SourceRef]:
+    """Sources for the answer prompt, best first, within `max_chars`.
+    With `article_parts` (a lookup of the article's parts) a part of a split article is widened to the whole article
+    when it fits `article_chars` and the remaining budget, so later steps and notes are not lost."""
     refs: list[SourceRef] = []
     used = 0
     seen: set[str] = set()
     for cand in candidates:
+        if article_parts is not None and article_key(cand) in seen:
+            continue                     # another part of an article already given in full
         # parent-child chunking: a matched child is widened to its parent section, and several children of the
         # same parent become one source (the best-ranked child represents it)
         key = str(cand.meta.get("parent_id") or cand.id)
         if key in seen:
             continue
+        if article_parts is not None and article_chars > 0:
+            full = whole_article(cand, article_parts(cand) or [], article_chars)
+            if full and (not refs or used + len(full) <= max_chars):
+                seen.update({key, article_key(cand)})
+                used += len(full)
+                refs.append(SourceRef(sid=f"S{len(refs) + 1}", candidate=cand,
+                                      is_golden=cand.meta.get("doc_type") == "golden_qa", metadata=cand.meta,
+                                      context_text=full))
+                continue
         context = str(cand.meta.get("parent_text") or "")
         text_len = len(context or cand.chunk.text)
         if refs and used + text_len > max_chars:
