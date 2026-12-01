@@ -87,7 +87,11 @@ async def chat_stream(body: ChatRequest, request: Request, user: AuthenticatedUs
             yield sse("delta", {"text": piece})
         cites = [{"id": c.id, "title": c.question or c.doc_name, "section": c.section, "url": c.url,
                   "kb": c.kb} for c in resp.citations]
-        yield sse("sources", {"citations": cites})
+        from backend.generation.guide_link import guide_link
+
+        # citations stay in the event for API clients; the chat page shows only `guide` (step answers / "more info")
+        yield sse("sources", {"citations": cites,
+                              "guide": guide_link(body.message, resp.answer, resp.answer_type, resp.citations)})
         yield sse("done", {"message_id": resp.message_id, "confidence": resp.confidence,
                            "latency_ms": resp.latency_ms,
                            "first_byte_ms": round((time.perf_counter() - received) * 1000, 1)})

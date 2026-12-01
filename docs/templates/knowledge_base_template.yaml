@@ -1,0 +1,35 @@
+# =====================================================================================================
+#  KNOWLEDGE BASE TEMPLATE  -  paste this block under `knowledge_bases:` in config/knowledge_bases.yaml
+# -----------------------------------------------------------------------------------------------------
+#  Put the product's documents in  knowledge_bases/<name>/   (PDF, DOCX, Markdown, TXT, HTML, CSV, XLSX).
+#  Pages crawled from the website are written to  knowledge_bases/<name>/web/  automatically.
+#  Then index once:   python -m ingestion.cli sync --kb <name>
+# =====================================================================================================
+knowledge_bases:
+  acme:                                                   # <- CHANGE  must equal `kb` in the product file
+    display_name: "Acme Widgets Help"                     # <- CHANGE
+    description: "Acme widget guides, FAQs and policies."
+    enabled: true
+    allowed_roles: [public, employee, hr, admin]          # who may query it
+    default_document_roles: [public, employee, hr, admin] # default access for each document
+    default_category: "Product"
+    source_dirs: [knowledge_bases/acme]                   # <- CHANGE  folder with the documents
+    extra_files: []
+    golden_files: [datasets/acme_golden_dataset.csv]      # optional: approved question/answer pairs
+    golden_columns:                                       # map YOUR CSV column names here
+      id: "Question ID"
+      category: "Category"
+      question: "Question"
+      answer: "Approved Answer"
+      keywords: "Keywords"
+      alternates: "Alternate Questions"
+      roles: "Access Roles"
+      status: "Status"
+    # children (400 chars) are searched, parents (1800, heading-aware) are given to the AI model
+    chunking: {strategy: parent_child, chunk_size: 1800, chunk_overlap: 0, child_size: 400, child_overlap: 80}
+    entity_fields: []
+    routing:                                              # helps route a question to the right knowledge base
+      keywords: [acme, widget, calibrate, warranty, order]
+      examples:
+        - "How do I calibrate an Acme widget?"
+        - "What does the warranty cover?"

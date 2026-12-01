@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-01 (2) - Sources panel removed; a page link only where it helps
+
+- Answers are shown without the "Sources (n)" panel (Streamlit app) or the "Sources" list (website chat page).
+- A single link to the original page is shown only when it helps: the answer gives steps to follow (how-to question
+  or numbered steps -> "Full steps") or the user asks for more information ("tell me more", "where can I read more"
+  -> "More details"). It opens the most specific page the answer used - a help-centre article before a site or
+  help-centre home page. Greetings, declines and fixed replies never get a link (`backend/generation/guide_link.py`).
+- The `/chat/stream` `sources` event keeps `citations` (API clients unchanged) and adds `guide` for the chat page.
+- Tests: `tests/test_guide_link.py`.
+
+## 2026-12-01 - Recovery limits, counts in words, evaluation waits for the main model
+
+The 1 Dec evaluation (`run_20261201_120937_5d7a`, stopped during scoring) showed two regressions from the recovery
+step and a measurement problem:
+- **MS3 / MS4 must be declined:** recovery re-searched a declined yes/no capability question ("Does it support
+  Aadhaar-based verification?") and a count question ("How many universities use it?") and answered from loosely
+  related text. Recovery now skips yes/no and "how many / how much" questions (`RECOVERY_SKIP_RE`); on the recovery
+  pass the undocumented-term and count guards also check the user's own question, not only the rewrite.
+- **Counts written as words:** "used by **three** universities" is now caught like "3 universities" when the sources
+  state no such total (`grounding._COUNT_CLAIM_RE`).
+- **Evaluation:** 29 of 62 AI answers came from the fallback model - the extra calls of the 30 Nov features pushed
+  the main model over its per-minute and then its daily limit (200,000 tokens). An answer from the fallback model is
+  now asked again once the main model is back (`EVAL_PRIMARY_WAIT_S`, `EVAL_PRIMARY_RETRIES`, default 5 min x 36),
+  so a run measures the main model even if it has to wait for the daily allowance.
+- Tests: tests/test_message_type_and_recovery.py, tests/test_eval_checker_and_pacing.py.
+
 ## 2026-11-30 (2) - Message type from the clean-up call, one recovery step before declining
 
 - **Message type:** a short message the conversation rules cannot place (no question word, no "?", up to 10

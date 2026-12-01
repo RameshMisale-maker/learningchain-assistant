@@ -74,7 +74,12 @@ def remove_invalid_citations(text: str, valid: set[str]) -> str:
 
 
 COUNT_QUESTION_RE = re.compile(r"\b(how many|how much of|number of|total (number|count) of|count of)\b", re.IGNORECASE)
-_COUNT_CLAIM_RE = re.compile(r"(?<![\w.,])(\d+(?:,\d{3})*)\s*\+?\s*\**\s*([A-Za-z]{3,})")
+# a count in the answer: digits ("12 universities") or a number word ("three universities", "a dozen clients")
+_NUMBER_WORDS = ("one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+                 "seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred|a dozen|dozens|several|hundreds|"
+                 "thousands")
+_COUNT_CLAIM_RE = re.compile(rf"(?<![\w.,])(\d+(?:,\d{{3}})*|(?:{_NUMBER_WORDS})\b)\s*\+?\s*\**\s*([A-Za-z]{{3,}})",
+                             re.IGNORECASE)
 
 
 def uncounted_numbers(question: str, answer: str, refs: list[SourceRef]) -> list[str]:

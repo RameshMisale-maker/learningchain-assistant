@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Automated Architecture</title>
+<style>
+:root{
+  --bg:#f6f8fb; --paper:#ffffff; --ink:#14213d; --sub:#4a5872; --line:#dfe5ee;
+  --data:#0f9d8a; --data-bg:#e6f6f3; --ans:#3b5bdb; --ans-bg:#eaeffd; --watch:#e8890c; --watch-bg:#fdf3e4;
+  --ok:#1f9d55; --off:#c0392b; --chip:#eef2f7;
+}
+@page{ size:A4; margin:12mm 11mm; }
+*{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html,body{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI",Calibri,Arial,sans-serif; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 20px 50px; }
+header{ background:linear-gradient(120deg,#14213d 0%,#23397a 60%,#3b5bdb 100%); color:#fff; border-radius:18px; padding:30px 34px; }
+header h1{ margin:0 0 6px; font-size:30px; letter-spacing:.2px; }
+header p{ margin:0; color:#d6def5; font-size:16px; max-width:820px; }
+.tags{ margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+.tag{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); border-radius:20px; padding:3px 12px; font-size:13px; }
+h2{ font-size:21px; margin:34px 0 12px; display:flex; align-items:center; gap:10px; }
+h2 .n{ width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff; font-size:15px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.intro{ color:var(--sub); margin:-4px 0 14px; }
+section{ break-inside:auto; }
+
+/* ---------- lanes ---------- */
+.lane{ background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:16px 18px 18px; margin:0 0 14px; break-inside:avoid; position:relative; }
+.lane::before{ content:""; position:absolute; left:0; top:14px; bottom:14px; width:5px; border-radius:0 4px 4px 0; background:var(--c); }
+.lane h3{ margin:0 0 2px; font-size:16px; color:var(--c); text-transform:uppercase; letter-spacing:.8px; }
+.lane .when{ color:var(--sub); font-size:13.5px; margin-bottom:12px; }
+.flow{ display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
+.box{ background:var(--cb); border:1px solid color-mix(in srgb,var(--c) 30%,#fff); border-radius:11px; padding:9px 11px; width:146px; font-size:13px; line-height:1.35; margin:5px 0; }
+.box b{ display:block; color:var(--ink); font-size:13.5px; margin-bottom:3px; }
+.box span{ color:var(--sub); }
+.arr{ display:flex; align-items:center; justify-content:center; width:20px; color:var(--c); font-weight:700; font-size:17px; }
+.data{ --c:var(--data); --cb:var(--data-bg); }
+.ans{ --c:var(--ans); --cb:var(--ans-bg); }
+.watch{ --c:var(--watch); --cb:var(--watch-bg); }
+.side{ margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; font-size:13px; }
+.side .pill{ background:var(--chip); border-radius:8px; padding:4px 10px; color:var(--sub); }
+.side .pill b{ color:var(--ink); }
+.loop{ text-align:center; color:var(--sub); font-size:13px; margin:-4px 0 6px; }
+
+/* ---------- cards ---------- */
+.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.card{ background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px 18px; break-inside:avoid; }
+.card h4{ margin:0 0 4px; font-size:16px; }
+.card .file{ font-family:Consolas,"Cascadia Mono",monospace; font-size:12.5px; color:var(--ans); background:var(--ans-bg); padding:2px 8px; border-radius:6px; display:inline-block; margin-bottom:8px; }
+.card ul{ margin:6px 0 0; padding-left:18px; color:var(--sub); font-size:13.5px; }
+.card li{ margin:2px 0; }
+.note{ background:#eef8f1; border:1px solid #cdebd8; color:#1d5b36; border-radius:12px; padding:10px 14px; font-size:14px; margin-top:12px; }
+
+/* ---------- timeline ---------- */
+.steps{ break-inside:avoid; counter-reset:s; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.step{ background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:14px 16px 14px 56px; position:relative; break-inside:avoid; font-size:14px; color:var(--sub); }
+.step::before{ counter-increment:s; content:counter(s); position:absolute; left:14px; top:14px; width:30px; height:30px; border-radius:50%; background:var(--data); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.step b{ color:var(--ink); display:block; font-size:15px; margin-bottom:3px; }
+
+/* ---------- code / tables ---------- */
+pre{ background:#14213d; color:#e3e9ff; border-radius:12px; padding:14px 16px; font:12.8px/1.55 Consolas,"Cascadia Mono",monospace; overflow-x:auto; margin:8px 0 0; white-space:pre-wrap; }
+pre .c{ color:#8fa3d6; }
+code{ font-family:Consolas,"Cascadia Mono",monospace; font-size:12.8px; background:var(--chip); padding:1px 6px; border-radius:5px; }
+table{ width:100%; border-collapse:separate; border-spacing:0; background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; font-size:13.5px; }
+th,td{ padding:9px 12px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th{ background:var(--ink); color:#fff; font-weight:600; }
+tr:last-child td{ border-bottom:none; }
+tr{ break-inside:avoid; }
+.on{ color:var(--ok); font-weight:600; } .offc{ color:var(--off); font-weight:600; }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.gap{ background:#fff7ed; border:1px solid #f5d9b4; border-radius:14px; padding:14px 18px; break-inside:avoid; }
+.gap ul{ margin:6px 0 0; padding-left:18px; color:#6b4a1d; font-size:14px; }
+.stack{ display:flex; flex-wrap:wrap; gap:8px; }
+.stack span{ background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:4px 12px; font-size:13px; }
+.stack span b{ color:var(--ans); font-weight:600; }
+footer{ margin-top:30px; color:var(--sub); font-size:12.5px; text-align:center; }
+.pb{ break-before:page; }
+@media screen and (max-width:760px){ .grid3,.steps,.two{ grid-template-columns:1fr; } .box{ width:100%; } .arr{ width:100%; height:18px; transform:rotate(90deg); } }
+@media print{ html,body{ background:#fff; } .wrap{ padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Chatbot Automated Architecture</h1>
+  <p>End to end: website data flows in automatically, every question is answered only from that data, and quality
+     is watched every day. One set of config files per product, with no code changes.</p>
+  <div class="tags"><span class="tag">RAG chatbot</span><span class="tag">Config-driven, multi-product</span>
+    <span class="tag">Auto-refresh from website</span><span class="tag">Version 1 Dec 2026</span></div>
+</header>
+
+<!-- ======================================================================= 1 -->
+<section>
+<h2><span class="n">1</span>The whole system on one page</h2>
+<p class="intro">Three loops run side by side: <b style="color:var(--data)">data in</b> (automatic),
+<b style="color:var(--ans)">answer</b> (every question) and <b style="color:var(--watch)">watch &amp; improve</b> (daily).</p>
+
+<div class="lane data">
+  <h3>A · Data in: runs by itself</h3>
+  <div class="when">Triggered by a schedule (sitemap daily, pages every 6 h), a publish webhook (seconds) or an admin upload</div>
+  <div class="flow">
+    <div class="box"><b>Website &amp; help centre</b><span>sitemaps, pages, FAQ page, Zendesk, uploaded files</span></div><div class="arr">›</div>
+    <div class="box"><b>Detect change</b><span>ETag / Last-Modified, then content hash: unchanged = skipped</span></div><div class="arr">›</div>
+    <div class="box"><b>Extract &amp; clean</b><span>Firecrawl (JS pages) or built-in scraper → Markdown</span></div><div class="arr">›</div>
+    <div class="box"><b>Chunk</b><span>parents 1800 chars for the AI, children 400 for search</span></div><div class="arr">›</div>
+    <div class="box"><b>Embed &amp; index</b><span>bge-small vectors in Chroma + BM25 keyword index</span></div><div class="arr">›</div>
+    <div class="box"><b>Go live safely</b><span>new chunks before old ones removed; full rebuilds pass an eval gate</span></div>
+  </div>
+  <div class="side">
+    <span class="pill"><b>Cache cleared</b> for that product</span>
+    <span class="pill"><b>Review queue</b>: approved answers citing a changed page</span>
+    <span class="pill"><b>Removed page</b> retired after 2 misses</span>
+    <span class="pill"><b>Rollback</b> to the previous index in one call</span>
+  </div>
+</div>
+
+<div class="lane ans">
+  <h3>B · Answer: every question</h3>
+  <div class="when">Website widget, chat page, Streamlit app or OpenAI-compatible API · normally one AI call per answer</div>
+  <div class="flow">
+    <div class="box"><b>Question in</b><span>widget / chat / API with product id, host or alias</span></div><div class="arr">›</div>
+    <div class="box"><b>Pick product</b><span>loads its product.yaml: data, words, replies</span></div><div class="arr">›</div>
+    <div class="box"><b>Safety &amp; intent</b><span>prompt-injection guard, roles, greeting / follow-up / complaint</span></div><div class="arr">›</div>
+    <div class="box"><b>Clean-up</b><span>spelling, glossary, standalone question, message type</span></div><div class="arr">›</div>
+    <div class="box"><b>Approved answer?</b><span>close match to a curated Q&amp;A → answered directly</span></div><div class="arr">›</div>
+    <div class="box"><b>Hybrid search</b><span>vectors + keywords, cross-encoder rerank, top 5</span></div><div class="arr">›</div>
+    <div class="box"><b>AI answer</b><span>gpt-oss-120b (fallback 20b), only from the sources</span></div><div class="arr">›</div>
+    <div class="box"><b>Grounding checks</b><span>citations, numbers, terms not in the sources</span></div><div class="arr">›</div>
+    <div class="box"><b>Recovery</b><span>about to decline? one smarter search or correct the assumption</span></div><div class="arr">›</div>
+    <div class="box"><b>Answer + sources</b><span>logged with product, prompt and index version</span></div>
+  </div>
+</div>
+
+<div class="lane watch">
+  <h3>C · Watch &amp; improve: daily</h3>
+  <div class="when">Measures quality and feeds fixes back into lanes A and B</div>
+  <div class="flow">
+    <div class="box"><b>Metrics</b><span>Prometheus → Grafana, filter per product</span></div><div class="arr">›</div>
+    <div class="box"><b>Alerts</b><span>errors, slow answers, refusals, thumbs-down, AI down → email / Slack</span></div><div class="arr">›</div>
+    <div class="box"><b>Nightly check</b><span>retrieval score (free) + 25 real test answers per product</span></div><div class="arr">›</div>
+    <div class="box"><b>Full evaluation</b><span>132 questions: accuracy, faithfulness, hallucination (by command)</span></div><div class="arr">›</div>
+    <div class="box"><b>Review queue</b><span>low-confidence and thumbs-down answers</span></div><div class="arr">›</div>
+    <div class="box"><b>Approved answers</b><span>fixes go live without a code change</span></div>
+  </div>
+</div>
+<div class="loop">↺ Approved answers and updated documents flow straight back into lanes A and B</div>
+</section>
+
+<!-- ======================================================================= 2 -->
+<section class="pb">
+<h2><span class="n">2</span>One config per product: swap the data, it works</h2>
+<p class="intro">The pipeline code has no product names in it (a test enforces this). A new product is three
+config edits and a folder of documents. Ready-made templates are in <code>docs/templates/</code>.</p>
+<div class="grid3">
+  <div class="card"><h4>Product file</h4><div class="file">config/products/&lt;id&gt;.yaml</div>
+    <ul><li>Name, company, bot name, welcome text</li><li>Which knowledge base(s) it reads</li>
+      <li><b>Website sitemaps</b> to watch, allowed domains</li><li>Glossary, spelling variants, topics</li>
+      <li>Support contact and fixed replies</li><li>Checked at start-up: a typo stops the app with a clear error</li></ul></div>
+  <div class="card"><h4>Knowledge base entry</h4><div class="file">config/knowledge_bases.yaml</div>
+    <ul><li>Folder with the documents (PDF, DOCX, MD, HTML, CSV, XLSX)</li><li>Approved Q&amp;A file and its column names</li>
+      <li>Chunk sizes</li><li>Routing keywords and example questions</li><li>Who may read it (roles)</li></ul></div>
+  <div class="card"><h4>Switches &amp; keys</h4><div class="file">.env</div>
+    <ul><li>Turn automation on (worker, monitor, tracking)</li><li>Webhook secret for instant updates</li>
+      <li>Index versions and the eval gate</li><li>Alerts, nightly check, failover</li><li>API keys: entered by you, never committed</li></ul></div>
+</div>
+<div class="note">Proof: the test <code>test_dummy_product_works_end_to_end_with_config_only</code> builds a made-up product
+from config only and checks that it answers its own questions and refuses the other product's questions.</div>
+</section>
+
+<!-- ======================================================================= 3 -->
+<section class="pb">
+<h2><span class="n">3</span>When you update the website</h2>
+<p class="intro">Nobody has to run anything. Only what changed is processed, so routine checks cost almost nothing.</p>
+<div class="steps">
+  <div class="step"><b>You publish</b>Edit a page, add an FAQ, update a help-centre article or remove a page.</div>
+  <div class="step"><b>It is noticed</b>Instantly by a signed webhook from the CMS, or by the scheduled check (pages every 6 h, sitemap daily).</div>
+  <div class="step"><b>It is compared</b>The server's "not modified" reply first, then a content hash. Unchanged pages stop here.</div>
+  <div class="step"><b>Only that page is re-indexed</b>Clean, chunk, embed. New chunks are written before old ones go, so answers never have a gap.</div>
+  <div class="step"><b>Old answers are refreshed</b>That product's cached answers are cleared, and approved answers that cite the page go to review.</div>
+  <div class="step"><b>Quality is checked</b>The nightly check re-scores search and answers real test questions; an alert fires if quality drops. Full rebuilds go live only if they pass the gate.</div>
+</div>
+</section>
+
+<!-- ======================================================================= 4 -->
+<section>
+<h2><span class="n">4</span>Reuse for another product in 5 steps</h2>
+<div class="two">
+<div>
+<pre><span class="c"># 1. Documents</span>
+knowledge_bases/acme/   &lt;- the files
+
+<span class="c"># 2. Knowledge base entry</span>
+docs/templates/knowledge_base_template.yaml
+  -&gt; paste into config/knowledge_bases.yaml
+
+<span class="c"># 3. Product file (set sources.sitemaps!)</span>
+docs/templates/product_template.yaml
+  -&gt; config/products/acme.yaml</pre>
+</div>
+<div>
+<pre><span class="c"># 4. Switches (add to .env, enter keys yourself)</span>
+docs/templates/automation.env
+
+<span class="c"># 5. Index once and test - after this it updates itself</span>
+python -m ingestion.cli sync --kb acme
+python -m ingestion.cli list-kbs
+curl -X POST localhost:8000/api/v1/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"How do I calibrate it?","product":"acme"}'</pre>
+</div>
+</div>
+<p class="intro" style="margin-top:12px">Embed it on the product website with
+<code>&lt;script src=".../widget.js" data-product="acme"&gt;</code>. Optional: add <code>evals/acme.jsonl</code> test
+questions for the quality gate, and approved answers through the admin page.</p>
+</section>
+
+<!-- ======================================================================= 5 -->
+<section style="break-inside:avoid">
+<h2><span class="n">5</span>Automation switches: now vs recommended</h2>
+<p class="intro">"Now" is your local <code>.env</code> today. Every switch is safe to turn off again.</p>
+<table>
+  <tr><th style="width:27%">Switch</th><th>What it does</th><th style="width:11%">Now</th><th style="width:15%">Recommended</th></tr>
+  <tr><td><code>INGEST_WORKER_ENABLED</code></td><td>Background worker that indexes uploads and crawled pages</td><td class="on">On</td><td class="on">On</td></tr>
+  <tr><td><code>WEB_MONITOR_ENABLED</code></td><td>Re-checks registered web sources (12 LearningChain sources, every 6 h)</td><td class="on">On</td><td class="on">On</td></tr>
+  <tr><td><code>DOC_TRACKING_ENABLED</code></td><td>Registers each product's sitemaps from its config; retires removed pages safely</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>WEBHOOK_SECRET</code></td><td>Instant re-crawl when the CMS / help centre publishes (signed, replay-protected)</td><td class="offc">Not set</td><td class="on">Set</td></tr>
+  <tr><td><code>PRODUCT_CONFIG_ENABLED</code></td><td>Each request picks its product (id, host, alias, API model)</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>INDEX_VERSIONING_ENABLED</code></td><td>Full rebuilds go live only if they pass the eval gate; instant rollback</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>RESPONSE_CACHE_ENABLED</code></td><td>Reuses answers; cleared automatically when a source changes</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>REVIEW_QUEUE_ENABLED</code></td><td>Sends low-confidence answers and stale approved answers to a person</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>NIGHTLY_EVAL_ENABLED</code> / <code>ALERTS_ENABLED</code></td><td>Nightly retrieval score + up to 25 end-to-end test answers per product (<code>evals/&lt;id&gt;.jsonl</code>), with email / Slack alerts</td><td class="offc">Off</td><td class="on">On</td></tr>
+  <tr><td><code>LLM_FAILOVER_ENABLED</code></td><td>Circuit breakers and a second provider when the AI service is down</td><td class="offc">Off</td><td class="on">On</td></tr>
+</table>
+</section>
+
+<!-- ======================================================================= 6 -->
+<section>
+<h2><span class="n">6</span>What is not automatic yet</h2>
+<div class="gap"><ul>
+  <li><b>The full 132-question evaluation</b> (accuracy, faithfulness, hallucination scoring) runs by command, because it
+      uses about a day of the free AI allowance. The nightly check covers the smaller test set automatically; on a paid
+      tier the full run can be scheduled weekly or after a big website change.</li>
+  <li><b>Single-page website updates go live directly.</b> The eval gate covers full rebuilds only; the nightly
+      check and alerts catch a drop afterwards.</li>
+  <li><b>The company website's sitemaps</b> are already in its product file, but they are only registered when
+      <code>DOC_TRACKING_ENABLED=true</code>.</li>
+</ul></div>
+</section>
+
+<!-- ======================================================================= 7 -->
+<section>
+<h2><span class="n">7</span>Technology</h2>
+<div class="stack">
+  <span><b>API</b> FastAPI</span><span><b>UI</b> chat widget · Streamlit · OpenAI-compatible API</span>
+  <span><b>AI</b> Groq gpt-oss-120b, fallback gpt-oss-20b</span><span><b>Embeddings</b> BAAI/bge-small-en-v1.5</span>
+  <span><b>Vectors</b> Chroma + BM25</span><span><b>Rerank</b> ms-marco MiniLM cross-encoder</span>
+  <span><b>Scraping</b> Firecrawl / built-in</span><span><b>Database</b> SQLite or PostgreSQL</span>
+  <span><b>Monitoring</b> Prometheus + Grafana</span><span><b>Deploy</b> Docker · Hugging Face Space · nginx</span>
+</div>
+</section>
+
+<footer>Chatbot Automated Architecture · config templates in docs/templates/ · detailed reference: docs/architecture.md</footer>
+</div>
+</body>
+</html>

@@ -146,12 +146,9 @@ form button:disabled { opacity: .5; cursor: default; }
   function bubble(role, cls = "") { const d = document.createElement("div"); d.className = `msg ${role} ${cls}`; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   function renderBot(el, m) {
     el.innerHTML = md(m.text || "");
-    if (m.sources && m.sources.length) {
-      const seen = new Set(), items = [];
-      for (const s of m.sources) { const key = s.url || s.title; if (seen.has(key)) continue; seen.add(key);
-        const label = esc(s.title + (s.section && !s.title.includes(s.section) ? " – " + s.section : ""));
-        items.push(s.url && safeUrl(s.url) ? `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${label}</a></li>` : `<li>${label}</li>`); }
-      el.insertAdjacentHTML("beforeend", `<div class="sources"><b>Sources</b><ul>${items.join("")}</ul></div>`);
+    // no sources list: one link to the original page, only for step-by-step answers or "more details" requests
+    if (m.guide && m.guide.url && safeUrl(m.guide.url)) {
+      el.insertAdjacentHTML("beforeend", `<div class="sources"><b>${esc(m.guide.label)}</b><p>📖 <a href="${esc(m.guide.url)}" target="_blank" rel="noopener noreferrer">${esc(m.guide.title)}</a></p></div>`);
     }
     const wantsRating = m.uiAction === "show_rating" || (!m.uiAction && m.answerType === "closing");
     if (m.done && wantsRating && !m.ratingHidden) { renderRating(el, m); return; }
@@ -272,7 +269,7 @@ form button:disabled { opacity: .5; cursor: default; }
             else hideOpenRatings(m);
           }
           else if (ev === "delta") { m.text += data.text; renderBot(el, m); log.scrollTop = log.scrollHeight; }
-          else if (ev === "sources") { m.sources = data.citations || []; }
+          else if (ev === "sources") { m.sources = data.citations || []; m.guide = data.guide || null; }
           else if (ev === "done") { m.messageId = data.message_id; }
           else if (ev === "error") { throw new Error(data.message); }
         }

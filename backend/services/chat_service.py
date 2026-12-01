@@ -114,7 +114,9 @@ PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "window
                             "aadhaar", "upi", "paytm", "gpay", "sla", "uptime"})
 GOLDEN_MAX_MISSING_INTENT = 0.35   # max IDF share of query terms absent from the approved question side
 # one recovery step before declining (ChatService._answer): the question rewritten for a second search
-RECOVERY_SYSTEM = "You rewrite chatbot questions into search queries for a help-centre search. Output JSON only."
+RECOVERY_SKIP_RE = re.compile(r"^\s*((does|do|is|are|can|could|will|would|has|have|did|was|were|should)\b|"
+                              r"how\s+(many|much)\b|what\s+(is|are)\s+the\s+(number|count|total)\b)", re.IGNORECASE)
+RECOVERY_SYSTEM ="You rewrite chatbot questions into search queries for a help-centre search. Output JSON only."
 RECOVERY_PROMPT = (
     "The help-centre search found nothing that answers the QUESTION below. Rewrite it as ONE short search query that "
     "uses different, more common words a help article about {covers} would use (synonyms, the feature name, the "
@@ -378,6 +380,11 @@ class ChatService:
             return False
         deliberate = ("undocumented term", "count the sources do not", "llm_refusal", "llm_unavailable")
         if any(d in w for w in resp.warnings for d in deliberate):
+            return False
+        # a declined yes/no question about a capability ("Does it support Aadhaar-based verification?") or a count
+        # ("How many universities use it?") is a deliberate decline: a wider search only finds loosely related text
+        # that reads like an answer. Recovery is for how-to / what questions worded differently from the documents.
+        if RECOVERY_SKIP_RE.match(convo.strip_social(question or "")):
             return False
         # the question names something no indexed document mentions ("Does it have an iOS app?"): other search words
         # cannot find it either - the decline stands without the extra calls
@@ -697,13 +704,16 @@ class ChatService:
                     if tidied != answer:
                         warnings.append("removed an empty table row or closing summary line")
                         answer = tidied
-                undocumented = self._undocumented_terms(f"{query} {standalone}", answer)
+                # the user's own words too: on the recovery pass `query` is the rewrite ("... usage count"), and the
+                # guards must still see "how many" / the named platform of what the user actually asked
+                asked = f"{query} {standalone}" + (f" {original}" if original != query else "")
+                undocumented = self._undocumented_terms(asked, answer)
                 if undocumented:
                     # the question asks about something no indexed document mentions (e.g. "iOS", "Aadhaar") and the
                     # answer repeats it: that claim cannot come from the sources -> "no confirmed information"
                     warnings.append("answer asserts undocumented term(s): " + ", ".join(undocumented))
                     answer, answer_type = REFUSAL_TEXT, "refusal"
-                uncounted = uncounted_numbers(f"{query} {standalone}", answer, refs)
+                uncounted = uncounted_numbers(asked, answer, refs)
                 if uncounted:
                     # "How many universities use it?": the model counted a list itself - no stated total exists
                     warnings.append("answer states a count the sources do not: " + ", ".join(uncounted))

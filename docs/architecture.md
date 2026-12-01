@@ -4,6 +4,12 @@ How the assistant indexes content and answers a question, after the seven-phase 
 20 Nov 2026 (conversation ending + rating, combined FAQ, English-only replies, review and evaluation fixes).
 The diagram is in [`docs/diagrams/08_rag_architecture.html`](diagrams/08_rag_architecture.html)
 (also `.svg` and `.png`).
+A one-page overview of the whole automated system (data in, answer, watch & improve), with the switches to turn on
+and how to reuse it for another product, is in
+[`docs/diagrams/12_Chatbot_Automated_Architecture.html`](diagrams/12_Chatbot_Automated_Architecture.html) (and `.pdf`);
+ready-to-copy config templates are in [`docs/templates/`](templates/). The same system as a single landscape
+picture (agents, RAG core, LLM switchboard, control plane, API): 
+[`docs/diagrams/13_Chatbot_Combined_Architecture.html`](diagrams/13_Chatbot_Combined_Architecture.html) (`.png`, `.pdf`).
 
 Every upgrade is behind a feature flag. **All flags are off by default**, so an existing deployment behaves
 exactly as before until a flag is turned on in `.env`. The flags are listed in [section 8](#8-feature-flags).
@@ -147,6 +153,8 @@ wording kept as alternate phrasings). Answers taken from the Help Centre link to
 | 15 | Persist + log | history, per-session conversation state, full request log, cache store, review queue | `chat_service.answer` |
 | 16 | Reply | the prompt (`prompts/system_prompt.txt`) keeps answers close to the sources' wording - their menu, button and step names, no added descriptions or details (rule 7a); the LLM returns JSON `{reply, ui_action, conversation_state}` (validated; invalid output -> text + `ui_action=none`); the app shows the 1-5 star rating after a goodbye, a support contact for escalations, sign-in for guests | `backend/generation/structured.py`, `backend/static/chat.html` |
 
+**What users see under an answer (1 Dec 2026):** no sources panel. One link to the original page ("Full steps" / "More details") is shown only when the answer gives steps to follow (a how-to question or numbered steps) or the user asks for more information; it opens the most specific page used (a help-centre article before a home page). Greetings, declines and fixed replies never get a link. Citations are still logged and sent to API clients. `backend/generation/guide_link.py`, used by the Streamlit app and the website chat page.
+
 ### Response cache (Phase 4, `RESPONSE_CACHE_ENABLED`)
 
 A database table (`response_cache`), no Redis. The key is product + allowed KBs + user roles + index version +
@@ -168,6 +176,8 @@ Message type and recovery (30 Nov): a short non-question the rules cannot place 
 also returns its `message_type` (reaction, opinion, follow-up, complaint, small talk); the reply is still a fixed
 text. When an answer would be a plain decline, one recovery step rewrites the question for search and answers
 once more (`ChatService._answer`); deliberate declines and opinion replies skip it.
+Recovery also skips yes/no capability questions and "how many" questions (1 Dec): those declines are
+deliberate, and a wider search only finds loosely related text.
 Opinion / comparison / worry questions that nothing documented answers ("any negatives?", "any alternative", "I assume
 lots of problems") get a reply to their point instead of the bare refusal sentence (`intent.opinion_kind`,
 product `replies.opinion_*`); it never claims that alternatives or problems do not exist.

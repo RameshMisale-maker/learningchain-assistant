@@ -110,7 +110,7 @@ def load_assistant(version: str):
 
 
 def _display(text: str) -> str:
-    """Answer as shown to users: the [S1] citation tags are dropped (sources are in the panel below)."""
+    """Answer as shown to users: the [S1] citation tags are dropped (no sources panel; see _render_guide)."""
     import re
     return re.sub(r"\s?\[S\d+\]", "", text or "")
 
@@ -130,22 +130,11 @@ def _rate_limited() -> bool:
     return False
 
 
-def _render_sources(citations: list) -> None:
-    if not citations:
-        return
-    with st.expander(f"Sources ({len(citations)})"):
-        for c in citations:
-            title = c.question if c.is_golden and c.question else c.doc_name
-            line = f"**[{c.id}] {title}**"
-            if c.section and not c.is_golden:
-                line += f" - {c.section}"
-            if c.page:
-                line += f" (page {c.page})"
-            st.markdown(line)
-            if c.url:
-                st.markdown(f"[{c.url}]({c.url})")
-            if c.snippet:
-                st.caption(c.snippet[:300])
+def _render_guide(link: dict | None) -> None:
+    """One link to the original page - only for step-by-step answers or when the user asks for more details."""
+    if link:
+        title = link["title"].replace("[", "(").replace("]", ")")
+        st.markdown(f"📖 **{link['label']}:** [{title}]({link['url']})")
 
 
 def _ask(question: str, service) -> None:
@@ -167,11 +156,14 @@ def _ask(question: str, service) -> None:
         if resp.answer_type == "closed":     # "ok" / "thanks" after the goodbye: no new answer
             st.caption("👍 Thanks! Ask another question any time.")
             return
+        from backend.generation.guide_link import guide_link
+
+        link = guide_link(question, resp.answer, resp.answer_type, resp.citations)
         st.markdown(_display(resp.answer))
-        _render_sources(resp.citations)
+        _render_guide(link)
         st.caption(f"{resp.route.get('conversation_intent', resp.answer_type)} · {resp.latency_ms / 1000:.1f}s")
     st.session_state.messages.append({"role": "assistant", "content": resp.answer, "answer_type": resp.answer_type,
-                                      "citations": resp.citations, "meta": f"{resp.latency_ms / 1000:.1f}s"})
+                                      "guide": link, "meta": f"{resp.latency_ms / 1000:.1f}s"})
 
 
 def main() -> None:
@@ -181,7 +173,7 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown(f"### {PRODUCT.ui.icon} {PRODUCT.ui.title}")
-        st.caption(f"Answers come only from approved {PRODUCT.covers_text()} content, with sources.")
+        st.caption(f"Answers come only from approved {PRODUCT.covers_text()} content.")
         st.markdown("**Try asking**")
         for q in EXAMPLES:
             if st.button(q, use_container_width=True):
@@ -227,7 +219,7 @@ def main() -> None:
         with st.chat_message(m["role"]):
             st.markdown(_display(m["content"]))
             if m["role"] == "assistant":
-                _render_sources(m.get("citations") or [])
+                _render_guide(m.get("guide"))
 
     question = st.chat_input(f"Ask about {PRODUCT.covers_text('or')}...")
     question = question or st.session_state.pop("pending", None)

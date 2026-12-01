@@ -102,6 +102,38 @@ def test_ask_paced_sleeps_only_after_ai_calls():
     assert len(waits) == 1 and 0 < waits[0] <= 60
 
 
+def test_a_fallback_answer_is_asked_again_once_the_main_model_is_back(monkeypatch):
+    from evaluation import config as ec
+
+    monkeypatch.setattr(ec, "EVAL_PRIMARY_WAIT_S", 300)
+    monkeypatch.setattr(ec, "EVAL_PRIMARY_RETRIES", 3)
+    waits, models = [], iter(["backup-20b", "backup-20b", "main-120b"])
+
+    class Adapter:
+        llm_model = "main-120b"
+
+        def ask(self, question, **kwargs):
+            m = next(models)
+            return SimpleNamespace(to_dict=lambda: {"answer": "x", "model": m, "prompt_tokens": 0})
+
+    r = _ask_paced(Adapter(), "q", sleep=waits.append)
+    assert r["model"] == "main-120b" and waits == [300, 300]
+
+
+def test_fallback_answer_is_kept_after_the_last_retry(monkeypatch):
+    from evaluation import config as ec
+
+    monkeypatch.setattr(ec, "EVAL_PRIMARY_RETRIES", 1)
+
+    class Adapter:
+        llm_model = "main-120b"
+
+        def ask(self, question, **kwargs):
+            return SimpleNamespace(to_dict=lambda: {"answer": "x", "model": "backup-20b", "prompt_tokens": 0})
+
+    assert _ask_paced(Adapter(), "q", sleep=lambda s: None)["model"] == "backup-20b"
+
+
 def test_prompt_asks_to_stay_close_to_source_wording():
     from pathlib import Path
     text = (Path(__file__).resolve().parents[1] / "prompts" / "system_prompt.txt").read_text(encoding="utf-8")

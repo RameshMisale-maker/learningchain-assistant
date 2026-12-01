@@ -1,0 +1,89 @@
+# =====================================================================================================
+#  PRODUCT CONFIG TEMPLATE  -  one file per product, everything product-specific lives here
+# -----------------------------------------------------------------------------------------------------
+#  1. Copy to  config/products/<product_id>.yaml   (file name MUST equal product_id)
+#  2. Replace every value marked  # <- CHANGE
+#  3. Restart the API. A typo or unknown key stops start-up with a clear error (validated by
+#     backend/products/config.py), so a broken file can never go live silently.
+#  The pipeline code contains no product names - this file + a knowledge base is all a new product needs.
+# =====================================================================================================
+
+# ---------------------------------------------------------------- 1. Identity
+product_id: acme                                   # <- CHANGE  lower case, letters/digits/_ (= file name)
+display_name: Acme Widgets                         # <- CHANGE  product name shown to users
+company: Acme Industries                           # <- CHANGE  full company name
+company_short: Acme                                # <- CHANGE  how users write the company
+bot_name: Acme Helper                              # <- CHANGE
+description: Help with Acme widgets - setup, calibration, orders and support.   # <- CHANGE
+covers: [Acme widgets]                             # what the assistant answers about (used in prompts/replies)
+help_topics: setup, calibration, warranty and orders
+prompt_version: "1"                                # bump when you change wording; logged with every answer
+
+# ---------------------------------------------------------------- 2. Which data it reads
+kb: acme                                           # <- CHANGE  its knowledge base (see knowledge_base_template.yaml)
+namespaces: [acme]                                 # every knowledge base it may search (must include kb)
+aliases: []                                        # extra names callers may use to select this product
+domains: []                                        # website host names that select it, e.g. [help.acme.example]
+
+# ---------------------------------------------------------------- 3. Website auto-update (the "rerun" part)
+# With DOC_TRACKING_ENABLED=true these sitemaps are registered at start-up and re-crawled every
+# CRAWL_INTERVAL_MINUTES. Only CHANGED pages are re-indexed; removed pages are retired after 2 misses.
+sources:
+  sitemaps: [https://www.acme.example/sitemap.xml] # <- CHANGE  your website sitemap(s)
+  include_paths: []                                # regex on the URL path; empty = every page
+  exclude_paths: ["/tag/", "/author/", "/category/"]
+  allowed_domains: [www.acme.example]              # <- CHANGE  the crawler never leaves these domains
+
+# ---------------------------------------------------------------- 4. Language the bot should understand
+glossary:                                          # typo / short-form fixes applied before search
+  - term: Acme
+    variants: [acmee, akme]
+domain_terms: [widget, calibrate, dial, warranty, order]
+topics: [widgets, calibration, warranty, orders]
+examples:
+  - How do I calibrate an Acme widget?
+  - What does the warranty cover?
+
+# ---------------------------------------------------------------- 5. Search and model
+retrieval: {namespace: acme, top_k: 5, rerank_top: 5, min_score: 0.15}
+golden_threshold: 0.78                             # how close a question must be to use an approved answer
+semantic_cache_threshold: 0.95
+models:                                            # informational; the live chain comes from .env
+  primary: {provider: groq, model: openai/gpt-oss-120b}
+  fallback: [{provider: groq, model: openai/gpt-oss-20b}]
+
+# ---------------------------------------------------------------- 6. Human hand-off
+escalation:
+  email: support@acme.example                      # <- CHANGE
+  phone: ""
+  hours: Mon-Fri 9:00-18:00
+  contact_url: ""
+
+# ---------------------------------------------------------------- 7. Chat window
+welcome_message: Hi! I'm the Acme Helper. Ask me about setting up and using Acme widgets.
+ui:
+  title: Acme Helper
+  subtitle: Answers from the Acme documentation
+  welcome: Hi! Ask me anything about Acme widgets.
+  suggestions: ["How do I calibrate an Acme widget?", "What does the warranty cover?"]
+  launcher_label: Ask Acme
+  api_model_id: acme-assistant                     # model name on the OpenAI-compatible API ("" = hidden)
+  api_model_name: Acme Helper
+
+# ---------------------------------------------------------------- 8. Fixed replies (required ones only)
+# Optional replies (thanks, small talk, service_unavailable, ...) have sensible defaults.
+replies:
+  out_of_scope: I can only help with Acme widgets.
+  no_confirmed_information: I don't have confirmed information about that in the Acme documentation.
+  blocked: I can only help with Acme widget questions.
+  restricted_topic: I can't help with that topic.
+  greeting_first: "{hello} I'm the Acme Helper. How can I help?"
+  who_are_you: I'm the Acme Helper, an assistant for Acme widgets.
+  what_can_you_do: I answer questions about setting up and using Acme widgets.
+  bye: Goodbye!
+  closing: Glad I could help!
+  account: For account questions please contact support@acme.example.
+  escalation: I'll pass this to our support team - please email support@acme.example.
+  frustration_again: I'm sorry this is still not working. Please contact support@acme.example.
+  rephrase: Could you rephrase your question?
+  access_denied_guest: "Please sign in to ask about {names}."

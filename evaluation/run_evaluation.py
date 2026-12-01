@@ -243,12 +243,22 @@ def pace_seconds(tokens: int, elapsed_s: float, tokens_per_minute: int | None = 
 
 
 def _ask_paced(adapter, question: str, sleep=time.sleep, **kwargs) -> dict:
-    started = time.perf_counter()
-    r = adapter.ask(question, **kwargs).to_dict()
-    wait = pace_seconds(int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0),
-                        time.perf_counter() - started)
-    if wait:
-        sleep(wait)
+    """Ask, then pace. An answer written by the fallback model is asked again once the main model is available
+    (EVAL_PRIMARY_RETRIES x EVAL_PRIMARY_WAIT_S), so the run measures the main model; after that it is kept and
+    counted in performance.json (answers_by_fallback_model)."""
+    primary = getattr(adapter, "llm_model", "") or ""
+    for attempt in range(config.EVAL_PRIMARY_RETRIES + 1):
+        started = time.perf_counter()
+        r = adapter.ask(question, **kwargs).to_dict()
+        wait = pace_seconds(int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0),
+                            time.perf_counter() - started)
+        if wait:
+            sleep(wait)
+        if not (primary and r.get("model") and r["model"] != primary) or attempt == config.EVAL_PRIMARY_RETRIES:
+            return r
+        print(f"  answer came from the fallback model {r['model']}; waiting {config.EVAL_PRIMARY_WAIT_S} s for "
+              f"{primary} (attempt {attempt + 1}/{config.EVAL_PRIMARY_RETRIES})", flush=True)
+        sleep(config.EVAL_PRIMARY_WAIT_S)
     return r
 
 

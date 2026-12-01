@@ -69,6 +69,10 @@ EVAL_CLAIM_OVERLAP_SUPPORT = float(os.getenv("EVAL_CLAIM_OVERLAP_SUPPORT", "0.8"
 # Pace the chatbot run under the provider's per-minute token limit, so answers are not pushed to the fallback model by
 # a burst no real user would cause (Groq free tier: 8,000 tokens/min for gpt-oss-120b). 0 = no pacing.
 EVAL_TOKENS_PER_MINUTE = int(os.getenv("EVAL_TOKENS_PER_MINUTE", "6000"))
+# An answer from the fallback model measures the wrong model: wait for the main model (per-minute or daily limit) and
+# ask again, up to EVAL_PRIMARY_RETRIES times EVAL_PRIMARY_WAIT_S seconds. 0 retries = accept fallback answers.
+EVAL_PRIMARY_WAIT_S = int(os.getenv("EVAL_PRIMARY_WAIT_S", "300"))
+EVAL_PRIMARY_RETRIES = int(os.getenv("EVAL_PRIMARY_RETRIES", "36"))
 
 
 def evaluator_credentials() -> tuple[str, str]:

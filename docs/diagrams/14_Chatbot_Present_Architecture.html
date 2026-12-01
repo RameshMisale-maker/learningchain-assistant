@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Present Architecture</title>
+<style>
+@page { size: 1600px 960px; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #ffffff; }
+svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 auto; font-family: "Segoe UI", Calibri, Arial, sans-serif; }
+.t  { font-size: 15px; font-weight: 700; fill: #13294b; }
+.s  { font-size: 12px; fill: #4a5872; }
+.h  { font-size: 13px; font-weight: 700; fill: #c92a2a; letter-spacing: .4px; }
+.flow { fill: none; stroke: #2c5aa0; stroke-width: 1.8; }
+.red  { fill: none; stroke: #e03131; stroke-width: 2; }
+.tile { fill: #ffffff; stroke: #d5dde8; stroke-width: 1.2; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Present chatbot architecture">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5aa0"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13294b"/></marker>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#13294b" flood-opacity=".15"/></filter>
+
+  <!-- ===== icons (48x48) ===== -->
+  <symbol id="robot" viewBox="0 0 48 48">
+    <line x1="24" y1="4" x2="24" y2="10" stroke="#13294b" stroke-width="2.5"/><circle cx="24" cy="4" r="3" fill="#2f6fde"/>
+    <rect x="7" y="10" width="34" height="24" rx="9" fill="#eef3ff" stroke="#13294b" stroke-width="2.5"/>
+    <rect x="12" y="15" width="24" height="13" rx="6" fill="#13294b"/>
+    <circle cx="19" cy="21.5" r="3" fill="#5cc8ff"/><circle cx="29" cy="21.5" r="3" fill="#5cc8ff"/>
+    <rect x="3" y="18" width="4" height="9" rx="2" fill="#2f6fde"/><rect x="41" y="18" width="4" height="9" rx="2" fill="#2f6fde"/>
+    <path d="M14 36 h20 a4 4 0 0 1 4 4 v6 h-28 v-6 a4 4 0 0 1 4 -4z" fill="#eef3ff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="41" r="2.5" fill="#2f6fde"/>
+  </symbol>
+  <symbol id="person" viewBox="0 0 48 48">
+    <circle cx="24" cy="13" r="9" fill="#f1c9a5" stroke="#13294b" stroke-width="2"/>
+    <path d="M15 10 q9 -9 18 0 q-2 -7 -9 -7 q-7 0 -9 7z" fill="#3b2a20"/>
+    <path d="M6 46 q2 -17 18 -17 q16 0 18 17z" fill="#1f3a68" stroke="#13294b" stroke-width="2"/>
+    <path d="M21 29 l3 9 l3 -9z" fill="#c92a2a"/>
+  </symbol>
+  <symbol id="dev" viewBox="0 0 48 48">
+    <circle cx="20" cy="12" r="8" fill="#f1c9a5" stroke="#13294b" stroke-width="2"/>
+    <path d="M12 9 q8 -9 16 0 q-1 -6 -8 -6 q-7 0 -8 6z" fill="#3b2a20"/>
+    <path d="M4 40 q2 -16 16 -16 q12 0 15 10" fill="#ff922b" stroke="#13294b" stroke-width="2"/>
+    <rect x="18" y="28" width="26" height="16" rx="2" fill="#495057" stroke="#13294b" stroke-width="2"/>
+    <text x="31" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#74c0fc">&lt;/&gt;</text>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 48 48">
+    <path d="M24 3 l17 6 v13 c0 11 -8 19 -17 23 c-9 -4 -17 -12 -17 -23 v-13z" fill="#e7f5ff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="19" r="6" fill="#2f6fde"/><path d="M14 36 q10 -12 20 0" fill="#2f6fde"/>
+    <circle cx="35" cy="35" r="8" fill="#2b8a3e"/><path d="M31 35 l3 3 l5 -6" stroke="#fff" stroke-width="2.5" fill="none"/>
+  </symbol>
+  <symbol id="chat" viewBox="0 0 48 48">
+    <rect x="4" y="6" width="34" height="24" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M12 30 l-2 9 l10 -9" fill="#ffffff" stroke="#13294b" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="10" y1="14" x2="32" y2="14" stroke="#2f6fde" stroke-width="2.5"/><line x1="10" y1="21" x2="26" y2="21" stroke="#2f6fde" stroke-width="2.5"/>
+    <rect x="26" y="22" width="18" height="14" rx="4" fill="#2f6fde"/><circle cx="31" cy="29" r="1.6" fill="#fff"/><circle cx="35" cy="29" r="1.6" fill="#fff"/><circle cx="39" cy="29" r="1.6" fill="#fff"/>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21" fill="#dee2e6" stroke="#495057" stroke-width="3"/>
+    <circle cx="24" cy="24" r="15" fill="#343a40"/>
+    <path d="M27 11 l-10 15 h7 l-3 11 l10 -15 h-7z" fill="#ffd43b"/>
+  </symbol>
+  <symbol id="brain" viewBox="0 0 48 48">
+    <path d="M24 8 c-4 -5 -13 -3 -13 4 c-6 1 -8 9 -3 13 c-3 5 1 12 7 11 c2 5 9 5 9 0z" fill="#e6fcf5" stroke="#0f9d8a" stroke-width="2.5"/>
+    <path d="M24 8 c4 -5 13 -3 13 4 c6 1 8 9 3 13 c3 5 -1 12 -7 11 c-2 5 -9 5 -9 0z" fill="#e6fcf5" stroke="#0f9d8a" stroke-width="2.5"/>
+    <line x1="24" y1="8" x2="24" y2="36" stroke="#0f9d8a" stroke-width="2"/>
+    <circle cx="16" cy="18" r="2.5" fill="#0f9d8a"/><circle cx="16" cy="28" r="2.5" fill="#0f9d8a"/><circle cx="32" cy="18" r="2.5" fill="#0f9d8a"/><circle cx="32" cy="28" r="2.5" fill="#0f9d8a"/>
+    <path d="M16 18 L24 23 L32 18 M16 28 L24 23 L32 28" stroke="#0f9d8a" stroke-width="1.5" fill="none"/>
+  </symbol>
+  <symbol id="db" viewBox="0 0 48 48">
+    <ellipse cx="24" cy="10" rx="16" ry="6" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+    <path d="M8 10 v26 c0 8 32 8 32 0 v-26" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+    <path d="M8 19 c0 8 32 8 32 0 M8 28 c0 8 32 8 32 0" fill="none" stroke="#2b8a3e" stroke-width="2"/>
+  </symbol>
+  <symbol id="search" viewBox="0 0 48 48">
+    <circle cx="20" cy="20" r="13" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>
+    <line x1="30" y1="30" x2="43" y2="43" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13 22 l4 -6 l4 4 l5 -7" stroke="#e8590c" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="layers" viewBox="0 0 48 48">
+    <path d="M24 6 l18 9 l-18 9 l-18 -9z" fill="#e5dbff" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M6 24 l18 9 l18 -9" fill="none" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M6 33 l18 9 l18 -9" fill="none" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="switch" viewBox="0 0 48 48">
+    <rect x="4" y="4" width="40" height="40" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="13" r="4" fill="#13294b"/><circle cx="12" cy="13" r="3" fill="#2f6fde"/><circle cx="36" cy="13" r="3" fill="#2f6fde"/>
+    <path d="M12 13 H36" stroke="#13294b" stroke-width="2"/>
+    <rect x="9" y="24" width="12" height="14" rx="2" fill="#e7f5ff" stroke="#13294b" stroke-width="2"/><rect x="27" y="24" width="12" height="14" rx="2" fill="#e7f5ff" stroke="#13294b" stroke-width="2"/>
+    <rect x="12" y="27" width="6" height="4" fill="#2b8a3e"/><rect x="30" y="31" width="6" height="4" fill="#f08c00"/>
+  </symbol>
+  <symbol id="sliders" viewBox="0 0 48 48">
+    <rect x="3" y="6" width="42" height="36" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <text x="13" y="30" font-size="14" font-weight="800" fill="#13294b" text-anchor="middle">AI</text>
+    <line x1="26" y1="12" x2="26" y2="36" stroke="#13294b" stroke-width="2"/><line x1="33" y1="12" x2="33" y2="36" stroke="#13294b" stroke-width="2"/><line x1="40" y1="12" x2="40" y2="36" stroke="#13294b" stroke-width="2"/>
+    <rect x="23" y="16" width="6" height="5" rx="1" fill="#2f6fde"/><rect x="30" y="27" width="6" height="5" rx="1" fill="#2f6fde"/><rect x="37" y="20" width="6" height="5" rx="1" fill="#2f6fde"/>
+  </symbol>
+  <symbol id="code" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="20" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M17 16 l-8 8 l8 8 M31 16 l8 8 l-8 8 M27 13 l-6 22" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="chart" viewBox="0 0 48 48">
+    <rect x="4" y="6" width="40" height="34" rx="4" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <rect x="11" y="24" width="6" height="11" fill="#2f6fde"/><rect x="21" y="16" width="6" height="19" fill="#0f9d8a"/><rect x="31" y="20" width="6" height="15" fill="#f08c00"/>
+    <path d="M10 18 l8 -5 l8 4 l12 -7" stroke="#e03131" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="gate" viewBox="0 0 48 48">
+    <rect x="5" y="8" width="38" height="30" rx="4" fill="#fff9db" stroke="#e67700" stroke-width="2.5"/>
+    <path d="M14 23 l7 7 l13 -14" stroke="#2b8a3e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M38 40 a8 8 0 1 1 -2 -10" stroke="#13294b" stroke-width="2.5" fill="none"/><path d="M36 26 l1 5 l-5 0" fill="#13294b"/>
+  </symbol>
+  <symbol id="workflow" viewBox="0 0 48 48">
+    <rect x="14" y="4" width="22" height="40" rx="3" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M18 13 l2 2 l4 -4 M18 24 l2 2 l4 -4 M18 35 l2 2 l4 -4" stroke="#2b8a3e" stroke-width="2.2" fill="none"/>
+    <line x1="27" y1="13" x2="33" y2="13" stroke="#13294b" stroke-width="2"/><line x1="27" y1="24" x2="33" y2="24" stroke="#13294b" stroke-width="2"/><line x1="27" y1="35" x2="33" y2="35" stroke="#13294b" stroke-width="2"/>
+    <circle cx="8" cy="12" r="5" fill="none" stroke="#495057" stroke-width="3" stroke-dasharray="3 2"/>
+    <circle cx="42" cy="34" r="5" fill="none" stroke="#495057" stroke-width="3" stroke-dasharray="3 2"/>
+  </symbol>
+  <symbol id="worker" viewBox="0 0 48 48">
+    <rect x="12" y="4" width="24" height="40" rx="6" fill="#f8f9fa" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M16 12 h16 M16 20 h16 M16 28 h16 M16 36 h16" stroke="#2f6fde" stroke-width="3"/>
+    <path d="M24 0 v4" stroke="#13294b" stroke-width="2"/>
+    <circle cx="40" cy="12" r="6" fill="#ffffff" stroke="#0f9d8a" stroke-width="2"/><text x="40" y="15.5" font-size="8" text-anchor="middle" font-weight="700" fill="#0f9d8a">AI</text>
+  </symbol>
+</defs>
+<rect width="1600" height="960" fill="#ffffff"/>
+<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Present Architecture</text>
+<text x="32" y="68" class="s" font-size="13.5">What the live chatbot runs today (Streamlit app on Hugging Face Space) · answers only from Sapphirus and LearningChain content</text>
+
+<!-- ================= Data sources (thick) ================= -->
+<path d="M1580 96 H780 V122" stroke="#1c4f8c" stroke-width="9" fill="none" stroke-linejoin="round"/>
+<path d="M768 120 L780 140 L792 120 z" fill="#1c4f8c"/>
+<text x="1580" y="84" text-anchor="end" font-size="15" font-weight="800" fill="#13294b">Knowledge Data</text>
+<text x="1432" y="118" text-anchor="end" class="s">sapphirus.in pages · LearningChain help centre · learningchain.in pages · website FAQ · approved Q&amp;A</text>
+
+<!-- ================= Manual refresh ================= -->
+<use href="#bolt" x="232" y="88" width="56" height="56" filter="url(#sh)"/>
+<text x="220" y="108" text-anchor="end" class="t">Manual Refresh</text>
+<text x="220" y="125" text-anchor="end" class="s">import scripts · push · redeploy</text>
+<path d="M290 116 H560 V96 H770" class="flow" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="420" y="110" class="s" text-anchor="middle">updated files</text>
+
+<!-- ================= User + Frontend ================= -->
+<use href="#person" x="40" y="320" width="64" height="64"/>
+<text x="72" y="404" text-anchor="middle" class="t">Users</text>
+<text x="72" y="421" text-anchor="middle" class="s">customers · testers</text>
+<text x="72" y="436" text-anchor="middle" class="s">Sapphirus team</text>
+<path d="M110 340 H176" class="flow" marker-end="url(#a)"/>
+<path d="M176 366 H110" class="flow" marker-end="url(#a)"/>
+
+<rect x="180" y="200" width="160" height="300" rx="16" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<use href="#shield" x="234" y="218" width="52" height="52"/>
+<text x="260" y="288" text-anchor="middle" class="t" font-size="13.5">Public Access</text>
+<text x="260" y="304" text-anchor="middle" class="s">no login · public role</text>
+<use href="#chat" x="234" y="345" width="52" height="52"/>
+<text x="260" y="415" text-anchor="middle" class="t" font-size="13.5">Streamlit Chat</text>
+<text x="260" y="431" text-anchor="middle" class="s">suggested questions</text>
+<text x="260" y="446" text-anchor="middle" class="s">answers with sources</text>
+<text x="260" y="524" text-anchor="middle" class="t">Frontend Interface</text>
+
+<!-- ================= Utility agents ================= -->
+<text x="475" y="156" text-anchor="middle" class="h">UTILITY AGENTS</text>
+<rect x="385" y="166" width="180" height="690" rx="8" class="red" stroke-dasharray="8 6"/>
+<g>
+  <use href="#robot" x="451" y="178" width="48" height="48"/>
+  <text x="475" y="242" text-anchor="middle" class="t" font-size="13.5">Safety Guard</text>
+  <text x="475" y="258" text-anchor="middle" class="s">injection · off-topic · HR topics</text>
+
+  <use href="#robot" x="451" y="312" width="48" height="48"/>
+  <text x="475" y="376" text-anchor="middle" class="t" font-size="13.5">Intent &amp; Message Type</text>
+  <text x="475" y="392" text-anchor="middle" class="s">greeting · follow-up · complaint</text>
+
+  <use href="#robot" x="451" y="446" width="48" height="48"/>
+  <text x="475" y="510" text-anchor="middle" class="t" font-size="13.5">Query Clean-up</text>
+  <text x="475" y="526" text-anchor="middle" class="s">spelling · glossary · rewrite</text>
+
+  <use href="#robot" x="451" y="580" width="48" height="48"/>
+  <text x="475" y="644" text-anchor="middle" class="t" font-size="13.5">Grounding Checker</text>
+  <text x="475" y="660" text-anchor="middle" class="s">citations · numbers · terms</text>
+
+  <use href="#robot" x="451" y="714" width="48" height="48"/>
+  <text x="475" y="778" text-anchor="middle" class="t" font-size="13.5">Recovery Agent</text>
+  <text x="475" y="794" text-anchor="middle" class="s">2nd search · fix assumption</text>
+  <text x="475" y="830" text-anchor="middle" class="s" font-style="italic">run in order by the orchestrator</text>
+</g>
+<path d="M368 202 V770" stroke="#2c5aa0" stroke-width="1.8" fill="none"/>
+<path d="M368 202 H448 M368 336 H448 M368 470 H448 M368 604 H448 M368 738 H448" class="flow" marker-end="url(#a)"/>
+<path d="M368 352 H344" class="flow" marker-end="url(#a)"/>
+<path d="M582 202 V770" stroke="#2c5aa0" stroke-width="1.8" fill="none"/>
+<path d="M502 202 H582 M502 336 H582 M502 470 H582 M502 604 H582 M502 738 H582" stroke="#2c5aa0" stroke-width="1.8" fill="none"/>
+<path d="M582 470 H612" class="flow" marker-end="url(#a)"/>
+
+<!-- ================= Index build at start-up ================= -->
+<rect x="700" y="142" width="160" height="88" rx="12" class="tile" filter="url(#sh)"/>
+<use href="#worker" x="710" y="154" width="44" height="44"/>
+<text x="764" y="172" class="t" font-size="14">Index Build</text>
+<text x="764" y="188" class="t" font-size="14">at Start-up</text>
+<text x="780" y="218" text-anchor="middle" class="s">extract · chunk · embed</text>
+<path d="M780 230 V262" class="flow" marker-end="url(#a)"/>
+<text x="790" y="252" class="s">unchanged files skipped</text>
+
+<!-- ================= RAG core ================= -->
+<circle cx="810" cy="490" r="222" class="red" stroke-dasharray="14 6 3 6"/>
+<text x="810" y="290" text-anchor="middle" class="h">RAG CORE</text>
+
+<rect x="640" y="315" width="150" height="120" rx="14" class="tile" filter="url(#sh)"/>
+<use href="#brain" x="685" y="322" width="60" height="60"/>
+<text x="715" y="400" text-anchor="middle" class="t" font-size="14">Knowledge Brain</text>
+<text x="715" y="416" text-anchor="middle" class="s">Chroma vectors · BM25</text>
+<text x="715" y="430" text-anchor="middle" class="s">approved answers</text>
+
+<use href="#robot" x="862" y="305" width="86" height="86" filter="url(#sh)"/>
+<text x="905" y="410" text-anchor="middle" class="t">AI Super Agent</text>
+<text x="905" y="427" text-anchor="middle" class="s">chat orchestrator</text>
+<text x="905" y="442" text-anchor="middle" class="s">plans each answer</text>
+
+<rect x="640" y="485" width="150" height="110" rx="14" class="tile" filter="url(#sh)"/>
+<use href="#search" x="693" y="492" width="44" height="44"/>
+<text x="715" y="556" text-anchor="middle" class="t" font-size="14">Hybrid Search</text>
+<text x="715" y="572" text-anchor="middle" class="s">vectors + keywords</text>
+<text x="715" y="586" text-anchor="middle" class="s">multi-query · rerank top 5</text>
+
+<rect x="830" y="485" width="150" height="110" rx="14" class="tile" filter="url(#sh)"/>
+<use href="#layers" x="883" y="492" width="44" height="44"/>
+<text x="905" y="556" text-anchor="middle" class="t" font-size="14">Embedding Model</text>
+<text x="905" y="572" text-anchor="middle" class="s">bge-small-en-v1.5</text>
+<text x="905" y="586" text-anchor="middle" class="s">runs on CPU, no cost</text>
+
+<rect x="720" y="625" width="180" height="40" rx="20" fill="#f1f3f5" stroke="#ced4da"/>
+<text x="810" y="650" text-anchor="middle" class="s" font-weight="600" fill="#13294b">Conversation Memory</text>
+
+<path d="M792 365 H858" class="flow" marker-start="url(#a)" marker-end="url(#a)"/>
+<path d="M715 483 V438" class="flow" marker-end="url(#a)"/>
+<path d="M880 448 L792 500" class="flow" marker-end="url(#a)"/>
+<path d="M828 540 H794" class="flow" marker-end="url(#a)"/>
+
+<!-- ================= LLM switchboard ================= -->
+<rect x="1060" y="150" width="190" height="150" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2" filter="url(#sh)"/>
+<use href="#switch" x="1074" y="164" width="46" height="46"/>
+<text x="1130" y="182" class="t">LLM</text>
+<text x="1130" y="200" class="t">SwitchBoard</text>
+<text x="1076" y="232" class="s">● Groq gpt-oss-120b (main)</text>
+<text x="1076" y="250" class="s">● gpt-oss-20b (backup)</text>
+<text x="1076" y="268" class="s">● answer from sources</text>
+<text x="1088" y="284" class="s">  if both are down</text>
+<path d="M1058 250 C990 250 975 300 948 330" class="flow" marker-start="url(#a)" marker-end="url(#a)"/>
+
+<!-- ================= Control plane ================= -->
+<rect x="1330" y="160" width="230" height="130" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2" filter="url(#sh)"/>
+<use href="#sliders" x="1345" y="172" width="54" height="54"/>
+<text x="1410" y="194" class="t">AI Control Plane</text>
+<text x="1410" y="212" class="s">config files</text>
+<text x="1346" y="250" class="s">products: sapphirus, learningchain</text>
+<text x="1346" y="266" class="s">knowledge_bases.yaml · prompts</text>
+<text x="1346" y="282" class="s">defaults.env · secrets (API key)</text>
+<path d="M1328 220 H1254" class="flow" marker-end="url(#a)"/>
+
+<!-- ================= Router ================= -->
+<use href="#robot" x="1150" y="400" width="80" height="80" filter="url(#sh)"/>
+<path d="M1218 412 l26 -24" stroke="#c92a2a" stroke-width="3" stroke-linecap="round"/><circle cx="1246" cy="386" r="4" fill="#ffd43b"/>
+<text x="1190" y="500" text-anchor="middle" class="t">Orchestrator Agent</text>
+<text x="1190" y="517" text-anchor="middle" class="s">routes to Company or LearningChain</text>
+<text x="1190" y="532" text-anchor="middle" class="s">knowledge base · out of scope</text>
+<path d="M1146 440 C1060 440 1000 400 952 380" class="flow" marker-end="url(#a)"/>
+<path d="M1445 292 V440 H1236" class="flow" marker-end="url(#a)"/>
+
+<!-- ================= Repositories + developers ================= -->
+<rect x="1360" y="560" width="170" height="120" rx="12" fill="#ffffff" stroke="#13294b" stroke-width="2" filter="url(#sh)"/>
+<use href="#code" x="1421" y="570" width="48" height="48"/>
+<text x="1445" y="636" text-anchor="middle" class="t">Code Repositories</text>
+<text x="1445" y="652" text-anchor="middle" class="s">GitHub · AI-ML-Studio</text>
+<text x="1445" y="667" text-anchor="middle" class="s">code + data + config</text>
+<path d="M1445 752 V684" class="flow" marker-end="url(#a)"/>
+<use href="#dev" x="1410" y="756" width="70" height="70"/>
+<text x="1445" y="846" text-anchor="middle" class="t">Developers</text>
+<text x="1445" y="862" text-anchor="middle" class="s">fixes · data updates</text>
+
+<!-- ================= Tests + deployment (below core) ================= -->
+<rect x="610" y="755" width="190" height="92" rx="12" class="tile" filter="url(#sh)"/>
+<use href="#gate" x="622" y="768" width="44" height="44"/>
+<text x="674" y="785" class="t" font-size="13.5">Automated</text>
+<text x="674" y="802" class="t" font-size="13.5">Tests</text>
+<text x="705" y="834" text-anchor="middle" class="s">pytest suite before every push</text>
+
+<rect x="830" y="755" width="210" height="92" rx="12" class="tile" filter="url(#sh)"/>
+<use href="#chart" x="842" y="768" width="44" height="44"/>
+<text x="894" y="785" class="t" font-size="13.5">Deployment</text>
+<text x="894" y="802" class="t" font-size="13.5">Hugging Face Space</text>
+<text x="935" y="834" text-anchor="middle" class="s">Streamlit · index rebuilt on start</text>
+<path d="M935 753 V705" class="flow" marker-end="url(#a)"/>
+<path d="M1358 620 H1150 V800 H1044" class="flow" marker-end="url(#a)"/>
+<text x="1160" y="790" class="s">push</text>
+<path d="M802 800 H826" class="flow" marker-end="url(#a)"/>
+
+<!-- ================= Evaluation workflow ================= -->
+<ellipse cx="185" cy="735" rx="165" ry="112" class="red" stroke-dasharray="14 6 3 6"/>
+<use href="#workflow" x="80" y="670" width="70" height="70"/>
+<text x="160" y="690" class="t" font-size="14">Evaluation &amp;</text>
+<text x="160" y="707" class="t" font-size="14">Fix Workflow</text>
+<text x="160" y="728" class="s">132 test questions · RAGAS</text>
+<text x="160" y="744" class="s">claim check · results report</text>
+<text x="185" y="790" text-anchor="middle" class="s" font-style="italic">run by command → fixes → retest</text>
+<path d="M352 722 H381" class="red" marker-end="url(#ar)"/>
+<path d="M381 748 H352" class="red" marker-end="url(#ar)"/>
+
+<!-- ================= Legend + not-yet-live strip ================= -->
+<g transform="translate(30 884)">
+  <rect x="0" y="0" width="1540" height="30" rx="8" fill="#f8f9fb" stroke="#e3e8ef"/>
+  <line x1="18" y1="15" x2="58" y2="15" stroke="#1c4f8c" stroke-width="8"/><text x="68" y="20" class="s">knowledge data</text>
+  <line x1="200" y1="15" x2="240" y2="15" stroke="#2c5aa0" stroke-width="2" marker-end="url(#a)"/><text x="250" y="20" class="s">request / answer flow</text>
+  <rect x="410" y="6" width="36" height="18" rx="4" fill="none" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4"/><text x="456" y="20" class="s">component group</text>
+  <text x="600" y="20" class="s">Utility agents = focused steps run by the orchestrator · normally 1 AI call per question (+1 clean-up call for typos or unclear short messages)</text>
+</g>
+<g transform="translate(30 920)">
+  <rect x="0" y="0" width="1540" height="30" rx="8" fill="#f1f3f5" stroke="#dee2e6"/>
+  <text x="16" y="20" class="s" font-weight="700" fill="#495057">Built, not yet switched on in the live chatbot:</text>
+  <text x="300" y="20" class="s" fill="#6c757d">automatic website monitor · CMS webhook · index versions &amp; quality gate · response cache · review queue · monitoring &amp; alerts · provider failover · REST / OpenAI-compatible API</text>
+</g>
+</svg>
+</body>
+</html>

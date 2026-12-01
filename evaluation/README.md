@@ -110,6 +110,8 @@ Each run creates a new folder, `evaluation/results/run_<timestamp>_<id>/`, and n
 | `EVAL_NLI_MODEL` | `cross-encoder/nli-deberta-v3-small` | Local judge model (`...-base` is slower and more accurate) |
 | `EVAL_CLAIM_OVERLAP_SUPPORT` | `0.8` | Share of a claim's content words found in the passages to count it as a close paraphrase; `0` = off |
 | `EVAL_TOKENS_PER_MINUTE` | `6000` | Pace the chatbot run under the provider's per-minute token limit (Groq free tier: 8,000 for gpt-oss-120b), so answers are not pushed to the fallback model by the test's burst; `0` = no pacing |
+`EVAL_PRIMARY_WAIT_S` / `EVAL_PRIMARY_RETRIES` (default 300 s x 36): an answer written by the fallback model is
+asked again once the main model is available, so the run measures the main model.
 | `EVAL_RETRIEVAL_K` | `5` | K for the retrieval metrics |
 | `EVAL_ASSISTANT` | `products` | Which website assistant's knowledge-base scope to evaluate |
 

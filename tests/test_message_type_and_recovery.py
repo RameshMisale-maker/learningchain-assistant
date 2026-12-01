@@ -192,3 +192,27 @@ def test_a_question_about_something_no_document_mentions_is_not_recovered(worksp
     resp = ChatResponse(answer="x", session_id="s", message_id=None, answer_type="refusal", route={}, warnings=[])
     assert not chat._should_recover(resp, "Does it have an iOS app?")
     assert chat._should_recover(resp, "How can I cancel an issued credential")
+
+
+# ------------------------------------------------------------------------------------------------ 1 Dec run fixes
+@pytest.mark.parametrize("question", ["Does LearningChain support Aadhaar-based identity verification?",
+                                      "How many universities currently use LearningChain?",
+                                      "Is there a free trial?", "Hi, can I pay by card?"])
+def test_yes_no_and_count_questions_are_not_recovered(question):
+    from types import SimpleNamespace
+
+    from backend.services.chat_service import ChatResponse, ChatService
+
+    svc = ChatService.__new__(ChatService)
+    svc.settings, svc.llm = SimpleNamespace(recovery_on_decline=True), object()
+    resp = ChatResponse(answer="x", session_id="s", message_id=None, answer_type="refusal", route={}, warnings=[])
+    assert not svc._should_recover(resp, question)
+
+
+def test_a_count_written_as_a_word_is_caught():
+    from backend.generation.grounding import uncounted_numbers
+    from tests.test_answer_quality_1127 import _ref
+
+    q = "How many universities currently use it?"
+    assert uncounted_numbers(q, "It is used by **three** universities: A, B and C [S1].", [_ref("Used by A, B and C.")])
+    assert not uncounted_numbers(q, "It is used by three universities [S1].", [_ref("used by three universities")])
