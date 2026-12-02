@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Technology Stack</title>
+<style>
+@page { size: 1600px 950px; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #ffffff; }
+svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 auto; font-family: "Segoe UI", Calibri, Arial, sans-serif; }
+.t  { font-size: 15px; font-weight: 700; fill: #13294b; }
+.s  { font-size: 12px; fill: #4a5872; }
+.h  { font-size: 13px; font-weight: 700; fill: #c92a2a; letter-spacing: .4px; }
+.flow { fill: none; stroke: #2c5aa0; stroke-width: 1.8; }
+.red  { fill: none; stroke: #e03131; stroke-width: 2; }
+.tile { fill: #ffffff; stroke: #d5dde8; stroke-width: 1.2; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 950" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Technology stack of the Sapphirus chatbot by layer: LLM, embeddings and reranking, search, orchestration, ingestion, backend, frontend, storage, evaluation, security, deployment and tooling.">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5aa0"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13294b"/></marker>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#13294b" flood-opacity=".15"/></filter>
+
+  <!-- ===== icons (48x48) ===== -->
+  <symbol id="robot" viewBox="0 0 48 48">
+    <line x1="24" y1="4" x2="24" y2="10" stroke="#13294b" stroke-width="2.5"/><circle cx="24" cy="4" r="3" fill="#2f6fde"/>
+    <rect x="7" y="10" width="34" height="24" rx="9" fill="#eef3ff" stroke="#13294b" stroke-width="2.5"/>
+    <rect x="12" y="15" width="24" height="13" rx="6" fill="#13294b"/>
+    <circle cx="19" cy="21.5" r="3" fill="#5cc8ff"/><circle cx="29" cy="21.5" r="3" fill="#5cc8ff"/>
+    <rect x="3" y="18" width="4" height="9" rx="2" fill="#2f6fde"/><rect x="41" y="18" width="4" height="9" rx="2" fill="#2f6fde"/>
+    <path d="M14 36 h20 a4 4 0 0 1 4 4 v6 h-28 v-6 a4 4 0 0 1 4 -4z" fill="#eef3ff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="41" r="2.5" fill="#2f6fde"/>
+  </symbol>
+  <symbol id="person" viewBox="0 0 48 48">
+    <circle cx="24" cy="13" r="9" fill="#f1c9a5" stroke="#13294b" stroke-width="2"/>
+    <path d="M15 10 q9 -9 18 0 q-2 -7 -9 -7 q-7 0 -9 7z" fill="#3b2a20"/>
+    <path d="M6 46 q2 -17 18 -17 q16 0 18 17z" fill="#1f3a68" stroke="#13294b" stroke-width="2"/>
+    <path d="M21 29 l3 9 l3 -9z" fill="#c92a2a"/>
+  </symbol>
+  <symbol id="dev" viewBox="0 0 48 48">
+    <circle cx="20" cy="12" r="8" fill="#f1c9a5" stroke="#13294b" stroke-width="2"/>
+    <path d="M12 9 q8 -9 16 0 q-1 -6 -8 -6 q-7 0 -8 6z" fill="#3b2a20"/>
+    <path d="M4 40 q2 -16 16 -16 q12 0 15 10" fill="#ff922b" stroke="#13294b" stroke-width="2"/>
+    <rect x="18" y="28" width="26" height="16" rx="2" fill="#495057" stroke="#13294b" stroke-width="2"/>
+    <text x="31" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#74c0fc">&lt;/&gt;</text>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 48 48">
+    <path d="M24 3 l17 6 v13 c0 11 -8 19 -17 23 c-9 -4 -17 -12 -17 -23 v-13z" fill="#e7f5ff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="19" r="6" fill="#2f6fde"/><path d="M14 36 q10 -12 20 0" fill="#2f6fde"/>
+    <circle cx="35" cy="35" r="8" fill="#2b8a3e"/><path d="M31 35 l3 3 l5 -6" stroke="#fff" stroke-width="2.5" fill="none"/>
+  </symbol>
+  <symbol id="chat" viewBox="0 0 48 48">
+    <rect x="4" y="6" width="34" height="24" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M12 30 l-2 9 l10 -9" fill="#ffffff" stroke="#13294b" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="10" y1="14" x2="32" y2="14" stroke="#2f6fde" stroke-width="2.5"/><line x1="10" y1="21" x2="26" y2="21" stroke="#2f6fde" stroke-width="2.5"/>
+    <rect x="26" y="22" width="18" height="14" rx="4" fill="#2f6fde"/><circle cx="31" cy="29" r="1.6" fill="#fff"/><circle cx="35" cy="29" r="1.6" fill="#fff"/><circle cx="39" cy="29" r="1.6" fill="#fff"/>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21" fill="#dee2e6" stroke="#495057" stroke-width="3"/>
+    <circle cx="24" cy="24" r="15" fill="#343a40"/>
+    <path d="M27 11 l-10 15 h7 l-3 11 l10 -15 h-7z" fill="#ffd43b"/>
+  </symbol>
+  <symbol id="brain" viewBox="0 0 48 48">
+    <path d="M24 8 c-4 -5 -13 -3 -13 4 c-6 1 -8 9 -3 13 c-3 5 1 12 7 11 c2 5 9 5 9 0z" fill="#e6fcf5" stroke="#0f9d8a" stroke-width="2.5"/>
+    <path d="M24 8 c4 -5 13 -3 13 4 c6 1 8 9 3 13 c3 5 -1 12 -7 11 c-2 5 -9 5 -9 0z" fill="#e6fcf5" stroke="#0f9d8a" stroke-width="2.5"/>
+    <line x1="24" y1="8" x2="24" y2="36" stroke="#0f9d8a" stroke-width="2"/>
+    <circle cx="16" cy="18" r="2.5" fill="#0f9d8a"/><circle cx="16" cy="28" r="2.5" fill="#0f9d8a"/><circle cx="32" cy="18" r="2.5" fill="#0f9d8a"/><circle cx="32" cy="28" r="2.5" fill="#0f9d8a"/>
+    <path d="M16 18 L24 23 L32 18 M16 28 L24 23 L32 28" stroke="#0f9d8a" stroke-width="1.5" fill="none"/>
+  </symbol>
+  <symbol id="db" viewBox="0 0 48 48">
+    <ellipse cx="24" cy="10" rx="16" ry="6" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+    <path d="M8 10 v26 c0 8 32 8 32 0 v-26" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+    <path d="M8 19 c0 8 32 8 32 0 M8 28 c0 8 32 8 32 0" fill="none" stroke="#2b8a3e" stroke-width="2"/>
+  </symbol>
+  <symbol id="search" viewBox="0 0 48 48">
+    <circle cx="20" cy="20" r="13" fill="#fff4e6" stroke="#e8590c" stroke-width="3"/>
+    <line x1="30" y1="30" x2="43" y2="43" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13 22 l4 -6 l4 4 l5 -7" stroke="#e8590c" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="layers" viewBox="0 0 48 48">
+    <path d="M24 6 l18 9 l-18 9 l-18 -9z" fill="#e5dbff" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M6 24 l18 9 l18 -9" fill="none" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M6 33 l18 9 l18 -9" fill="none" stroke="#6741d9" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="switch" viewBox="0 0 48 48">
+    <rect x="4" y="4" width="40" height="40" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="13" r="4" fill="#13294b"/><circle cx="12" cy="13" r="3" fill="#2f6fde"/><circle cx="36" cy="13" r="3" fill="#2f6fde"/>
+    <path d="M12 13 H36" stroke="#13294b" stroke-width="2"/>
+    <rect x="9" y="24" width="12" height="14" rx="2" fill="#e7f5ff" stroke="#13294b" stroke-width="2"/><rect x="27" y="24" width="12" height="14" rx="2" fill="#e7f5ff" stroke="#13294b" stroke-width="2"/>
+    <rect x="12" y="27" width="6" height="4" fill="#2b8a3e"/><rect x="30" y="31" width="6" height="4" fill="#f08c00"/>
+  </symbol>
+  <symbol id="sliders" viewBox="0 0 48 48">
+    <rect x="3" y="6" width="42" height="36" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <text x="13" y="30" font-size="14" font-weight="800" fill="#13294b" text-anchor="middle">AI</text>
+    <line x1="26" y1="12" x2="26" y2="36" stroke="#13294b" stroke-width="2"/><line x1="33" y1="12" x2="33" y2="36" stroke="#13294b" stroke-width="2"/><line x1="40" y1="12" x2="40" y2="36" stroke="#13294b" stroke-width="2"/>
+    <rect x="23" y="16" width="6" height="5" rx="1" fill="#2f6fde"/><rect x="30" y="27" width="6" height="5" rx="1" fill="#2f6fde"/><rect x="37" y="20" width="6" height="5" rx="1" fill="#2f6fde"/>
+  </symbol>
+  <symbol id="code" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="20" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M17 16 l-8 8 l8 8 M31 16 l8 8 l-8 8 M27 13 l-6 22" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="chart" viewBox="0 0 48 48">
+    <rect x="4" y="6" width="40" height="34" rx="4" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <rect x="11" y="24" width="6" height="11" fill="#2f6fde"/><rect x="21" y="16" width="6" height="19" fill="#0f9d8a"/><rect x="31" y="20" width="6" height="15" fill="#f08c00"/>
+    <path d="M10 18 l8 -5 l8 4 l12 -7" stroke="#e03131" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="gate" viewBox="0 0 48 48">
+    <rect x="5" y="8" width="38" height="30" rx="4" fill="#fff9db" stroke="#e67700" stroke-width="2.5"/>
+    <path d="M14 23 l7 7 l13 -14" stroke="#2b8a3e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M38 40 a8 8 0 1 1 -2 -10" stroke="#13294b" stroke-width="2.5" fill="none"/><path d="M36 26 l1 5 l-5 0" fill="#13294b"/>
+  </symbol>
+  <symbol id="workflow" viewBox="0 0 48 48">
+    <rect x="14" y="4" width="22" height="40" rx="3" fill="#ffffff" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M18 13 l2 2 l4 -4 M18 24 l2 2 l4 -4 M18 35 l2 2 l4 -4" stroke="#2b8a3e" stroke-width="2.2" fill="none"/>
+    <line x1="27" y1="13" x2="33" y2="13" stroke="#13294b" stroke-width="2"/><line x1="27" y1="24" x2="33" y2="24" stroke="#13294b" stroke-width="2"/><line x1="27" y1="35" x2="33" y2="35" stroke="#13294b" stroke-width="2"/>
+    <circle cx="8" cy="12" r="5" fill="none" stroke="#495057" stroke-width="3" stroke-dasharray="3 2"/>
+    <circle cx="42" cy="34" r="5" fill="none" stroke="#495057" stroke-width="3" stroke-dasharray="3 2"/>
+  </symbol>
+  <symbol id="worker" viewBox="0 0 48 48">
+    <rect x="12" y="4" width="24" height="40" rx="6" fill="#f8f9fa" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M16 12 h16 M16 20 h16 M16 28 h16 M16 36 h16" stroke="#2f6fde" stroke-width="3"/>
+    <path d="M24 0 v4" stroke="#13294b" stroke-width="2"/>
+    <circle cx="40" cy="12" r="6" fill="#ffffff" stroke="#0f9d8a" stroke-width="2"/><text x="40" y="15.5" font-size="8" text-anchor="middle" font-weight="700" fill="#0f9d8a">AI</text>
+  </symbol>
+
+  <symbol id="folder" viewBox="0 0 48 48">
+    <path d="M4 12 a3 3 0 0 1 3 -3 h12 l4 5 h18 a3 3 0 0 1 3 3 v22 a3 3 0 0 1 -3 3 h-34 a3 3 0 0 1 -3 -3z" fill="#fff4e6" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M4 19 h40" stroke="#13294b" stroke-width="2"/><path d="M24 24 v11 M19 30 l5 5 l5 -5" stroke="#f08c00" stroke-width="2.5" fill="none"/>
+  </symbol>
+  <symbol id="globe" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="19" fill="#e7f5ff" stroke="#13294b" stroke-width="2.5"/>
+    <ellipse cx="24" cy="24" rx="8" ry="19" fill="none" stroke="#2f6fde" stroke-width="2"/>
+    <path d="M5 24 h38 M8 14 h32 M8 34 h32" stroke="#2f6fde" stroke-width="2"/>
+  </symbol>
+  <symbol id="clock" viewBox="0 0 48 48">
+    <circle cx="24" cy="25" r="19" fill="#fff9db" stroke="#13294b" stroke-width="2.5"/>
+    <path d="M24 13 v12 l8 5" stroke="#f08c00" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M9 7 l-5 5 M39 7 l5 5" stroke="#13294b" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bell" viewBox="0 0 48 48">
+    <path d="M24 5 c-8 0 -13 6 -13 14 v9 l-5 7 h36 l-5 -7 v-9 c0 -8 -5 -14 -13 -14z" fill="#fff0f6" stroke="#13294b" stroke-width="2.5"/>
+    <circle cx="24" cy="40" r="4" fill="#e03131"/><circle cx="38" cy="10" r="5" fill="#e03131"/>
+  </symbol>
+</defs>
+<rect width="1600" height="950" fill="#ffffff"/>
+<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Technology Stack</text>
+<text x="32" y="68" class="s" font-size="13.5">What the chatbot is built with, as configured today · Python end to end · models for search run locally on CPU, only the answer-writing LLM is an external API</text>
+<text x="800" y="100" text-anchor="middle" class="h">ONE QUESTION, TECHNOLOGY AT EACH STEP</text>
+<rect x="30" y="110" width="1540" height="96" rx="8" class="red" stroke-dasharray="8 6"/>
+<use href="#person" x="98.55555555555556" y="120" width="34" height="34"/>
+<text x="115.55555555555556" y="172" text-anchor="middle" class="t" font-size="12.5">User</text>
+<text x="115.55555555555556" y="188" text-anchor="middle" class="s" font-size="11.5">browser</text>
+<path d="M145.55555555555554 138 H256.6666666666667" class="flow" marker-end="url(#a)"/>
+<use href="#chat" x="269.6666666666667" y="120" width="34" height="34"/>
+<text x="286.6666666666667" y="172" text-anchor="middle" class="t" font-size="12.5">Streamlit</text>
+<text x="286.6666666666667" y="188" text-anchor="middle" class="s" font-size="11.5">chat UI</text>
+<path d="M316.6666666666667 138 H427.7777777777778" class="flow" marker-end="url(#a)"/>
+<use href="#shield" x="440.77777777777777" y="120" width="34" height="34"/>
+<text x="457.77777777777777" y="172" text-anchor="middle" class="t" font-size="12.5">Safety guard</text>
+<text x="457.77777777777777" y="188" text-anchor="middle" class="s" font-size="11.5">Python rules</text>
+<path d="M487.77777777777777 138 H598.8888888888889" class="flow" marker-end="url(#a)"/>
+<use href="#robot" x="611.8888888888889" y="120" width="34" height="34"/>
+<text x="628.8888888888889" y="172" text-anchor="middle" class="t" font-size="12.5">Orchestrator</text>
+<text x="628.8888888888889" y="188" text-anchor="middle" class="s" font-size="11.5">ChatService</text>
+<path d="M658.8888888888889 138 H770.0" class="flow" marker-end="url(#a)"/>
+<use href="#layers" x="783.0" y="120" width="34" height="34"/>
+<text x="800.0" y="172" text-anchor="middle" class="t" font-size="12.5">bge-small</text>
+<text x="800.0" y="188" text-anchor="middle" class="s" font-size="11.5">query vector</text>
+<path d="M830.0 138 H941.1111111111111" class="flow" marker-end="url(#a)"/>
+<use href="#search" x="954.1111111111111" y="120" width="34" height="34"/>
+<text x="971.1111111111111" y="172" text-anchor="middle" class="t" font-size="12.5">Chroma + BM25</text>
+<text x="971.1111111111111" y="188" text-anchor="middle" class="s" font-size="11.5">hybrid search</text>
+<path d="M1001.1111111111111 138 H1112.2222222222222" class="flow" marker-end="url(#a)"/>
+<use href="#gate" x="1125.2222222222222" y="120" width="34" height="34"/>
+<text x="1142.2222222222222" y="172" text-anchor="middle" class="t" font-size="12.5">MiniLM cross-encoder</text>
+<text x="1142.2222222222222" y="188" text-anchor="middle" class="s" font-size="11.5">rerank top 5</text>
+<path d="M1172.2222222222222 138 H1283.3333333333333" class="flow" marker-end="url(#a)"/>
+<use href="#switch" x="1296.3333333333333" y="120" width="34" height="34"/>
+<text x="1313.3333333333333" y="172" text-anchor="middle" class="t" font-size="12.5">Groq gpt-oss-120b</text>
+<text x="1313.3333333333333" y="188" text-anchor="middle" class="s" font-size="11.5">writes the answer</text>
+<path d="M1343.3333333333333 138 H1454.4444444444443" class="flow" marker-end="url(#a)"/>
+<use href="#brain" x="1467.4444444444446" y="120" width="34" height="34"/>
+<text x="1484.4444444444446" y="172" text-anchor="middle" class="t" font-size="12.5">Grounding check</text>
+<text x="1484.4444444444446" y="188" text-anchor="middle" class="s" font-size="11.5">cited reply</text>
+<rect x="30" y="226" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#switch" x="46" y="240" width="42" height="42"/>
+<text x="100" y="268" class="t" font-size="16">LLM (answer writing)</text>
+<line x1="46" y1="292" x2="390" y2="292" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="52" cy="314" r="4" fill="#2f6fde"/>
+<text x="64" y="318"><tspan font-size="13" font-weight="700" fill="#13294b">Groq API</tspan><tspan dx="8" class="s">fast hosted inference</tspan></text>
+<circle cx="52" cy="341" r="4" fill="#2f6fde"/>
+<text x="64" y="345"><tspan font-size="13" font-weight="700" fill="#13294b">gpt-oss-120b</tspan><tspan dx="8" class="s">main model</tspan></text>
+<circle cx="52" cy="368" r="4" fill="#2f6fde"/>
+<text x="64" y="372"><tspan font-size="13" font-weight="700" fill="#13294b">gpt-oss-20b</tspan><tspan dx="8" class="s">fallback on rate limit</tspan></text>
+<circle cx="52" cy="395" r="4" fill="#2f6fde"/>
+<text x="64" y="399"><tspan font-size="13" font-weight="700" fill="#13294b">OpenAI Python SDK</tspan><tspan dx="8" class="s">OpenAI-compatible client</tspan></text>
+<circle cx="52" cy="422" r="4" fill="#c4cdd9"/>
+<text x="64" y="426"><tspan font-size="13" font-weight="700" fill="#13294b">Anthropic Claude</tspan><tspan dx="8" class="s">optional provider</tspan></text>
+<rect x="418" y="226" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#layers" x="434" y="240" width="42" height="42"/>
+<text x="488" y="268" class="t" font-size="16">Embeddings &amp; Reranking</text>
+<line x1="434" y1="292" x2="778" y2="292" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="440" cy="314" r="4" fill="#2f6fde"/>
+<text x="452" y="318"><tspan font-size="13" font-weight="700" fill="#13294b">sentence-transformers</tspan><tspan dx="8" class="s">local models</tspan></text>
+<circle cx="440" cy="341" r="4" fill="#2f6fde"/>
+<text x="452" y="345"><tspan font-size="13" font-weight="700" fill="#13294b">BAAI/bge-small-en-v1.5</tspan><tspan dx="8" class="s">384-d vectors</tspan></text>
+<circle cx="440" cy="368" r="4" fill="#2f6fde"/>
+<text x="452" y="372"><tspan font-size="13" font-weight="700" fill="#13294b">ms-marco-MiniLM-L-6-v2</tspan><tspan dx="8" class="s">cross-encoder rerank</tspan></text>
+<circle cx="440" cy="395" r="4" fill="#2f6fde"/>
+<text x="452" y="399"><tspan font-size="13" font-weight="700" fill="#13294b">PyTorch (CPU)</tspan><tspan dx="8" class="s">no GPU needed</tspan></text>
+<circle cx="440" cy="422" r="4" fill="#c4cdd9"/>
+<text x="452" y="426"><tspan font-size="13" font-weight="700" fill="#13294b">DeBERTa-v3 NLI</tspan><tspan dx="8" class="s">claim checker (eval)</tspan></text>
+<rect x="806" y="226" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#search" x="822" y="240" width="42" height="42"/>
+<text x="876" y="268" class="t" font-size="16">Search &amp; Retrieval</text>
+<line x1="822" y1="292" x2="1166" y2="292" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="828" cy="314" r="4" fill="#2f6fde"/>
+<text x="840" y="318"><tspan font-size="13" font-weight="700" fill="#13294b">ChromaDB</tspan><tspan dx="8" class="s">vector store on disk</tspan></text>
+<circle cx="828" cy="341" r="4" fill="#2f6fde"/>
+<text x="840" y="345"><tspan font-size="13" font-weight="700" fill="#13294b">rank-bm25</tspan><tspan dx="8" class="s">keyword search</tspan></text>
+<circle cx="828" cy="368" r="4" fill="#2f6fde"/>
+<text x="840" y="372"><tspan font-size="13" font-weight="700" fill="#13294b">Hybrid fusion</tspan><tspan dx="8" class="s">dense 40 + BM25 40</tspan></text>
+<circle cx="828" cy="395" r="4" fill="#2f6fde"/>
+<text x="840" y="399"><tspan font-size="13" font-weight="700" fill="#13294b">RapidFuzz</tspan><tspan dx="8" class="s">typo-tolerant matching</tspan></text>
+<circle cx="828" cy="422" r="4" fill="#2f6fde"/>
+<text x="840" y="426"><tspan font-size="13" font-weight="700" fill="#13294b">Approved Q&amp;A matcher</tspan><tspan dx="8" class="s">verbatim answers</tspan></text>
+<rect x="1194" y="226" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#robot" x="1210" y="240" width="42" height="42"/>
+<text x="1264" y="268" class="t" font-size="16">Agents &amp; Orchestration</text>
+<line x1="1210" y1="292" x2="1554" y2="292" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="1216" cy="314" r="4" fill="#2f6fde"/>
+<text x="1228" y="318"><tspan font-size="13" font-weight="700" fill="#13294b">Custom Python</tspan><tspan dx="8" class="s">no LangChain at runtime</tspan></text>
+<circle cx="1216" cy="341" r="4" fill="#2f6fde"/>
+<text x="1228" y="345"><tspan font-size="13" font-weight="700" fill="#13294b">ChatService</tspan><tspan dx="8" class="s">plans each answer</tspan></text>
+<circle cx="1216" cy="368" r="4" fill="#2f6fde"/>
+<text x="1228" y="372"><tspan font-size="13" font-weight="700" fill="#13294b">Utility agents</tspan><tspan dx="8" class="s">guard · intent · clean-up</tspan></text>
+<circle cx="1216" cy="395" r="4" fill="#2f6fde"/>
+<text x="1228" y="399"><tspan font-size="13" font-weight="700" fill="#13294b">Grounding + recovery</tspan><tspan dx="8" class="s">citations, 2nd search</tspan></text>
+<circle cx="1216" cy="422" r="4" fill="#2f6fde"/>
+<text x="1228" y="426"><tspan font-size="13" font-weight="700" fill="#13294b">YAML prompts</tspan><tspan dx="8" class="s">per-product config</tspan></text>
+<rect x="30" y="450" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#worker" x="46" y="464" width="42" height="42"/>
+<text x="100" y="492" class="t" font-size="16">Data Ingestion</text>
+<line x1="46" y1="516" x2="390" y2="516" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="52" cy="538" r="4" fill="#2f6fde"/>
+<text x="64" y="542"><tspan font-size="13" font-weight="700" fill="#13294b">trafilatura + BS4</tspan><tspan dx="8" class="s">web page extraction</tspan></text>
+<circle cx="52" cy="565" r="4" fill="#2f6fde"/>
+<text x="64" y="569"><tspan font-size="13" font-weight="700" fill="#13294b">Zendesk API</tspan><tspan dx="8" class="s">help-centre articles</tspan></text>
+<circle cx="52" cy="592" r="4" fill="#2f6fde"/>
+<text x="64" y="596"><tspan font-size="13" font-weight="700" fill="#13294b">PyMuPDF · python-docx</tspan><tspan dx="8" class="s">PDF and Word</tspan></text>
+<circle cx="52" cy="619" r="4" fill="#2f6fde"/>
+<text x="64" y="623"><tspan font-size="13" font-weight="700" fill="#13294b">pandas · openpyxl</tspan><tspan dx="8" class="s">CSV / Excel Q&amp;A</tspan></text>
+<circle cx="52" cy="646" r="4" fill="#c4cdd9"/>
+<text x="64" y="650"><tspan font-size="13" font-weight="700" fill="#13294b">Firecrawl · Tesseract</tspan><tspan dx="8" class="s">JS pages, OCR (off)</tspan></text>
+<rect x="418" y="450" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#code" x="434" y="464" width="42" height="42"/>
+<text x="488" y="492" class="t" font-size="16">Backend &amp; API</text>
+<line x1="434" y1="516" x2="778" y2="516" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="440" cy="538" r="4" fill="#2f6fde"/>
+<text x="452" y="542"><tspan font-size="13" font-weight="700" fill="#13294b">FastAPI + Uvicorn</tspan><tspan dx="8" class="s">REST API</tspan></text>
+<circle cx="440" cy="565" r="4" fill="#2f6fde"/>
+<text x="452" y="569"><tspan font-size="13" font-weight="700" fill="#13294b">Pydantic</tspan><tspan dx="8" class="s">validation, settings</tspan></text>
+<circle cx="440" cy="592" r="4" fill="#2f6fde"/>
+<text x="452" y="596"><tspan font-size="13" font-weight="700" fill="#13294b">httpx</tspan><tspan dx="8" class="s">outbound HTTP</tspan></text>
+<circle cx="440" cy="619" r="4" fill="#2f6fde"/>
+<text x="452" y="623"><tspan font-size="13" font-weight="700" fill="#13294b">OpenAI-compatible API</tspan><tspan dx="8" class="s">for other clients</tspan></text>
+<circle cx="440" cy="646" r="4" fill="#2f6fde"/>
+<text x="452" y="650"><tspan font-size="13" font-weight="700" fill="#13294b">Background worker</tspan><tspan dx="8" class="s">ingestion jobs queue</tspan></text>
+<rect x="806" y="450" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#chat" x="822" y="464" width="42" height="42"/>
+<text x="876" y="492" class="t" font-size="16">Frontend</text>
+<line x1="822" y1="516" x2="1166" y2="516" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="828" cy="538" r="4" fill="#2f6fde"/>
+<text x="840" y="542"><tspan font-size="13" font-weight="700" fill="#13294b">Streamlit</tspan><tspan dx="8" class="s">live chat app</tspan></text>
+<circle cx="828" cy="565" r="4" fill="#2f6fde"/>
+<text x="840" y="569"><tspan font-size="13" font-weight="700" fill="#13294b">chat.html + widget.js</tspan><tspan dx="8" class="s">website widget</tspan></text>
+<circle cx="828" cy="592" r="4" fill="#2f6fde"/>
+<text x="840" y="596"><tspan font-size="13" font-weight="700" fill="#13294b">admin.html</tspan><tspan dx="8" class="s">uploads, review queue</tspan></text>
+<circle cx="828" cy="619" r="4" fill="#c4cdd9"/>
+<text x="840" y="623"><tspan font-size="13" font-weight="700" fill="#13294b">Open WebUI</tspan><tspan dx="8" class="s">optional chat UI</tspan></text>
+<circle cx="828" cy="646" r="4" fill="#2f6fde"/>
+<text x="840" y="650"><tspan font-size="13" font-weight="700" fill="#13294b">Suggested questions</tspan><tspan dx="8" class="s">from product config</tspan></text>
+<rect x="1194" y="450" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#db" x="1210" y="464" width="42" height="42"/>
+<text x="1264" y="492" class="t" font-size="16">Data &amp; Storage</text>
+<line x1="1210" y1="516" x2="1554" y2="516" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="1216" cy="538" r="4" fill="#2f6fde"/>
+<text x="1228" y="542"><tspan font-size="13" font-weight="700" fill="#13294b">SQLite</tspan><tspan dx="8" class="s">default database</tspan></text>
+<circle cx="1216" cy="565" r="4" fill="#c4cdd9"/>
+<text x="1228" y="569"><tspan font-size="13" font-weight="700" fill="#13294b">PostgreSQL 16</tspan><tspan dx="8" class="s">production option</tspan></text>
+<circle cx="1216" cy="592" r="4" fill="#2f6fde"/>
+<text x="1228" y="596"><tspan font-size="13" font-weight="700" fill="#13294b">SQLAlchemy 2 + Alembic</tspan><tspan dx="8" class="s">ORM, migrations</tspan></text>
+<circle cx="1216" cy="619" r="4" fill="#2f6fde"/>
+<text x="1228" y="623"><tspan font-size="13" font-weight="700" fill="#13294b">Chroma persistence</tspan><tspan dx="8" class="s">index files</tspan></text>
+<circle cx="1216" cy="646" r="4" fill="#2f6fde"/>
+<text x="1228" y="650"><tspan font-size="13" font-weight="700" fill="#13294b">CSV · YAML · Markdown</tspan><tspan dx="8" class="s">knowledge + config</tspan></text>
+<rect x="30" y="674" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#workflow" x="46" y="688" width="42" height="42"/>
+<text x="100" y="716" class="t" font-size="16">Evaluation &amp; Testing</text>
+<line x1="46" y1="740" x2="390" y2="740" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="52" cy="762" r="4" fill="#2f6fde"/>
+<text x="64" y="766"><tspan font-size="13" font-weight="700" fill="#13294b">pytest</tspan><tspan dx="8" class="s">~700 automated tests</tspan></text>
+<circle cx="52" cy="789" r="4" fill="#2f6fde"/>
+<text x="64" y="793"><tspan font-size="13" font-weight="700" fill="#13294b">RAGAS 0.4 + LangChain</tspan><tspan dx="8" class="s">answer metrics (eval only)</tspan></text>
+<circle cx="52" cy="816" r="4" fill="#2f6fde"/>
+<text x="64" y="820"><tspan font-size="13" font-weight="700" fill="#13294b">Custom metrics</tspan><tspan dx="8" class="s">hit@5 · MRR · nDCG</tspan></text>
+<circle cx="52" cy="843" r="4" fill="#2f6fde"/>
+<text x="64" y="847"><tspan font-size="13" font-weight="700" fill="#13294b">183-question set</tspan><tspan dx="8" class="s">exact, paraphrase, traps</tspan></text>
+<circle cx="52" cy="870" r="4" fill="#2f6fde"/>
+<text x="64" y="874"><tspan font-size="13" font-weight="700" fill="#13294b">Load test</tspan><tspan dx="8" class="s">latency under load</tspan></text>
+<rect x="418" y="674" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#shield" x="434" y="688" width="42" height="42"/>
+<text x="488" y="716" class="t" font-size="16">Security</text>
+<line x1="434" y1="740" x2="778" y2="740" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="440" cy="762" r="4" fill="#2f6fde"/>
+<text x="452" y="766"><tspan font-size="13" font-weight="700" fill="#13294b">Prompt-injection guard</tspan><tspan dx="8" class="s">blocks rule extraction</tspan></text>
+<circle cx="440" cy="789" r="4" fill="#2f6fde"/>
+<text x="452" y="793"><tspan font-size="13" font-weight="700" fill="#13294b">Role-based access</tspan><tspan dx="8" class="s">public · employee · admin</tspan></text>
+<circle cx="440" cy="816" r="4" fill="#2f6fde"/>
+<text x="452" y="820"><tspan font-size="13" font-weight="700" fill="#13294b">HMAC-signed webhooks</tspan><tspan dx="8" class="s">replay protection</tspan></text>
+<circle cx="440" cy="843" r="4" fill="#2f6fde"/>
+<text x="452" y="847"><tspan font-size="13" font-weight="700" fill="#13294b">Rate limiting</tspan><tspan dx="8" class="s">per user / minute</tspan></text>
+<circle cx="440" cy="870" r="4" fill="#2f6fde"/>
+<text x="452" y="874"><tspan font-size="13" font-weight="700" fill="#13294b">Secrets</tspan><tspan dx="8" class="s">env / Space secrets</tspan></text>
+<rect x="806" y="674" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#chart" x="822" y="688" width="42" height="42"/>
+<text x="876" y="716" class="t" font-size="16">Deployment &amp; Ops</text>
+<line x1="822" y1="740" x2="1166" y2="740" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="828" cy="762" r="4" fill="#2f6fde"/>
+<text x="840" y="766"><tspan font-size="13" font-weight="700" fill="#13294b">Hugging Face Space</tspan><tspan dx="8" class="s">live Streamlit app</tspan></text>
+<circle cx="828" cy="789" r="4" fill="#c4cdd9"/>
+<text x="840" y="793"><tspan font-size="13" font-weight="700" fill="#13294b">Docker + Compose</tspan><tspan dx="8" class="s">python:3.12-slim</tspan></text>
+<circle cx="828" cy="816" r="4" fill="#c4cdd9"/>
+<text x="840" y="820"><tspan font-size="13" font-weight="700" fill="#13294b">nginx 1.27</tspan><tspan dx="8" class="s">TLS 1.2/1.3 edge</tspan></text>
+<circle cx="828" cy="843" r="4" fill="#c4cdd9"/>
+<text x="840" y="847"><tspan font-size="13" font-weight="700" fill="#13294b">Prometheus + Grafana</tspan><tspan dx="8" class="s">metrics, alerts</tspan></text>
+<circle cx="828" cy="870" r="4" fill="#c4cdd9"/>
+<text x="840" y="874"><tspan font-size="13" font-weight="700" fill="#13294b">backup.sh</tspan><tspan dx="8" class="s">nightly backups</tspan></text>
+<rect x="1194" y="674" width="376" height="212" rx="14" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#dev" x="1210" y="688" width="42" height="42"/>
+<text x="1264" y="716" class="t" font-size="16">Development &amp; Tooling</text>
+<line x1="1210" y1="740" x2="1554" y2="740" stroke="#e9eef5" stroke-width="1.5"/>
+<circle cx="1216" cy="762" r="4" fill="#2f6fde"/>
+<text x="1228" y="766"><tspan font-size="13" font-weight="700" fill="#13294b">Python 3.12</tspan><tspan dx="8" class="s">one language end to end</tspan></text>
+<circle cx="1216" cy="789" r="4" fill="#2f6fde"/>
+<text x="1228" y="793"><tspan font-size="13" font-weight="700" fill="#13294b">GitHub</tspan><tspan dx="8" class="s">learningchain-assistant</tspan></text>
+<circle cx="1216" cy="816" r="4" fill="#2f6fde"/>
+<text x="1228" y="820"><tspan font-size="13" font-weight="700" fill="#13294b">Azure DevOps</tspan><tspan dx="8" class="s">AI-ML-Studio · ramesh</tspan></text>
+<circle cx="1216" cy="843" r="4" fill="#2f6fde"/>
+<text x="1228" y="847"><tspan font-size="13" font-weight="700" fill="#13294b">VS Code</tspan><tspan dx="8" class="s">editor</tspan></text>
+<circle cx="1216" cy="870" r="4" fill="#2f6fde"/>
+<text x="1228" y="874"><tspan font-size="13" font-weight="700" fill="#13294b">YAML config</tspan><tspan dx="8" class="s">products, KBs, thresholds</tspan></text>
+<rect x="30" y="902" width="1540" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
+<circle cx="48" cy="917" r="4" fill="#2f6fde"/><text x="60" y="921" class="s">used in the live chatbot</text>
+<circle cx="222" cy="917" r="4" fill="#c4cdd9"/><text x="234" y="921" class="s">built in, optional or not switched on yet</text>
+<text x="520" y="921" class="s">Cost: embeddings, reranking and search run on CPU at no per-call cost · the LLM uses Groq (200,000 tokens per model per day on the current tier)</text>
+</svg>
+</body>
+</html>
