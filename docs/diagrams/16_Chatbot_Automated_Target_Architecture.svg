@@ -138,54 +138,58 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
   </symbol>
 </defs>
 <rect width="1600" height="960" fill="#ffffff"/>
-<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture</text>
-<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · nothing manual on the normal path · a failed check never touches the live chatbot</text>
+<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture &amp; Technology</text>
+<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · nothing manual on the normal path · the technology used is named under each component</text>
 <rect x="30" y="104" width="870" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="465.0" y="95" text-anchor="middle" class="h">DATA IN · FOUR WAYS, ONE PIPELINE</text>
 <rect x="48" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#code" x="122.0" y="128" width="48" height="48"/>
 <text x="146.0" y="194" text-anchor="middle" class="t" font-size="13.5">Git Push</text>
-<text x="146.0" y="211" text-anchor="middle" class="s">datasets/inbox/&lt;product&gt;/</text>
-<text x="146.0" y="226" text-anchor="middle" class="s">Q&amp;A sheets · PDF · DOCX · MD</text>
+<text x="146.0" y="211" text-anchor="middle" class="s">Azure DevOps · GitHub</text>
+<text x="146.0" y="226" text-anchor="middle" class="s">datasets/inbox/&lt;product&gt;/</text>
+<text x="146.0" y="241" text-anchor="middle" class="s">CSV · XLSX · PDF · DOCX · MD</text>
 <rect x="262" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#folder" x="336.0" y="128" width="48" height="48"/>
 <text x="360.0" y="194" text-anchor="middle" class="t" font-size="13.5">Drop Folder</text>
-<text x="360.0" y="211" text-anchor="middle" class="s">SharePoint / Blob inbox</text>
-<text x="360.0" y="226" text-anchor="middle" class="s">for people who don't use git</text>
+<text x="360.0" y="211" text-anchor="middle" class="s">SharePoint / Azure Blob</text>
+<text x="360.0" y="226" text-anchor="middle" class="s">Event Grid: file added</text>
+<text x="360.0" y="241" text-anchor="middle" class="s">for people who don't use git</text>
 <rect x="476" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#shield" x="550.0" y="128" width="48" height="48"/>
 <text x="574.0" y="194" text-anchor="middle" class="t" font-size="13.5">Admin Upload</text>
-<text x="574.0" y="211" text-anchor="middle" class="s">admin page · roles per file</text>
-<text x="574.0" y="226" text-anchor="middle" class="s">validated, queued</text>
+<text x="574.0" y="211" text-anchor="middle" class="s">FastAPI · admin.html</text>
+<text x="574.0" y="226" text-anchor="middle" class="s">roles per file</text>
+<text x="574.0" y="241" text-anchor="middle" class="s">validated, queued (HTTP 202)</text>
 <rect x="690" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#globe" x="764.0" y="128" width="48" height="48"/>
 <text x="788.0" y="194" text-anchor="middle" class="t" font-size="13.5">Websites &amp; Help Centre</text>
-<text x="788.0" y="211" text-anchor="middle" class="s">sapphirus.in · learningchain.in</text>
-<text x="788.0" y="226" text-anchor="middle" class="s">Zendesk · sitemaps</text>
+<text x="788.0" y="211" text-anchor="middle" class="s">trafilatura + BeautifulSoup</text>
+<text x="788.0" y="226" text-anchor="middle" class="s">Zendesk API · sitemaps</text>
+<text x="788.0" y="241" text-anchor="middle" class="s">Firecrawl (optional)</text>
 <rect x="940" y="104" width="260" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="1070.0" y="95" text-anchor="middle" class="h">TRIGGERS</text>
 <use href="#clock" x="980" y="122" width="50" height="50"/>
 <text x="1005" y="190" text-anchor="middle" class="t" font-size="13.5">Scheduler</text>
-<text x="1005" y="207" text-anchor="middle" class="s">on push (&lt; 1 min)</text>
-<text x="1005" y="222" text-anchor="middle" class="s">daily 02:00 IST</text>
+<text x="1005" y="207" text-anchor="middle" class="s">Azure Pipelines cron</text>
+<text x="1005" y="222" text-anchor="middle" class="s">push · daily 02:00 IST</text>
 <text x="1005" y="237" text-anchor="middle" class="s">weekly full rebuild</text>
 <use href="#bolt" x="1110" y="122" width="50" height="50"/>
 <text x="1135" y="190" text-anchor="middle" class="t" font-size="13.5">Events</text>
-<text x="1135" y="207" text-anchor="middle" class="s">CMS webhook (signed)</text>
-<text x="1135" y="222" text-anchor="middle" class="s">file added</text>
-<text x="1135" y="237" text-anchor="middle" class="s">'sync now'</text>
+<text x="1135" y="207" text-anchor="middle" class="s">signed HMAC webhook</text>
+<text x="1135" y="222" text-anchor="middle" class="s">file added (Event Grid)</text>
+<text x="1135" y="237" text-anchor="middle" class="s">'sync now' (FastAPI)</text>
 <path d="M900 184 H936" class="flow" marker-end="url(#a)"/>
 <rect x="1240" y="104" width="160" height="160" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#sliders" x="1296.0" y="116" width="48" height="48"/>
 <text x="1320.0" y="182" text-anchor="middle" class="t" font-size="13.5">AI Control Plane</text>
-<text x="1320.0" y="199" text-anchor="middle" class="s">knowledge_bases.yaml</text>
-<text x="1320.0" y="214" text-anchor="middle" class="s">gate thresholds</text>
-<text x="1320.0" y="229" text-anchor="middle" class="s">secrets in vault</text>
+<text x="1320.0" y="199" text-anchor="middle" class="s">YAML · .env · Pydantic</text>
+<text x="1320.0" y="214" text-anchor="middle" class="s">knowledge_bases.yaml</text>
+<text x="1320.0" y="229" text-anchor="middle" class="s">secrets: variable group</text>
 <rect x="1420" y="104" width="160" height="160" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#dev" x="1476.0" y="116" width="48" height="48"/>
 <text x="1500.0" y="182" text-anchor="middle" class="t" font-size="13.5">Developers &amp; Repos</text>
-<text x="1500.0" y="199" text-anchor="middle" class="s">GitHub · AI-ML-Studio</text>
-<text x="1500.0" y="214" text-anchor="middle" class="s">code + config</text>
+<text x="1500.0" y="199" text-anchor="middle" class="s">Python 3.12 · VS Code</text>
+<text x="1500.0" y="214" text-anchor="middle" class="s">GitHub · AI-ML-Studio</text>
 <text x="1500.0" y="229" text-anchor="middle" class="s">push = trigger</text>
 <path d="M1420 150 H1404" class="flow" marker-end="url(#a)"/>
 <path d="M110 264 V340" stroke="#1c4f8c" stroke-width="9" fill="none"/>
@@ -197,24 +201,24 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="560" y="321" text-anchor="middle" class="h">AUTOMATION PIPELINE · AZURE PIPELINES · ONE RUN PER KNOWLEDGE BASE</text>
 <use href="#robot" x="124" y="348" width="52" height="52"/>
 <text x="150" y="418" text-anchor="middle" class="t" font-size="13.5">Prepare Agent</text>
-<text x="150" y="435" text-anchor="middle" class="s">map columns · validate</text>
-<text x="150" y="450" text-anchor="middle" class="s">dedupe · wrong-cell check</text>
-<text x="150" y="465" text-anchor="middle" class="s">phrasings, collision-checked</text>
+<text x="150" y="435" text-anchor="middle" class="s">pandas · openpyxl · PyMuPDF</text>
+<text x="150" y="450" text-anchor="middle" class="s">RapidFuzz dedupe · wrong-cell</text>
+<text x="150" y="465" text-anchor="middle" class="s">LLM phrasings, collision-checked</text>
 <use href="#worker" x="384" y="348" width="52" height="52"/>
 <text x="410" y="418" text-anchor="middle" class="t" font-size="13.5">Index Builder</text>
-<text x="410" y="435" text-anchor="middle" class="s">only changed rows</text>
-<text x="410" y="450" text-anchor="middle" class="s">chunk · embed (CPU)</text>
-<text x="410" y="465" text-anchor="middle" class="s">new version beside live</text>
+<text x="410" y="435" text-anchor="middle" class="s">sentence-transformers</text>
+<text x="410" y="450" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
+<text x="410" y="465" text-anchor="middle" class="s">new Chroma version beside live</text>
 <use href="#gate" x="644" y="348" width="52" height="52"/>
 <text x="670" y="418" text-anchor="middle" class="t" font-size="13.5">Quality Gate</text>
-<text x="670" y="435" text-anchor="middle" class="s">tests · retrieval (no LLM)</text>
+<text x="670" y="435" text-anchor="middle" class="s">pytest · hit@5 / MRR (no LLM)</text>
 <text x="670" y="450" text-anchor="middle" class="s">approved-answer check</text>
-<text x="670" y="465" text-anchor="middle" class="s">answer eval (budgeted)</text>
+<text x="670" y="465" text-anchor="middle" class="s">RAGAS · DeBERTa NLI (budgeted)</text>
 <use href="#robot" x="904" y="348" width="52" height="52"/>
 <text x="930" y="418" text-anchor="middle" class="t" font-size="13.5">Release Agent</text>
-<text x="930" y="435" text-anchor="middle" class="s">promote · publish snapshot</text>
-<text x="930" y="450" text-anchor="middle" class="s">smoke test</text>
-<text x="930" y="465" text-anchor="middle" class="s">auto rollback on failure</text>
+<text x="930" y="435" text-anchor="middle" class="s">alias switch (SQLAlchemy)</text>
+<text x="930" y="450" text-anchor="middle" class="s">snapshot → Azure Blob</text>
+<text x="930" y="465" text-anchor="middle" class="s">smoke test · auto rollback</text>
 <path d="M220 374 H340" class="flow" marker-end="url(#a)"/>
 <path d="M480 374 H600" class="flow" marker-end="url(#a)"/>
 <path d="M740 374 H860" class="flow" marker-end="url(#a)"/>
@@ -223,28 +227,28 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <use href="#db" x="1191.0" y="342" width="48" height="48"/>
 <text x="1215.0" y="408" text-anchor="middle" class="t" font-size="13.5">Index Registry</text>
 <text x="1215.0" y="425" text-anchor="middle" class="s">Azure Blob · versioned</text>
-<text x="1215.0" y="440" text-anchor="middle" class="s">index + manifest.json</text>
+<text x="1215.0" y="440" text-anchor="middle" class="s">Chroma snapshot + manifest</text>
 <text x="1215.0" y="455" text-anchor="middle" class="s">last 5 kept for rollback</text>
 <path d="M1000 374 H1106" class="flow" marker-end="url(#a)"/>
 <rect x="1370" y="330" width="210" height="170" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#switch" x="1451.0" y="342" width="48" height="48"/>
 <text x="1475.0" y="408" text-anchor="middle" class="t" font-size="13.5">LLM SwitchBoard</text>
-<text x="1475.0" y="425" text-anchor="middle" class="s">Groq gpt-oss-120b → 20b</text>
-<text x="1475.0" y="440" text-anchor="middle" class="s">chat + phrasings + eval</text>
-<text x="1475.0" y="455" text-anchor="middle" class="s">own key for the pipeline</text>
+<text x="1475.0" y="425" text-anchor="middle" class="s">Groq · OpenAI Python SDK</text>
+<text x="1475.0" y="440" text-anchor="middle" class="s">gpt-oss-120b → gpt-oss-20b</text>
+<text x="1475.0" y="455" text-anchor="middle" class="s">Anthropic Claude (optional)</text>
 <rect x="30" y="640" width="560" height="210" rx="26" class="red" stroke-dasharray="8 6"/>
 <text x="310.0" y="631" text-anchor="middle" class="h">WATCH &amp; IMPROVE · PEOPLE ONLY FOR EXCEPTIONS</text>
 <use href="#workflow" x="104" y="660" width="52" height="52"/>
 <text x="130" y="730" text-anchor="middle" class="t" font-size="13.5">Review Queue</text>
-<text x="130" y="747" text-anchor="middle" class="s">conflicting rows only</text>
-<text x="130" y="762" text-anchor="middle" class="s">approve in admin page</text>
+<text x="130" y="747" text-anchor="middle" class="s">admin.html · SQLAlchemy</text>
+<text x="130" y="762" text-anchor="middle" class="s">conflicting rows only</text>
 <use href="#chart" x="284" y="660" width="52" height="52"/>
 <text x="310" y="730" text-anchor="middle" class="t" font-size="13.5">Monitoring</text>
-<text x="310" y="747" text-anchor="middle" class="s">Grafana · nightly eval</text>
-<text x="310" y="762" text-anchor="middle" class="s">run reports vs last run</text>
+<text x="310" y="747" text-anchor="middle" class="s">Prometheus + Grafana</text>
+<text x="310" y="762" text-anchor="middle" class="s">nightly eval · run reports</text>
 <use href="#bell" x="464" y="660" width="52" height="52"/>
 <text x="490" y="730" text-anchor="middle" class="t" font-size="13.5">Alerts</text>
-<text x="490" y="747" text-anchor="middle" class="s">Teams / e-mail</text>
+<text x="490" y="747" text-anchor="middle" class="s">Teams webhook · e-mail</text>
 <text x="490" y="762" text-anchor="middle" class="s">names the failed gate</text>
 <path d="M104 502 V636" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="112" y="604" text-anchor="start" class="s" fill="#c92a2a">held rows</text>
@@ -258,9 +262,9 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="748" y="650" width="150" height="200" rx="16" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
 <use href="#chat" x="797" y="668" width="52" height="52"/>
 <text x="823" y="740" text-anchor="middle" class="t" font-size="13.5">Live Chatbot</text>
-<text x="823" y="757" text-anchor="middle" class="s">Streamlit · widget · API</text>
-<text x="823" y="772" text-anchor="middle" class="s">no rebuild on start</text>
-<text x="823" y="787" text-anchor="middle" class="s">answers with sources</text>
+<text x="823" y="757" text-anchor="middle" class="s">Streamlit · widget.js</text>
+<text x="823" y="772" text-anchor="middle" class="s">FastAPI + Uvicorn</text>
+<text x="823" y="787" text-anchor="middle" class="s">Hugging Face Space</text>
 <path d="M748 820 H594" class="flow" stroke-dasharray="6 4" marker-end="url(#a)"/>
 <text x="672" y="838" text-anchor="middle" class="s">logs · ratings</text>
 <path d="M960 502 V590 H860 V646" class="flow" stroke-dasharray="6 4" marker-end="url(#a)"/>
@@ -270,18 +274,21 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="980" y="668" width="150" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#brain" x="1033.0" y="680" width="44" height="44"/>
 <text x="1055.0" y="742" text-anchor="middle" class="t" font-size="13.5">Knowledge Brain</text>
-<text x="1055.0" y="759" text-anchor="middle" class="s">live index version</text>
-<text x="1055.0" y="774" text-anchor="middle" class="s">Chroma · BM25</text>
+<text x="1055.0" y="759" text-anchor="middle" class="s">ChromaDB · rank-bm25</text>
+<text x="1055.0" y="774" text-anchor="middle" class="s">SQLite / PostgreSQL</text>
+<text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A</text>
 <rect x="1150" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#robot" x="1198.0" y="680" width="44" height="44"/>
 <text x="1220.0" y="742" text-anchor="middle" class="t" font-size="13.5">AI Super Agent</text>
-<text x="1220.0" y="759" text-anchor="middle" class="s">plans each answer</text>
-<text x="1220.0" y="774" text-anchor="middle" class="s">grounded, cited</text>
+<text x="1220.0" y="759" text-anchor="middle" class="s">Python ChatService</text>
+<text x="1220.0" y="774" text-anchor="middle" class="s">guard · grounding</text>
+<text x="1220.0" y="789" text-anchor="middle" class="s">recovery · memory</text>
 <rect x="1310" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#search" x="1358.0" y="680" width="44" height="44"/>
 <text x="1380.0" y="742" text-anchor="middle" class="t" font-size="13.5">Hybrid Search</text>
 <text x="1380.0" y="759" text-anchor="middle" class="s">vectors + keywords</text>
-<text x="1380.0" y="774" text-anchor="middle" class="s">rerank top 5</text>
+<text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM cross-encoder</text>
+<text x="1380.0" y="789" text-anchor="middle" class="s">rerank top 5</text>
 <path d="M1130 742 H1146" class="flow" marker-end="url(#a)"/>
 <path d="M1290 742 H1306" class="flow" marker-end="url(#a)"/>
 <path d="M900 742 H976" class="flow" marker-end="url(#a)"/>
