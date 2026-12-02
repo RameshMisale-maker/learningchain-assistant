@@ -289,6 +289,7 @@ rebuild. Each run follows the same steps:
 - Release: promote, publish an index snapshot the app hot-swaps, smoke test with automatic rollback.
 - Notify: run report, Teams alert, nightly eval.
 
+The same design in the style of the present-architecture diagram (14): `docs/diagrams/16_Chatbot_Automated_Target_Architecture.*`.
 Each block is tagged EXISTS / CHANGE / NEW. The build plan (about 3-4 weeks) is on the page. Phase A only switches
 on flags that exist today: index versioning, review queue, nightly eval, alerts, metrics.
 
