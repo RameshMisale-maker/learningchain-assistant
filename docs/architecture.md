@@ -290,6 +290,7 @@ rebuild. Each run follows the same steps:
 - Notify: run report, Teams alert, nightly eval.
 
 The same design in the style of the present-architecture diagram (14): `docs/diagrams/16_Chatbot_Automated_Target_Architecture.*`.
+Animated step-by-step data flow (17 steps, play / pause / step): `docs/diagrams/18_Chatbot_Data_Flow_Animated.html`.
 Each block is tagged EXISTS / CHANGE / NEW. The build plan (about 3-4 weeks) is on the page. Phase A only switches
 on flags that exist today: index versioning, review queue, nightly eval, alerts, metrics.
 
