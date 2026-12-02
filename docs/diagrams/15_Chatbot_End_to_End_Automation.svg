@@ -1,0 +1,322 @@
+<svg viewBox="0 0 1800 2006" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Segoe UI, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/></marker><marker id="aha" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f4b860"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff8a80"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3fb68b"/></marker></defs>
+<rect width="1800" height="2006" fill="#072b4b"/>
+<text x="60" y="70" fill="#ffffff" font-size="34" font-weight="700" text-anchor="start">Chatbot End-to-End Automation</text>
+<text x="60" y="104" fill="#a9cdee" font-size="17" font-weight="400" text-anchor="start">Push data (or let the daily job find it) → cleaned, indexed, tested and live with no manual step. A failed check never touches the live chatbot.</text>
+<rect x="60" y="118" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="122.4" y="133" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">in the code today</text>
+<rect x="360" y="118" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="422.4" y="133" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">exists, needs wiring / a flag</text>
+<rect x="660" y="118" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="700.2" y="133" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">to build</text>
+<rect x="960" y="118" width="45.0" height="20" rx="4" fill="#ff8a80"/>
+<text x="1015.0" y="133" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">only on exceptions</text>
+<rect x="30" y="150" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="190" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">1 · Data in</text>
+<text x="229.2" y="190" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">four ways to add knowledge - all end in the same pipeline</text>
+<rect x="60" y="212" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="242" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Git push</text>
+<text x="76" y="266" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">datasets/inbox/&lt;product&gt;/</text>
+<text x="76" y="286" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Q&amp;A CSV/XLSX · PDF · DOCX · MD</text>
+<text x="76" y="306" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Azure DevOps (ramesh → main)</text>
+<rect x="325.8" y="201" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="340.9" y="215" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="404" y="212" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="242" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Drop folder</text>
+<text x="420" y="266" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">SharePoint / Blob &#x27;chatbot-inbox&#x27;</text>
+<text x="420" y="286" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">for people who don&#x27;t use git</text>
+<text x="420" y="306" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">same file types</text>
+<rect x="669.8" y="201" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="684.9" y="215" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="748" y="212" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="242" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Admin upload</text>
+<text x="764" y="266" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">admin page, roles per file</text>
+<text x="764" y="286" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">validated, queued (HTTP 202)</text>
+<text x="764" y="306" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">ingestion/automation.py</text>
+<rect x="991.6" y="201" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="1017.8" y="215" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="1092" y="212" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="242" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Websites &amp; help centre</text>
+<text x="1108" y="266" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">sapphirus.in · learningchain.in</text>
+<text x="1108" y="286" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Zendesk help centre, sitemaps</text>
+<text x="1108" y="306" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">ETag + content hash</text>
+<rect x="1335.6" y="201" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="1361.8" y="215" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="1436" y="212" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="1452" y="242" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Database (later)</text>
+<text x="1452" y="266" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">PostgreSQL via Data API</text>
+<text x="1452" y="286" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">changes since last watermark</text>
+<text x="1452" y="306" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">design: diagram 11</text>
+<rect x="1701.8" y="201" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1716.9" y="215" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<path d="M212.0 330 L212.0 381.0" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M556.0 330 L556.0 381.0" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M900.0 330 L900.0 381.0" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M1244.0 330 L1244.0 381.0" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M1588.0 330 L1588.0 381.0" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M212.0 381.0 L1588.0 381.0" stroke="#ffffff" stroke-width="3"/>
+<path d="M900.0 381.0 L900.0 394" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="30" y="398" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="438" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">2 · Triggers</text>
+<text x="242.39999999999998" y="438" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">nobody starts a job by hand</text>
+<rect x="60" y="460" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="490" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">On push</text>
+<text x="76" y="514" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">path filter: datasets/**,</text>
+<text x="76" y="534" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">knowledge_bases/**, config/**</text>
+<text x="76" y="554" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">starts within a minute</text>
+<rect x="325.8" y="449" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="340.9" y="463" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="404" y="460" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="490" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Daily 02:00 IST</text>
+<text x="420" y="514" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">crawl sites + help centre</text>
+<text x="420" y="534" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">pick up the drop folder</text>
+<text x="420" y="554" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">rebuild only if something changed</text>
+<rect x="647.6" y="449" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="673.8" y="463" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="748" y="460" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="490" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">On event</text>
+<text x="764" y="514" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">file added (Event Grid)</text>
+<text x="764" y="534" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">CMS publish webhook (signed)</text>
+<text x="764" y="554" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">admin upload / &#x27;sync now&#x27;</text>
+<rect x="991.6" y="449" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="1017.8" y="463" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="1092" y="460" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="490" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Weekly Sun 03:00 IST</text>
+<text x="1108" y="514" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">full rebuild from scratch</text>
+<text x="1108" y="534" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">full answer evaluation</text>
+<text x="1108" y="554" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">(weekend token budget)</text>
+<rect x="1357.8" y="449" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1372.9" y="463" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1436" y="460" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1452" y="490" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Pipeline run</text>
+<text x="1452" y="514" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Azure Pipelines, one run per KB</text>
+<text x="1452" y="534" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">queued, retried 3x with back-off</text>
+<text x="1452" y="554" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">same run for every trigger</text>
+<rect x="1701.8" y="449" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1716.9" y="463" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<path d="M212.0 578 L212.0 594" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M556.0 578 L556.0 594" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M900.0 578 L900.0 594" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M1244.0 578 L1244.0 594" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M212.0 594 L1486 594" stroke="#ffffff" stroke-width="3"/>
+<path d="M1486 594 L1486 584" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="30" y="646" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="686" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">3 · Prepare</text>
+<text x="229.2" y="686" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">the cleaning done by hand today, as code (scripts/products/*/import_*.py → ingestion/qa_import.py)</text>
+<rect x="60" y="708" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="738" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Detect &amp; map</text>
+<text x="76" y="762" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">find Question / Answer columns</text>
+<text x="76" y="782" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">any sheet → approved-answer format</text>
+<text x="76" y="802" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">stable ids (hash of question)</text>
+<rect x="325.8" y="697" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="340.9" y="711" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="404" y="708" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="738" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Validate</text>
+<text x="420" y="762" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">schema, size, empty cells</text>
+<text x="420" y="782" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">PII masked, injection scan</text>
+<text x="420" y="802" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">bad file → rejected with reason</text>
+<rect x="647.6" y="697" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="673.8" y="711" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="748" y="708" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="738" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Clean &amp; dedupe</text>
+<text x="764" y="762" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">exact repeats merged</text>
+<text x="764" y="782" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">answer-fits-question score</text>
+<text x="764" y="802" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">(catches wrong-cell rows)</text>
+<rect x="1013.8" y="697" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1028.9" y="711" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1092" y="708" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="738" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Enrich</text>
+<text x="1108" y="762" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">category, keywords, 3 phrasings</text>
+<text x="1108" y="782" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">phrasing dropped if ≥ 0.85 close</text>
+<text x="1108" y="802" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">to another answer&#x27;s question</text>
+<rect x="1357.8" y="697" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1372.9" y="711" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1436" y="708" width="304" height="118" rx="12" fill="#0a4a80" stroke="#ff8a80" stroke-width="2.5"/>
+<text x="1452" y="738" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Review queue</text>
+<text x="1452" y="762" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">conflicts with a live answer</text>
+<text x="1452" y="782" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">held back - the rest goes live</text>
+<text x="1452" y="802" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">approve in the admin page</text>
+<rect x="1687.0" y="697" width="45.0" height="20" rx="4" fill="#ff8a80"/>
+<text x="1709.5" y="711" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">HUMAN</text>
+<path d="M364 767.0 L398 767.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M708 767.0 L742 767.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1052 767.0 L1086 767.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1396 732 L1430 732" fill="none" stroke="#f4b860" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#aha)"/>
+<text x="1416.0" y="724" fill="#f4b860" font-size="12" font-weight="600" text-anchor="middle">held</text>
+<path d="M1588.0 578 L1588.0 629.0 L44 629.0 L44 767.0 L54 767.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="30" y="894" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="934" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">4 · Build (&#x27;training&#x27;)</text>
+<text x="374.4" y="934" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">RAG learns by indexing, not by retraining a model - minutes on a CPU, no GPU</text>
+<rect x="60" y="956" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="986" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Detect change</text>
+<text x="76" y="1010" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">SHA-256 per file and per row</text>
+<text x="76" y="1030" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">unchanged → skipped</text>
+<text x="76" y="1050" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">(no re-embedding cost)</text>
+<rect x="303.6" y="945" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="329.8" y="959" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="404" y="956" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="986" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Chunk</text>
+<text x="420" y="1010" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">parents 1800 / children 400</text>
+<text x="420" y="1030" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">approved Q&amp;A: 1 chunk per row</text>
+<text x="420" y="1050" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">ingestion/chunking.py</text>
+<rect x="647.6" y="945" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="673.8" y="959" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="748" y="956" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="986" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Embed</text>
+<text x="764" y="1010" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">bge-small-en-v1.5 on CPU</text>
+<text x="764" y="1030" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">only new / changed chunks</text>
+<text x="764" y="1050" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">model pinned per version</text>
+<rect x="991.6" y="945" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="1017.8" y="959" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="1092" y="956" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="986" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">New index version</text>
+<text x="1108" y="1010" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">built beside the live one</text>
+<text x="1108" y="1030" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">users keep the live index</text>
+<text x="1108" y="1050" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">INDEX_VERSIONING_ENABLED</text>
+<rect x="1335.6" y="945" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="1361.8" y="959" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="1436" y="956" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1452" y="986" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Auto eval cases</text>
+<text x="1452" y="1010" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">every new answer: exact question</text>
+<text x="1452" y="1030" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">+ 1 held-out LLM paraphrase</text>
+<text x="1452" y="1050" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">appended to the eval set</text>
+<rect x="1701.8" y="945" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1716.9" y="959" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<path d="M364 1015.0 L398 1015.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M708 1015.0 L742 1015.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1052 1015.0 L1086 1015.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1396 1015.0 L1430 1015.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1244.0 826 L1244.0 877.0 L44 877.0 L44 1015.0 L54 1015.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="30" y="1142" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="1182" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">5 · Quality gates</text>
+<text x="308.4" y="1182" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">all automatic; thresholds in config, every score saved</text>
+<rect x="60" y="1204" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="1234" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">G1 · Tests</text>
+<text x="76" y="1258" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">pytest suite (~700 tests)</text>
+<text x="76" y="1278" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">runs on the pipeline agent</text>
+<text x="76" y="1298" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">fail → stop</text>
+<rect x="303.6" y="1193" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="329.8" y="1207" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="404" y="1204" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="1234" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">G2 · Retrieval gate</text>
+<text x="420" y="1258" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">hit@5 + MRR, no LLM, no cost</text>
+<text x="420" y="1278" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">≥ 0.85 and ≥ live − 0.02</text>
+<text x="420" y="1298" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">backend/indexing/versions.py</text>
+<rect x="647.6" y="1193" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="673.8" y="1207" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="748" y="1204" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="1234" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">G3 · Approved answers</text>
+<text x="764" y="1258" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">each new question → its answer</text>
+<text x="764" y="1278" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">no existing case switches to a</text>
+<text x="764" y="1298" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">wrong answer (P10 check)</text>
+<rect x="1013.8" y="1193" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1028.9" y="1207" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1092" y="1204" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="1234" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">G4 · Answer eval</text>
+<text x="1108" y="1258" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">changed items + 40 sampled</text>
+<text x="1108" y="1278" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">own Groq key, waits on 429</text>
+<text x="1108" y="1298" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">budget out → deferred, not failed</text>
+<rect x="1335.6" y="1193" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="1361.8" y="1207" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="1436" y="1204" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1452" y="1234" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Decision</text>
+<text x="1452" y="1258" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">all pass → release</text>
+<text x="1452" y="1278" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">any fail → stop; live index</text>
+<text x="1452" y="1298" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">untouched, report + alert</text>
+<rect x="1701.8" y="1193" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1716.9" y="1207" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<path d="M364 1263.0 L398 1263.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M708 1263.0 L742 1263.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1052 1263.0 L1086 1263.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1396 1263.0 L1430 1263.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1588.0 1074 L1588.0 1125.0 L44 1125.0 L44 1263.0 L54 1263.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<rect x="30" y="1390" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="1430" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">6 · Release</text>
+<text x="229.2" y="1430" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">the live chatbot picks up the new index by itself</text>
+<rect x="60" y="1452" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="1482" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Promote</text>
+<text x="76" y="1506" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">alias switch in one transaction</text>
+<text x="76" y="1526" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">product&#x27;s answer cache cleared</text>
+<text x="76" y="1546" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">old version kept (5)</text>
+<rect x="303.6" y="1441" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="329.8" y="1455" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="404" y="1452" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="1482" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Publish snapshot</text>
+<text x="420" y="1506" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">index + manifest.json</text>
+<text x="420" y="1526" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">to Azure Blob (versioned)</text>
+<text x="420" y="1546" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">built once, used everywhere</text>
+<rect x="669.8" y="1441" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="684.9" y="1455" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="748" y="1452" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="1482" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">App hot-swap</text>
+<text x="764" y="1506" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">app checks manifest every 5 min</text>
+<text x="764" y="1526" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">downloads + loads new version</text>
+<text x="764" y="1546" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">no restart, no rebuild on start</text>
+<rect x="1013.8" y="1441" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1028.9" y="1455" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1092" y="1452" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="1482" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Smoke test</text>
+<text x="1108" y="1506" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">5 fixed questions on live app</text>
+<text x="1108" y="1526" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">fail → automatic rollback</text>
+<text x="1108" y="1546" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">to the previous version</text>
+<rect x="1357.8" y="1441" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1372.9" y="1455" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="1436" y="1452" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1452" y="1482" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Code mirror</text>
+<text x="1452" y="1506" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">merge to main, push to GitHub</text>
+<text x="1452" y="1526" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Streamlit Cloud redeploys</text>
+<text x="1452" y="1546" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">(code / config changes only)</text>
+<rect x="1701.8" y="1441" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="1716.9" y="1455" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<path d="M364 1511.0 L398 1511.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M708 1511.0 L742 1511.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1052 1511.0 L1086 1511.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1396 1511.0 L1430 1511.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1588.0 1322 L1588.0 1373.0 L44 1373.0 L44 1511.0 L54 1511.0" fill="none" stroke="#3fb68b" stroke-width="3" marker-end="url(#ahg)"/>
+<text x="816.0" y="1367.0" fill="#3fb68b" font-size="13" font-weight="600" text-anchor="middle">pass</text>
+<path d="M1152 1570 L1152 1582 L120 1582 L120 1576" fill="none" stroke="#ff8a80" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#ahr)"/>
+<text x="556.0" y="1599" fill="#ff8a80" font-size="12" font-weight="600" text-anchor="middle">smoke test fails → automatic rollback</text>
+<rect x="30" y="1638" width="1740" height="214" rx="16" fill="none" stroke="#7d9bbb" stroke-width="2" stroke-dasharray="12 9"/>
+<text x="60" y="1678" fill="#ffffff" font-size="24" font-weight="600" text-anchor="start">7 · Watch &amp; notify</text>
+<text x="321.6" y="1678" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">people hear about it; they don&#x27;t run it</text>
+<rect x="60" y="1700" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="76" y="1730" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Run report</text>
+<text x="76" y="1754" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">what changed, rows held back</text>
+<text x="76" y="1774" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">gate scores vs last run</text>
+<text x="76" y="1794" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">tokens used, duration</text>
+<rect x="325.8" y="1689" width="30.200000000000003" height="20" rx="4" fill="#48aaee"/>
+<text x="340.9" y="1703" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW</text>
+<rect x="404" y="1700" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="420" y="1730" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Teams / e-mail</text>
+<text x="420" y="1754" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">success or failure + link</text>
+<text x="420" y="1774" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">failure names the gate</text>
+<text x="420" y="1794" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">and the rows involved</text>
+<rect x="647.6" y="1689" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="673.8" y="1703" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="748" y="1700" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="764" y="1730" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Dashboard</text>
+<text x="764" y="1754" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Grafana: quality, latency,</text>
+<text x="764" y="1774" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">tokens, live index version</text>
+<text x="764" y="1794" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">ops/grafana</text>
+<rect x="991.6" y="1689" width="52.400000000000006" height="20" rx="4" fill="#3fb68b"/>
+<text x="1017.8" y="1703" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">EXISTS</text>
+<rect x="1092" y="1700" width="304" height="118" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
+<text x="1108" y="1730" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">Nightly eval + alerts</text>
+<text x="1108" y="1754" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">score drop → alert</text>
+<text x="1108" y="1774" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">saved per night, never overwritten</text>
+<text x="1108" y="1794" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">NIGHTLY_EVAL / ALERTS flags</text>
+<rect x="1335.6" y="1689" width="52.400000000000006" height="20" rx="4" fill="#f4b860"/>
+<text x="1361.8" y="1703" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">CHANGE</text>
+<rect x="1436" y="1700" width="304" height="118" rx="12" fill="#0a4a80" stroke="#ff8a80" stroke-width="2.5"/>
+<text x="1452" y="1730" fill="#ffffff" font-size="18" font-weight="600" text-anchor="start">People only for</text>
+<text x="1452" y="1754" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">approving held-back rows</text>
+<text x="1452" y="1774" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">fixing a failed gate</text>
+<text x="1452" y="1794" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">(chatbot stays on last good index)</text>
+<rect x="1687.0" y="1689" width="45.0" height="20" rx="4" fill="#ff8a80"/>
+<text x="1709.5" y="1703" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">HUMAN</text>
+<path d="M1244.0 1570 L1244.0 1621.0 L44 1621.0 L44 1759.0 L54 1759.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M1740 1302 L1754 1302 L1754 1668 L678 1668 L678 1696" fill="none" stroke="#ff8a80" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#ahr)"/>
+<text x="1244.0" y="1662" fill="#ff8a80" font-size="12" font-weight="600" text-anchor="middle">any gate fails → alert (live chatbot unchanged)</text>
+<text x="60" y="1916" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">Typical timing: push → live in ~10-20 min (embedding only changed rows; answer eval on changed items). Daily run 02:00 IST; weekly full rebuild Sunday 03:00 IST.</text>
+<text x="60" y="1942" fill="#a9cdee" font-size="15" font-weight="400" text-anchor="start">Platform: Azure Pipelines (team repo AI-ML-Studio) · Azure Blob for index snapshots · Groq for the LLM · the same steps run as GitHub Actions if preferred.</text>
+</svg>

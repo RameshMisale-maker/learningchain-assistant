@@ -277,6 +277,21 @@ Langfuse tracing is deliberately not enabled (extra paid service); the request l
 - Backups: `deploy/backup.sh` nightly (PostgreSQL + data volume + knowledge files, 14 days). Releases are manual -
   there is no CI pipeline yet.
 
+### Target: end-to-end automation (design, not built yet)
+
+Diagram 15 ([`docs/diagrams/15_Chatbot_End_to_End_Automation.html`](diagrams/15_Chatbot_End_to_End_Automation.html),
+`.png`, `.pdf`) is the target for a zero-touch data loop. Data comes in through a git push to `datasets/inbox/`,
+a drop folder, an admin upload or the websites. Triggers are push, daily 02:00 IST, file events and a weekly full
+rebuild. Each run follows the same steps:
+- Prepare: generic Q&A import, validation, dedupe, wrong-cell check and enrichment; conflicts go to the review queue.
+- Build: a new index version beside the live one.
+- Gates: tests, retrieval, approved-answer regression and a budgeted answer eval.
+- Release: promote, publish an index snapshot the app hot-swaps, smoke test with automatic rollback.
+- Notify: run report, Teams alert, nightly eval.
+
+Each block is tagged EXISTS / CHANGE / NEW. The build plan (about 3-4 weeks) is on the page. Phase A only switches
+on flags that exist today: index versioning, review queue, nightly eval, alerts, metrics.
+
 ## 8. Feature flags
 
 The order for switching them on (one at a time, evaluation re-run after each) is in
