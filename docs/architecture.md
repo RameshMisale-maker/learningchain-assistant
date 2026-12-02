@@ -132,6 +132,15 @@ is loaded by `scripts/products/learningchain/import_faq_master.py` into `dataset
 107 served approved answers, unfinished ("Needs input") rows kept as drafts, repeated questions removed (their
 wording kept as alternate phrasings). Answers taken from the Help Centre link to it.
 
+A second sheet, `datasets/source/LearningChain_Additional_QA.csv` (Questions, Answers: login, dashboard, approvals,
+registration, profile / help, appearance settings, certificate types and names, back page PDF, mail templates,
+reports), is loaded by `scripts/products/learningchain/import_additional_qa.py` into
+`datasets/learningchain_additional_qa.csv` (AQ-001..AQ-046, third products golden file): 48 source rows -> 46
+approved answers (one answer pasted under the wrong question dropped, one exact repeat kept once, spelling fixed),
+each with a category, keywords and extra phrasings. A question already served by another golden file is rejected.
+Phrasings that would pull a different flow onto an answer are left out (reset password vs. change password).
+Evaluation: `additional_exact` (all 46) and `additional_paraphrase` (20) in `evaluation_dataset.csv`.
+
 ## 4. Answering a question
 
 | # | Stage | What it does | Code |

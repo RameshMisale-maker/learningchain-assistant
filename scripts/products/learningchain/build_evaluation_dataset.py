@@ -100,6 +100,43 @@ FAQ_PARAPHRASES = {
 }
 GOLDEN_PRODUCTS = ROOT / "datasets/products_golden_dataset.csv"
 
+# Additional Q&A sheet (datasets/learningchain_additional_qa.csv, from import_additional_qa.py): every question as
+# written (additional_exact) and an independent rephrasing for a sample (additional_paraphrase). Key facts are words
+# from the approved answer that a correct reply must contain.
+ADDITIONAL_QA = ROOT / "datasets/learningchain_additional_qa.csv"
+AQ_FACTS = {
+    "AQ-001": "Username|Captcha", "AQ-002": "landing page", "AQ-003": "password field", "AQ-004": "Forgot Password|email",
+    "AQ-005": "uppercase|special character", "AQ-006": "Approvals|Mail Templates|Digilocker Mapping",
+    "AQ-007": "Rate Contracts|Payment Receipts", "AQ-008": "KPIs|certificate activity", "AQ-009": "verifier|verification link",
+    "AQ-010": "term progress|payment mode", "AQ-011": "7 Days|Financial Year", "AQ-012": "Generations Report|Student Wallet",
+    "AQ-013": "certificate type", "AQ-014": "export", "AQ-015": "Bulk approval|Single approval", "AQ-016": "batch",
+    "AQ-017": "certificate type", "AQ-018": "Yes", "AQ-019": "Register User", "AQ-020": "First name|mobile",
+    "AQ-021": "Admin", "AQ-022": "10 characters|1 number", "AQ-023": "My Profile|Logout", "AQ-024": "Help",
+    "AQ-025": "Six|Layout Type", "AQ-026": "Light|Dark", "AQ-027": "Yes", "AQ-028": "navigation",
+    "AQ-029": "LTR|RTL", "AQ-030": "Full|Mini", "AQ-031": "Vertical|Horizontal", "AQ-032": "usage count",
+    "AQ-033": "emails", "AQ-034": "Create Template|activate", "AQ-035": "program name", "AQ-036": "official",
+    "AQ-037": "back of every certificate", "AQ-038": "back page", "AQ-039": "5 MB", "AQ-040": "PDF",
+    "AQ-041": "every certificate", "AQ-042": "Total Contract Value|Balance", "AQ-043": "Total Generated|QR Scans",
+    "AQ-044": "Total Verifications|Most-Verified Program", "AQ-045": "PRN|Verifier Name",
+    "AQ-046": "success rate|failed payments",
+}
+AQ_PARAPHRASES = {
+    "AQ-001": "How do I sign into my LearningChain account?", "AQ-004": "I need to reset my password, how?",
+    "AQ-006": "Which options are under the Certificates menu?", "AQ-007": "Which items are under the Reports menu?",
+    "AQ-009": "Why would a verifier use the public verification link?",
+    "AQ-011": "Which date ranges can the certificate activity graph show?",
+    "AQ-012": "What report cards appear on the dashboard?", "AQ-015": "In how many ways can an admin approve records?",
+    "AQ-021": "Can a normal user add new users, or only the admin?",
+    "AQ-022": "How long must a new user's password be and what must it include?",
+    "AQ-023": "What can I do from the profile menu?", "AQ-026": "Does LearningChain have a dark mode?",
+    "AQ-029": "How can I move the sidebar to the right side?", "AQ-031": "Can the modules be shown in a top menu?",
+    "AQ-034": "What are the steps to set up and activate an email template?",
+    "AQ-039": "How big can the back page file be?", "AQ-040": "Is a DOCX file accepted for the back page?",
+    "AQ-042": "What information is in the rate contracts report?",
+    "AQ-043": "What details does the generation report give?", "AQ-046": "What does the payment receipts report contain?",
+}
+
+
 # Harder question types (Phase 5). Facts verified against the knowledge-base files; rows whose reference answer
 # needs judgement are flagged needs_human_review. expect = "answer" | "refuse" | "either" (ambiguous: a clarifying
 # question or a reasonable answer are both acceptable).
@@ -218,6 +255,23 @@ def faq_rows() -> list[list[str]]:
     return rows
 
 
+def additional_rows() -> list[list[str]]:
+    if not ADDITIONAL_QA.exists():
+        return []
+    with open(ADDITIONAL_QA, encoding="utf-8") as f:
+        qas = list(csv.DictReader(f))
+    rows = []
+    for r in qas:
+        qid, answer = r["Question ID"], r["Approved Answer"]
+        facts, src = AQ_FACTS.get(qid, answer.split(".")[0][:60]), f"{qid}|Additional Q&A: {r['Question']}"
+        rows.append([f"{qid}x", "additional_exact", r["Question"], "products", answer, facts, src, "public", "false",
+                     "false"])
+        if qid in AQ_PARAPHRASES:
+            rows.append([f"{qid}p", "additional_paraphrase", AQ_PARAPHRASES[qid], "products", answer, facts, src,
+                         "public", "false", "false"])
+    return rows
+
+
 def main() -> None:
     rows = []
     for i, q, ans, facts, src in COMPANY:
@@ -228,6 +282,8 @@ def main() -> None:
     rows += faq
     hard = hard_rows()
     rows += hard
+    additional = additional_rows()
+    rows += additional
     for i, q, kb, role in OUT_OF_SCOPE:
         rows.append([i, "out_of_scope", q, kb, REFUSE, "", "", role, "true", "false"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -236,7 +292,7 @@ def main() -> None:
         w.writerow(COLS)
         w.writerows(rows)
     print(f"{OUT}: {len(rows)} questions (company {len(COMPANY)}, products {len(PRODUCTS)}, faq {len(faq)}, "
-          f"hard {len(hard)}, out_of_scope {len(OUT_OF_SCOPE)}; needs human review: "
+          f"hard {len(hard)}, additional {len(additional)}, out_of_scope {len(OUT_OF_SCOPE)}; needs human review: "
           f"{sum(1 for r in rows if r[-1] == 'true')})")
 
 

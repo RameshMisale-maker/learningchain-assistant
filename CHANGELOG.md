@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-02 - Additional LearningChain Q&A (46 approved answers)
+
+- **Data:** `datasets/source/LearningChain_Additional_QA.csv` (48 rows: login, dashboard, approvals, registration,
+  profile / help, appearance settings, certificate types / names, back page PDF, mail templates, reports) ->
+  `scripts/products/learningchain/import_additional_qa.py` -> `datasets/learningchain_additional_qa.csv`
+  (AQ-001..AQ-046), a third `golden_files` entry of the products KB. Dropped: "What does the Rate Contracts report
+  show" with the Certificate Name answer pasted under it (the correct row is kept) and one exact repeat (Certificate
+  Types page). Spelling / grammar fixed in 6 answers, no facts changed. Each row has a category, keywords and extra
+  phrasings; the importer rejects a question another golden file already serves.
+- **Reset vs. change password:** the embedder rates "change my password" close to "reset password" (0.87), so the
+  phrasing "Steps to reset my password" was left out of AQ-004; changing a known password is still answered from the
+  help-centre article (Settings > Change Password).
+- **Evaluation:** `additional_exact` (46) and `additional_paraphrase` (20) cases in `evaluation_dataset.csv` (183).
+  Run 2 Dec: exact 46/46 approved answer, correctness 1.00; paraphrase correctness 0.93, recall@5 0.90; no answer
+  for an existing case became wrong. Groq's daily token limit (both models) was reached during the run, so 25 answers
+  used the extractive fallback - the missing_answer / out_of_scope / misleading numbers of that run are not
+  representative and should be re-measured.
+- **Tests:** golden-file tests read the list from `knowledge_bases.yaml`; new `test_additional_qa_file_is_clean`;
+  the premise-correction test uses "OpenOffice" (AQ-040 now puts "Word document" in the sources); the config-only
+  KB test names the IT standard (a bare "How long must passwords be?" now gets the LearningChain rule, AQ-022).
+
 ## 2026-12-01 (3) - Whole help-centre articles reach the answer
 
 Manual checks found answers missing later steps or notes. Cause: 20 of the 103 help-centre / FAQ sections are longer

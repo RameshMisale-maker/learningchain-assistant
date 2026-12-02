@@ -302,7 +302,8 @@ def test_approved_answers_have_no_repeated_questions_and_no_placeholders():
         return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", str(t).lower())).strip()
 
     served = []
-    for f in ("datasets/products_golden_dataset.csv", "datasets/learningchain_faq_master.csv"):
+    golden = yaml.safe_load((ROOT / "config/knowledge_bases.yaml").read_text(encoding="utf-8"))
+    for f in golden["knowledge_bases"]["products"]["golden_files"]:
         d = pd.read_csv(ROOT / f)
         d = d[~d["Status"].astype(str).str.lower().isin({"retired", "inactive", "draft", "rejected", "archived"})]
         for _, r in d.iterrows():
@@ -324,3 +325,15 @@ def test_combined_faq_file_has_every_mode_and_the_overview():
     assert "10 ways" in d.loc["LC-033", "Approved Answer"] and "Template Modes" not in d.loc["LC-033", "Approved Answer"]
     assert "How many ways can LearningChain issue certificates?" in d.loc["LC-033", "Alternate Questions"]
     assert not (ROOT / "knowledge_bases/products/LearningChain_08_Certificate_Generation_Modes.md").exists()
+
+
+def test_additional_qa_file_is_clean():
+    """The additional Q&A sheet: 48 source rows -> 46 answers (wrong-cell row and exact repeat dropped), typos fixed."""
+    import pandas as pd
+
+    d = pd.read_csv(ROOT / "datasets/learningchain_additional_qa.csv").set_index("Question ID")
+    assert len(d) == 46 and (d["Status"] == "active").all() and d["Question"].is_unique
+    rate = d[d["Question"] == "What does the Rate Contracts report show?"]
+    assert len(rate) == 1 and "Total Contract Value" in rate["Approved Answer"].iloc[0]
+    text = " ".join(d["Approved Answer"])
+    assert "verififcation" not in text and "will be appear" not in text

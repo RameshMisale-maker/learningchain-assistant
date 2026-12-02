@@ -76,12 +76,13 @@ def test_how_to_with_an_unsupported_named_thing_is_corrected(workspace, public_u
     from config.settings import get_settings
 
     settings, calls = get_settings(), []
-    chat = ChatService(llm=_llm(settings, calls, "Only PDF files can be uploaded, not Word documents [S1]."))
+    # a file type no source mentions ("Word" is now in the sources: AQ-040 says the back page accepts PDF only)
+    chat = ChatService(llm=_llm(settings, calls, "Only PDF files can be uploaded, not OpenOffice documents [S1]."))
     monkeypatch.setattr(chat, "_insufficient", lambda *a, **k: False)
     monkeypatch.setattr(chat.settings, "grounding_mode", "off")
-    resp = chat.answer("How do I upload Word documents to secure them?", public_user, persist=False, history=[])
+    resp = chat.answer("How do I upload OpenOffice documents to secure them?", public_user, persist=False, history=[])
     assert len(calls) == 2 and "takes something for granted" in calls[1]
-    assert resp.answer_type == "generated" and "not Word documents" in resp.answer
+    assert resp.answer_type == "generated" and "not OpenOffice documents" in resp.answer
 
 
 def test_none_from_the_correction_keeps_the_decline(workspace, public_user, monkeypatch):

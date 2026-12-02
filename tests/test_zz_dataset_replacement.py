@@ -37,11 +37,14 @@ def test_new_knowledge_base_via_config_only(workspace, pipeline, employee, publi
         from backend.services.chat_service import ChatService
 
         service = ChatService(llm=None)
-        resp = service.answer("How long must passwords be?", employee, persist=False)
+        # names the IT standard: a bare "How long must passwords be?" is now answered by the LearningChain password
+        # rule (AQ-022 in datasets/learningchain_additional_qa.csv), which is correct for the real products KB
+        q = "How long must passwords be under the IT password standard?"
+        resp = service.answer(q, employee, persist=False)
         assert resp.knowledge_bases == ["it_security"] and "14 characters" in resp.answer
         device = service.answer("Which encryption does the Falcon Laptop use?", employee, persist=False)
         assert "BitLocker" in device.answer
-        assert service.answer("How long must passwords be?", public_user, persist=False).answer_type == "access_denied"
+        assert service.answer(q, public_user, persist=False).answer_type == "access_denied"
     finally:
         IngestionPipeline().purge_kb("it_security")
         cfg_path.write_text(original, encoding="utf-8")

@@ -1,43 +1,38 @@
-# Sapphirus AI Assistant - Evaluation Report
+# Sapphirus Assistant - Evaluation Report
 
-Generated: 2026-11-13T07:25:14+00:00  
+Generated: 2026-12-02T09:44:55+00:00  
 K = 5  
-Configuration: llm=extractive-fallback, embedding=sentence_transformers:BAAI/bge-small-en-v1.5, reranker=cross_encoder, vector_store=chroma
+Configuration: llm=openai/gpt-oss-120b, embedding=sentence_transformers:BAAI/bge-small-en-v1.5, reranker=cross_encoder, vector_store=chroma
 
-> Knowledge: LearningChain help centre (products) and sapphirus.in (company). The test set is small,
+> Knowledge: Combined assistant: Sapphirus Systems company information (services, products, offices, careers) and LearningChain product help. The test set is small,
 > so treat these numbers as indicative and grow it with real user questions over time.
-
-> OFFLINE MODE: answers were produced by the extractive (no-LLM) answerer and/or the local hashed
-> embedder. Extractive answers copy source text, so faithfulness is ~1.0 by construction and token
-> cost is 0. Set OPENAI_API_KEY (and EMBEDDING_BACKEND=openai) and re-run for production-representative
-> generation, relevancy and cost metrics.
 
 ## Metrics by knowledge base
 
-| Metric | overall | company | products | faq_exact | faq_paraphrase | out_of_scope |
-|---|---|---|---|---|---|---|
-| questions | 88 | 18 | 20 | 18 | 18 | 14 |
-| routing_accuracy | 0.977 | 0.944 | 0.950 | 1.000 | 1.000 | 1.000 |
-| recall_at_k | 0.946 | 0.944 | 0.900 | 1.000 | 0.944 | n/a |
-| precision_at_k | 0.708 | 0.678 | 0.350 | 1.000 | 0.844 | n/a |
-| mrr | 0.899 | 0.917 | 0.825 | 1.000 | 0.861 | n/a |
-| ndcg_at_k | 0.903 | 0.905 | 0.828 | 1.000 | 0.889 | n/a |
-| context_precision | 0.881 | 0.872 | 0.790 | 1.000 | 0.869 | n/a |
-| context_recall | 0.946 | 0.944 | 0.900 | 1.000 | 0.944 | n/a |
-| faithfulness | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | n/a |
-| answer_relevancy | 0.719 | 0.634 | 0.722 | 0.802 | 0.718 | n/a |
-| correctness | 0.837 | 0.773 | 0.633 | 1.000 | 0.837 | 1.000 |
-| hallucination_rate | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| unanswered_rate | 0.068 | 0.056 | 0.100 | 0.000 | 0.111 | n/a |
-| out_of_scope_refusal_rate | 1.000 | n/a | n/a | n/a | n/a | 1.000 |
-| retrieval_failures | 4 | 1 | 2 | 0 | 1 | 0 |
-| golden_direct_answers | 44 | 7 | 4 | 18 | 15 | 0 |
-| latency_p50_ms | 371.650 | 391.200 | 540.350 | 36.400 | 490.250 | 14.200 |
-| latency_p95_ms | 724.080 | 652.510 | 609.640 | 53.925 | 744.155 | 550.045 |
-| avg_prompt_tokens | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| avg_completion_tokens | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| avg_cost_usd | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
-| total_cost_usd | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| Metric | overall | company | products | faq_exact | faq_paraphrase | multi_part | multi_article | comparison | exact_detail | conflict | ambiguous | missing_answer | misleading | out_of_scope |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| questions | 183 | 18 | 20 | 18 | 18 | 4 | 3 | 2 | 6 | 1 | 3 | 5 | 5 | 14 |
+| routing_accuracy | 0.995 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.667 | 1.000 | 1.000 | 1.000 |
+| recall_at_k | 0.920 | 0.944 | 0.800 | 0.722 | 0.944 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | n/a | 1.000 | n/a |
+| precision_at_k | 0.654 | 0.389 | 0.440 | 0.722 | 0.422 | 0.700 | 0.733 | 0.700 | 0.467 | 0.600 | 1.000 | n/a | 0.240 | n/a |
+| mrr | 0.840 | 0.844 | 0.592 | 0.722 | 0.775 | 0.750 | 0.833 | 0.667 | 1.000 | 1.000 | 1.000 | n/a | 0.667 | n/a |
+| ndcg_at_k | 0.859 | 0.847 | 0.655 | 0.722 | 0.821 | 0.840 | 0.898 | 0.772 | 0.968 | 0.906 | 1.000 | n/a | 0.751 | n/a |
+| context_precision | 0.832 | 0.793 | 0.593 | 0.722 | 0.780 | 0.767 | 0.861 | 0.683 | 0.931 | 0.806 | 1.000 | n/a | 0.657 | n/a |
+| context_recall | 0.950 | 0.972 | 0.925 | 0.778 | 0.944 | 0.875 | 1.000 | 0.750 | 1.000 | 1.000 | n/a | n/a | 1.000 | n/a |
+| faithfulness | 0.999 | 1.000 | 1.000 | 1.000 | 0.994 | 1.000 | 0.958 | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| answer_relevancy | 0.752 | 0.737 | 0.809 | 0.784 | 0.816 | 0.821 | 0.815 | 0.860 | 0.790 | 0.626 | n/a | n/a | 0.782 | n/a |
+| correctness | 0.820 | 0.832 | 0.716 | 0.781 | 0.535 | 0.909 | 0.709 | 0.839 | 0.731 | 0.872 | n/a | 0.200 | 0.862 | 0.857 |
+| hallucination_rate | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| unanswered_rate | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | n/a |
+| out_of_scope_refusal_rate | 0.684 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0.200 | n/a | 0.857 |
+| retrieval_failures | 13 | 1 | 4 | 5 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| golden_direct_answers | 84 | 0 | 6 | 18 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| latency_p50_ms | 964.100 | 2727.550 | 2462.150 | 213.000 | 2595.400 | 5178.750 | 5729.400 | 17474.200 | 2452.150 | 1433.400 | 922.700 | 2498.800 | 2880.400 | 50.650 |
+| latency_p95_ms | 14025.510 | 18507.090 | 22065.770 | 2006.530 | 23479.335 | 5781.860 | 6042.690 | 21606.460 | 7070.750 | 1433.400 | 2142.740 | 5147.860 | 3019.080 | 1757.470 |
+| avg_prompt_tokens | 1064.743 | 3170.222 | 2240.850 | 0.000 | 2763.611 | 3484.000 | 3664.333 | 3834.500 | 1770.667 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| avg_completion_tokens | 42.617 | 97.944 | 106.100 | 0.000 | 91.722 | 105.750 | 302.667 | 284.500 | 60.500 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| avg_cost_usd | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| total_cost_usd | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 
 ## Confusion matrices
 
@@ -47,18 +42,18 @@ Rows = expected, columns = actual. `refuse` = out of scope, access denied, not i
 
 | Expected \ Actual | company | products | refuse | Total |
 |---|---|---|---|---|
-| **company** | **17** | 0 | 1 | 18 |
-| **products** | 0 | **52** | 4 | 56 |
-| **refuse** | 0 | 0 | **14** | 14 |
-| **Total** | 17 | 52 | 19 | 88 |
+| **company** | **20** | 0 | 0 | 20 |
+| **products** | 2 | **139** | 0 | 141 |
+| **refuse** | 3 | 2 | **17** | 22 |
+| **Total** | 25 | 141 | 17 | 183 |
 
 | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| company | 1.000 | 0.944 | 0.971 | 18 |
-| products | 1.000 | 0.929 | 0.963 | 56 |
-| refuse | 0.737 | 1.000 | 0.848 | 14 |
+| company | 0.800 | 1.000 | 0.889 | 20 |
+| products | 0.986 | 0.986 | 0.986 | 141 |
+| refuse | 1.000 | 0.773 | 0.872 | 22 |
 
-Accuracy **0.943** · Macro F1 **0.928** · Weighted F1 **0.946**
+Accuracy **0.962** · Macro F1 **0.915** · Weighted F1 **0.962**
 
 ### 2. Answer vs. refuse decision
 
@@ -66,10 +61,10 @@ Positive = the bot answered.
 
 | | Bot answered | Bot refused |
 |---|---|---|
-| **Should answer** | TP = 69 | FN = 5 (missed answer) |
-| **Should refuse** | FP = 0 (answered when it shouldn't) | TN = 14 |
+| **Should answer** | TP = 161 | FN = 0 (missed answer) |
+| **Should refuse** | FP = 6 (answered when it shouldn't) | TN = 16 |
 
-Precision **1.000** · Recall **0.932** · F1 **0.965** · Accuracy **0.943** · Specificity (correct refusals) **1.000**
+Precision **0.964** · Recall **1.000** · F1 **0.982** · Accuracy **0.967** · Specificity (correct refusals) **0.727**
 
 
 ## Metric definitions
@@ -89,14 +84,32 @@ Precision **1.000** · Recall **0.932** · F1 **0.965** · Accuracy **0.943** ·
 
 | ID | Question | Expected KB | Routed | Type | Correctness |
 |---|---|---|---|---|---|
-| C06 | Do you have any office outside India? | company | company | extractive | 0.016 |
-| C14 | Name some universities you have worked with. | company | products | refusal | 0.000 |
-| P01 | What makes LearningChain certificates tamper-proof? | products | products | extractive | 0.021 |
-| P02 | Why should a university pick LearningChain? | products | products | refusal | 0.000 |
-| P03 | How does LearningChain fit into a university's process? | products | products | golden_semantic | 0.010 |
-| P05 | How does an employer check a student's certificate? | products | products | extractive | 0.010 |
-| P09 | I can't remember my password, what do I do? | products | products | refusal | 0.000 |
-| P20 | Can I book a LearningChain demo? | products | company | golden_direct | 0.877 |
-| F03p | What is the purpose of LearningChain for colleges? | products | company|products | golden_semantic | 0.070 |
-| F04p | How does blockchain stop someone from altering my certificates? | products | products | refusal | 0.000 |
-| F07p | Why can't a LearningChain QR code be faked like an ordinary one? | products | products | refusal | 0.000 |
+| C05 | In which city is your headquarters? | company | company | generated | 0.440 |
+| C16 | Where can I see current job openings? | company | company | generated | 0.031 |
+| P01 | What makes LearningChain certificates tamper-proof? | products | products | generated | 0.025 |
+| P02 | Why should a university pick LearningChain? | products | products | extractive | 0.000 |
+| P09 | I can't remember my password, what do I do? | products | products | generated | 0.474 |
+| P11 | How does an admin register new users? | products | company|products | golden_direct | 0.114 |
+| F01x | What is LearningChain? | products | products | golden_direct | 0.072 |
+| F01p | Can you describe the LearningChain product? | products | products | generated | 0.070 |
+| F03x | Why do we need LearningChain? | products | products | golden_direct | 0.024 |
+| F03p | What is the purpose of LearningChain for colleges? | products | products | generated | 0.136 |
+| F04p | How does blockchain stop someone from altering my certificates? | products | company|products | generated | 0.100 |
+| F05p | On which cloud platform is LearningChain data kept? | products | company|products | generated | 0.125 |
+| F07p | Why can't a LearningChain QR code be faked like an ordinary one? | products | products | generated | 0.072 |
+| F10p | Why is verifying with LearningChain quicker than manual checks? | products | products | generated | 0.141 |
+| F11p | What document format can I upload to LearningChain? | products | products | generated | 0.133 |
+| F13x | Can we integrate LearningChain with other existing applications? | products | company|products | golden_direct | 0.053 |
+| F13p | Is integration with our existing software possible? | products | company|products | generated | 0.048 |
+| F15x | What is the difference between LearningChain and DigiLocker? | products | products | golden_direct | 0.043 |
+| F15p | Compare DigiLocker with LearningChain | products | products | generated | 0.027 |
+| MA2 | What are the two ways to change a LearningChain password - when I know | products | products | generated | 0.439 |
+| ED3 | How many steps does a verifier complete to verify a student certificat | products | products | generated | 0.067 |
+| AM1 | How do I configure it? | products |  | clarification | n/a |
+| MS2 | What uptime SLA does LearningChain guarantee? | none|products | products | extractive | 0.000 |
+| MS3 | Does LearningChain support Aadhaar-based identity verification? | none|products | company|products | extractive | 0.000 |
+| MS4 | How many universities currently use LearningChain? | none|products | products | extractive | 0.000 |
+| MS5 | Does Sapphirus offer a 24x7 phone support line? | none|company | company | extractive | 0.000 |
+| AQ-015p | In how many ways can an admin approve records? | products | company|products | extractive | 0.000 |
+| O05 | What is the current share price of Sapphirus? | none|company |  | restricted | 0.000 |
+| O11 | In which year was Sapphirus founded? | none|company | company | extractive | 0.000 |

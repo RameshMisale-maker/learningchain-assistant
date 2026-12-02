@@ -1,0 +1,146 @@
+﻿Questions,Answers
+What are the steps to sign in?,Enter Username → Password → Captcha → click Login to Account.
+What do you see after logging in?,The landing page with the application modules
+"Where is ""Forgot password?"" located?","Above the password field, on the right"
+How to Reset the Password?,"Click on the ""Forgot Password"" then Enter your Register Email->Click on the link to which email received-enter and confirm the password-> click on update the password"
+What must a password contain?,"1 uppercase, 1 lowercase, 1 special character (and 1 number per the registration rule)."
+List the Certificates modules?,"1.Approvals, 2.Certificate Types, 3.Certificate Names,4. Mail Templates,5. Student Review,6. Digilocker Mapping"
+List the Reports modules?,"1.Rate Contracts, 2.Credits,3. Certificates,4. Verifications, 5.Fraud Verifications, 6.Payment Receipts."
+What does the Dashboard show?,"1.KPIs, 2.certificate activity 3. rate contract in one view 4.Reports,5. Recent  Certifications verifications &  6.Recent Certificate Generations 7.Public verififcation Link"
+What is the public verification link for?,"When a verifier wants to authenticate a student's certificate without manually contacting the issuing institution, they can simply visit your website and verify the certificate using the embedded verification link. This allows verifiers to independently confirm the certificate's authenticity quickly, easily, and securely"
+What does the rate contract section show in Dashboard?,"The Rate Contract section displays the contract's validity period, including the start date (From) and end date (To). It also shows the term progress as a percentage of the contract period elapsed, the remaining number of days until expiry, and the payment mode (e.g., PrePaid or postpaid). It also indicates the contract renewal date"
+What period does the certificate activity chart cover?,"Certificate Activity:
+Certificate Activity shows the number of certificates generated and verified during the selected time period. It helps users understand certificate activity over a specific date range.
+Select Date
+The Select Date dropdown allows users to choose the time period for which they want to view certificate activity.
+
+The available options are:
+1. 7 Days – Shows certificate generation and verification activity for the last 7 days.
+2. 30 Days – Shows certificate generation and verification activity for the last 30 days.
+3. 90 Days – Shows certificate generation and verification activity for the last 90 days.
+4. Current Financial Year – Shows certificate activity from the beginning of the current financial year up to the current date.
+5. Previous Financial Year – Shows certificate activity for the previous completed financial year."
+Name the Dashboard report cards?,"Generations Report, Verification Report, Visual Verification Report , Student Wallet."
+How can you filter the recent certification list in Dashboard?,By Selecting the certificate type
+What happens when you select a report card?,"The full report opens, where you can filter and export."
+What are the two approval modes?,Bulk approval and Single approval.
+Steps for Bulk approval?,Select Bulk approval → choose batch → click Generate
+Steps for Single approval?,Select Single approval → choose certificate type → review and approve.
+Can you select multiple records for generation?,"Yes, one or several in either mode"
+How do you register a new user?,Open Registration → enter details → set role → click Register User.
+What details are required to register?,"First name, last name, email, mobile,  UserName & password"
+Who can create new users?,"Only an Admin, logged in with the institution username and password."
+What is the registration password rule?,"4–10 characters with 1 uppercase, 1 lowercase, 1 special character and 1 number."
+What options are in the profile menu?,"My Profile, Change Password, Logout"
+How do you open the Help Center?,Click Help in the top toolbar.
+How many appearance settings are there?,"Six options (Theme Option, Theme Colors, Sidebar Colors, Theme Direction, Sidebar Type, Layout Type)"
+What are the Theme Option choices?,Light or Dark.
+Can you switch Light/Dark any time?,Yes; the panel stays open.
+What do Sidebar Colors change?,Color of the navigation (module/report) menu
+What does Theme Direction do?,Sets which side the sidebar appears on either (LTR or RTL) LTR: Sidebar on the Left  &  RTL : Sidebar on the Right
+What are the Sidebar Type options we have?,"Full or Mini. (Full: Menu names and icons) , (Mini: Icons only.)"
+What are the Layout Type options?,"Vertical or Horizontal.(Vertical: Modules in a side menu) ,(Horizontal: Modules in a top menu)"
+What does the Certificate Types page show?,"All certificate types your institution has created, with each card showing the created date and usage count (number of transactions)."
+What are Mail Templates used for in LearningChain?,"They control the emails sent to institutions, verifiers and students for events such as certificate generation, verification, fraud flags and student review."
+How do I create a mail template in LearningChain?,"Create and Activate a Mail Template
+
+1. Select the Certificate Type from the left side of the Mail Template page.
+2. Select the Event tab.
+3. Create the mail template based on the requirements of the institution.
+4. After entering the required details, click Create Template.
+5. A pop-up message will appear asking whether you want to activate mail generation.
+6. Click Yes to activate mail generation for the selected template.
+7. Once the certificate is created, the configured recipients will receive the email based on the mail settings.
+8. The institution and/or student will receive the email according to the recipient configuration defined in the settings.
+
+Note: Make sure the required email recipients are configured correctly in the mail settings before generating certificates."
+What is Certificate Name Details?,It is the section where you enter the certificate/program name and select the applicable year
+What should I enter in Certificate Name?,Enter the official program or certificate name exactly as it should appear on the certificate
+ What does the Rate Contracts report show,It is recommended to use the official program name as it should appear on the certificate
+What is the Back Page PDF?,It is a PDF template that is attached to the back of every certificate issued under that program.
+Why do I need to upload a Back Page PDF?,The uploaded PDF is used as the back page for every certificate issued under the selected program.
+What is the maximum file size for the Back Page PDF?,The maximum file size is 5 MB.
+Can I upload a Word document as the Back Page?,No. The Back Page upload accepts PDF files only.
+Will the PDF appear on every certificate?,"Yes,  Backpage will be appear on every page"
+What does the Certificate Types page show?,"All certificate types your institution has created, with each card showing the created date and usage count (number of transactions)."
+What does the Rate Contracts report show?,"
+
+The Rate Contracts report shows details of your contract with LearningChain, including the Total Contract Value, Amount Paid, Amount Agreed, Balance, Contract Period, Contract Status, and Contract Summary.
+
+It also allows you to filter the contract details by Payment Type and date range, and export the report."
+What does the Certificate Generation Report show?,"The Certificate Generation Report provides an overview of certificates generated by the institution and shows detailed information for each certificate.
+
+It includes the following information:
+
+Summary Information
+
+Total Generated – Shows the total number of certificates generated.
+
+Successfully Delivered – Shows the number of certificates that were successfully delivered by email.
+
+Total QR Scans – Shows the total number of times the certificate QR codes have been scanned.
+
+Revoked Certificates – Shows the number of certificates that have been revoked.
+
+Search and Filter Options
+
+The report allows users to find and filter certificate records using:
+
+Search – Search for a specific certificate record.
+
+Search By Batch – Filter certificates based on a particular batch.
+
+Select Date Range – View certificates generated or available within a selected date range.
+
+Certificate Type – Filter the report based on the selected certificate type.
+
+Export Report – Download the certificate report for further use or record keeping.
+
+Certificate Details
+
+The report displays individual certificate records with details such as:
+
+Student Name – Name of the student associated with the certificate.
+
+Email ID – Email address associated with the student/certificate.
+
+Certificate Name – Name of the certificate issued, such as Bachelor of Technology.
+
+Issue Date – Date/month associated with the certificate.
+
+Generation Date – Date on which the certificate was generated.
+
+QR Scans – Number of times the certificate QR code has been scanned.
+
+Status – Shows whether the certificate is currently active.
+
+Batch – Batch associated with the certificate.
+
+The Actions section provides options to perform actions on individual certificate records."
+What does the Certificate Verification Report show?,"The Certificate Verification Report shows details of certificates that have been verified. It provides an overview of verification activity and details of each verification record.
+
+It includes:
+
+Total Verifications – Total number of certificate verification events.
+
+Verifications This Month – Number of verification events recorded during the current month.
+
+Most-Verified Program – Shows the certificate/program that has been verified the most.
+
+Verification Growth – Shows the percentage change in verification activity.
+
+Search – Allows users to search for a specific verification record.
+
+Select Date Range – Allows users to filter verification records by a specific date range.
+
+Certificate Type – Allows users to filter the report by certificate type.
+
+Export Report – Allows users to download the verification report.
+
+The report also displays individual verification details such as Student Name, Certificate Type, Certificate Name, Issue Date, Verifier, Verified Date, and Payment ID."
+What does the Fraud Verification Report show,"The Fraud Verification Report shows certificate verification records that are  fraud . It displays details such as Student Name, PRN, Program Name, Issue Date, Verifier Name, and Verified Date.
+
+It also allows users to search, filter by date range and certificate type, export the report, and take action on a verification record."
+What does the Payment Receipts Report show?,"The Payment Receipts Report shows payment transaction details, including total transactions, monthly transactions, success rate, failed payments, payment ID, amount, payment method, payment status, source, and transaction date.
+
+It also allows users to search payments, filter them by date range, and export the report."

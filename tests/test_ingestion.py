@@ -20,11 +20,13 @@ def test_resync_is_idempotent(pipeline):
 def test_golden_rows_are_individual_chunks(pipeline):
     chunks = [c for c in pipeline.store.get_all("products") if c.metadata.get("doc_type") == "golden_qa"]
     import pandas as pd
+    import yaml
     from config.settings import BASE_DIR
+    files = yaml.safe_load((BASE_DIR / "config/knowledge_bases.yaml").read_text(encoding="utf-8"))
     served = sum(int((~pd.read_csv(BASE_DIR / f)["Status"].astype(str).str.lower().isin(
         {"retired", "inactive", "draft", "rejected", "archived"})).sum())
-        for f in ("datasets/products_golden_dataset.csv", "datasets/learningchain_faq_master.csv"))
-    assert len(chunks) == served                 # one chunk per served approved answer (older Q&A + FAQ_Master)
+        for f in files["knowledge_bases"]["products"]["golden_files"])
+    assert len(chunks) == served                 # one chunk per served approved answer (every products golden file)
     f05 = next(c for c in chunks if c.metadata["qid"] == "F05")
     assert "Azure" in f05.metadata["answer"] and f05.metadata["source_url"] == "https://learningchain.in/faqs/"
     assert ",public," in f05.metadata["access_roles"]
