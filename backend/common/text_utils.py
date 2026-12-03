@@ -36,6 +36,8 @@ def normalize_text(text: str) -> str:
 
 def stem(token: str) -> str:
     """Very small suffix stripper (deterministic, dependency free)."""
+    if token.endswith(("'s", "’s")) and len(token) > 3:     # possessive: "university's" -> "university"
+        token = token[:-2]
     if len(token) <= 3 or not token.isalpha():
         return token
     base = token
@@ -61,6 +63,8 @@ def tokenize(text: str, remove_stopwords: bool = True, do_stem: bool = True) -> 
     out: list[str] = []
     for tok in tokens:
         tok = tok.strip(".-'")
+        if tok.endswith("'s"):        # possessive: "university's" must match "university" / "universities"
+            tok = tok[:-2]
         if not tok:
             continue
         if remove_stopwords and tok in STOPWORDS:

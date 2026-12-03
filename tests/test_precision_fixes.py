@@ -98,3 +98,32 @@ def test_searchable_drops_only_a_leading_generic_heading_line():
     assert searchable("**Conclusion**\nWe saw") == "We saw"
     assert searchable("Introduction to blockchain is easy") == "Introduction to blockchain is easy"
     assert searchable("## Pricing\n\nText") == "## Pricing\n\nText"
+
+
+# ------------------------------------------------------------------------------------------------ possessives
+def test_possessive_matches_the_plain_word():
+    from backend.common.text_utils import content_terms, stem
+
+    assert stem("university's") == stem("university") == stem("universities")
+    assert "sapphirus" in content_terms("Which of Sapphirus's offices?")
+    assert content_terms("the university's process") == content_terms("university process")
+
+
+def test_extractive_prefers_the_section_about_the_question():
+    from backend.generation.extractive import extractive_answer
+    from backend.generation.prompt_builder import SourceRef
+
+    def ref(sid, text, section):
+        from backend.retrieval.hybrid import Candidate
+        from ingestion.vector_store import StoredChunk
+
+        meta = {"doc_name": "Help Centre", "section": section, "kb": ""}
+        c = Candidate(chunk=StoredChunk(id=sid, text=text, metadata=meta), kb="products")
+        return SourceRef(sid=sid, candidate=c, metadata=meta)
+
+    refs = [ref("S1", "Integrates with the university ERP. Generate certificates using the Bulk Issuance process.",
+                "How it Works for Universities"),
+            ref("S2", "Admins can enable or disable the student review process for the university's workflow.",
+                "Release notes")]
+    out = extractive_answer("How does LearningChain fit into a university's process?", refs)
+    assert "[S1]" in out

@@ -42,6 +42,22 @@
   (green = on target, amber = being improved), numbered boxes 1-22, and in the HTML / PDF a page per section explaining
   each box with an example plus a metrics table (definition, value, example).
 
+### Labels P09 / P11, possessives, fallback sentence choice (same day)
+
+- **Eval labels follow the approved answers:** P11 ("How does an admin register new users?") now expects
+  "Registration | Register User" and accepts AQ-019; P09 ("I can't remember my password") expects "Forgot Password |
+  email | new password" and accepts AQ-004. The bot's answers were already right; re-scoring the 2 Dec answers gives
+  P11 0.11 -> 1.00 and P09 0.47 -> 0.91.
+- **Possessives:** `stem()` / `tokenize()` drop "'s", so "university's" matches "university" / "universities" in
+  BM25, approved-answer matching, grounding and the metrics. `_known_word` uses the same stem, so the normaliser no
+  longer rewrites "Sapphirus's offices" (which the premise check needs).
+- **Extractive fallback:** the section heading is implicit context when sentences are scored (as the document title
+  already was). P03 ("How does LearningChain fit into a university's process?") in fallback mode: one off-topic
+  release-notes sentence (0.02) -> four sentences on design, bulk issuance and blockchain certificates (0.43); with
+  the LLM it already scored 0.83.
+- **Regression check** (183 questions, LLM stubbed): mean correctness 0.811 -> 0.818, recall@5 0.963 -> 0.969, no
+  question worse by more than 0.03.
+
 ## 2026-12-02 - Additional LearningChain Q&A (46 approved answers)
 
 - **Data:** `datasets/source/LearningChain_Additional_QA.csv` (48 rows: login, dashboard, approvals, registration,

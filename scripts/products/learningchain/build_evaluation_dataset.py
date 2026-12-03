@@ -46,9 +46,9 @@ PRODUCTS = [
     ("P06", "Where do I find the verification link?", "On the Dashboard page after logging in.", "Dashboard", "Verification URL"),
     ("P07", "Steps to revoke a certificate?", "Reports module > Generated Certificates > select student > Revoke > Go.", "Reports Module|Revoke", "Revoke the Certificates"),
     ("P08", "How can I recall an issued certificate?", "Reports module > Generated Certificates > select > Recall.", "Recall", "Recall the Certificates"),
-    ("P09", "I can't remember my password, what do I do?", "Click Forget password on the login page, enter email, use the reset link.", "Forget password|reset link", "Forget Your Password"),
+    ("P09", "I can't remember my password, what do I do?", "Click Forgot Password on the login page, enter your registered email, open the link sent to it and set a new password.", "Forgot Password|email|new password", "Forget Your Password|AQ-004"),  # 3 Dec: label follows approved answer AQ-004
     ("P10", "How do I change my password in settings?", "Settings module > Change Password > enter current and new password.", "Change Password", "Change My Password"),
-    ("P11", "How does an admin register new users?", "Registration module > enter details > Register.", "Registration Module", "Register the Users"),
+    ("P11", "How does an admin register new users?", "Open Registration > enter details > set role > click Register User.", "Registration|Register User", "Register the Users|AQ-019"),  # 3 Dec: label follows approved answer AQ-019
     ("P12", "How do I generate a single certificate without a template?", "Certificates module > Generate Single > select type > enter details > Generate Certificate.", "Generate Single|Certificate Type", "without Template"),
     ("P13", "How do I reissue one certificate?", "Certificates module > Single Reissue.", "Reissue", "Reissue a Single Certificate"),
     ("P14", "How can I download original certificates in bulk?", "Reports > Generated Certificates > select > Download Original Certificate > GO.", "Download Original Certificate", "Bulk Original Certificates"),

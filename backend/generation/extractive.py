@@ -291,12 +291,15 @@ def extractive_answer(question: str, refs: list[SourceRef], comparison: bool = F
     for r_i, ref in enumerate(refs[:3]):
         body = str(ref.metadata.get("answer", "")) if ref.is_golden else ref.text
         doc_name = str(ref.metadata.get("doc_name", ""))
+        # the section heading too ("How it Works for Universities"): its sentences rarely repeat the question's words
+        # ("ERP", "designer"), while a stray sentence elsewhere that does ("university's workflow") is off-topic
+        context = f"{doc_name} {'' if ref.is_golden else ref.metadata.get('section', '') or ''}"
         for u_i, (score_text, unit) in enumerate(_units(body)):
             low = unit.lower().rstrip(".")
             if len(unit) < 15 or low == doc_name.lower() or low.startswith(_SKIP_PREFIXES):
                 continue
-            # the document title is implicit context for every unit (e.g. product or policy name)
-            score = (0.7 * _score_sentence(score_text, weights) + 0.3 * _score_sentence(f"{score_text} {doc_name}", weights)) * (1.0 - 0.15 * r_i)
+            # the document title and section are implicit context for every unit (e.g. product or policy name)
+            score = (0.7 * _score_sentence(score_text, weights) + 0.3 * _score_sentence(f"{score_text} {context}", weights)) * (1.0 - 0.15 * r_i)
             if score > 0:
                 scored.append((score, r_i, u_i, unit, ref.sid))
     if not scored:
