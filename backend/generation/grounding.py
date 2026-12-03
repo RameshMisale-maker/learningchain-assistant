@@ -94,9 +94,17 @@ def uncounted_numbers(question: str, answer: str, refs: list[SourceRef]) -> list
     bad = []
     for num, word in COUNT_CLAIM_RE.findall(text.replace("*", "")):
         stem_ = word.lower()[:5]
-        if not re.search(rf"(?<![\d,.]){re.escape(num.lower())}\s*\+?\s*{re.escape(stem_)}", corpus):
+        # the same count stated with a hyphen or up to two words between ("a four-step process", "the two approval
+        # modes"); generic counting nouns stand for each other ("two ways" = "two modes")
+        nouns = _GENERIC_COUNT_NOUNS if stem_[:4] in _GENERIC_COUNT_NOUNS else (stem_,)
+        alts = "|".join(re.escape(n) for n in nouns)
+        if not re.search(rf"(?<![\d,.]){re.escape(num.lower())}(?:[\s-]+[a-z]+){{0,2}}?[\s-]*\+?\s*(?:{alts})", corpus):
             bad.append(f"{num} {word}")
     return bad
+
+
+# kinds of "how many": a source's "two approval modes" answers "how many ways"; first 4 letters, as in the stem check
+_GENERIC_COUNT_NOUNS = ("way", "ways", "mode", "opti", "type", "meth", "kind", "step", "stag", "phas", "leve", "cate")
 
 
 def _source_corpus(refs: list[SourceRef]) -> str:

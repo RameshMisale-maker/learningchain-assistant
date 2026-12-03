@@ -58,6 +58,22 @@
 - **Regression check** (183 questions, LLM stubbed): mean correctness 0.811 -> 0.818, recall@5 0.963 -> 0.969, no
   question worse by more than 0.03.
 
+### Full evaluation after the fixes (same day)
+
+- **Run** (183 questions, live pipeline, Groq gpt-oss-120b; daily limit not reached, 1 fallback answer vs 25):
+  recall@5 0.920 -> 0.969, MRR 0.840 -> 0.905, nDCG 0.859 -> 0.919, precision@5 0.743 (label-only 0.654),
+  correctness 0.820 -> 0.840, declines when it should 16/22 -> 22/22, retrieval failures 13 -> 5, faithfulness 0.999,
+  0 hallucinations, latency p50 548 ms / p95 25.3 s (Groq 8,000 tokens-per-minute cap; one request waited 39 min).
+- **Fixed after the run** (3 answerable questions declined, re-checked one by one with the LLM):
+  - `uncounted_numbers` accepts a count stated with a hyphen or up to 2 words in between ("a four-step process",
+    "the two approval modes") and treats generic counting nouns (ways / modes / steps / types ...) as one; invented
+    counts ("40 universities") are still blocked. ED3, AQ-015p.
+  - The wrong-assumption correction call runs at reasoning effort "medium" (`llm_client.reasoning_effort`); at the
+    chat's "low" gpt-oss-120b answered NONE although the sources list the offices. ML5.
+- **Known:** correctness is word-based - 5 of the 6 cases that fell > 0.2 are correct answers in other words (ED5,
+  F12p, F18p, P03, CF1 "uppercase" vs "upper case").
+- Diagram 16 shows the full-run numbers; `reports/evaluation_report.md` is the 3 Dec run.
+
 ### Diagram 16 refresh + clean-up (same day)
 
 - Diagram 16: re-check values (recall@5 0.97, MRR 0.91, precision@5 0.74), the "Changed 3 Dec" strip and the box

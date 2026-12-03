@@ -17,6 +17,23 @@ from typing import Iterator
 
 from config.settings import Settings, get_settings
 
+import contextlib
+import contextvars
+
+# per-call override of OPENAI_REASONING_EFFORT for a reasoning model (gpt-oss): the chat runs at "low" to save tokens,
+# but a short, rare call that must follow a multi-step instruction (correcting a wrong assumption) needs more
+_REASONING_EFFORT_OVERRIDE: contextvars.ContextVar[str] = contextvars.ContextVar("reasoning_effort_override", default="")
+
+
+@contextlib.contextmanager
+def reasoning_effort(level: str):
+    """`with reasoning_effort("medium"): llm.complete(...)` - only for calls made inside the block."""
+    token = _REASONING_EFFORT_OVERRIDE.set(level)
+    try:
+        yield
+    finally:
+        _REASONING_EFFORT_OVERRIDE.reset(token)
+
 logger = logging.getLogger(__name__)
 
 
@@ -178,8 +195,9 @@ class OpenAIClient(LLMClient):
                   "temperature": self.settings.llm_temperature if temperature is None else temperature}
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        if self.settings.openai_reasoning_effort:          # reasoning models (e.g. gpt-oss on Groq)
-            kwargs["reasoning_effort"] = self.settings.openai_reasoning_effort
+        effort = _REASONING_EFFORT_OVERRIDE.get() or self.settings.openai_reasoning_effort
+        if effort and self.settings.openai_reasoning_effort:   # reasoning models (e.g. gpt-oss on Groq)
+            kwargs["reasoning_effort"] = effort
         try:
             response = client.chat.completions.create(**kwargs)
         except Exception as exc:  # some (reasoning) models reject a custom temperature

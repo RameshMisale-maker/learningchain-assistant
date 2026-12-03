@@ -86,3 +86,42 @@ def test_rate_limited_llm_declines_a_count_it_cannot_state(workspace, public_use
     resp = chat.answer("How many universities currently use LearningChain?", public_user, persist=False, history=[])
     assert resp.answer_type == "refusal"
     assert any("extractive fallback declined" in w for w in resp.warnings) or not resp.retrieved
+
+
+# ------------------------------------------------------------------------------------------------ 3 Dec full run
+@pytest.mark.parametrize("q, answer, source, bad", [
+    ("How many steps does a verifier complete?", "Verification takes four steps [S1].",
+     "Verification follows a four-step process.", []),
+    ("In how many ways can an admin approve records?", "There are two ways: bulk and single [S1].",
+     "What are the two approval modes? Bulk approval and Single approval.", []),
+    ("How many universities use LearningChain?", "40 universities use it [S1].",
+     "Courses take 40 hours. Universities trust LearningChain.", ["40 universities"]),
+    ("How many universities use LearningChain?", "It lists three universities [S1].",
+     "YCMOU, MIT and DY Patil use LearningChain.", ["three universities"]),
+])
+def test_count_guard_accepts_a_stated_count_in_other_words(q, answer, source, bad):
+    from backend.generation.grounding import uncounted_numbers
+
+    assert uncounted_numbers(q, answer, [SimpleNamespace(text=source, metadata={})]) == bad
+
+
+def test_reasoning_effort_override_applies_only_inside_the_block():
+    from backend.generation.llm_client import OpenAIClient, reasoning_effort
+    from config.settings import get_settings
+
+    sent = []
+
+    class Completions:
+        def create(self, **kw):
+            sent.append(kw.get("reasoning_effort"))
+            msg = SimpleNamespace(content="ok")
+            return SimpleNamespace(choices=[SimpleNamespace(message=msg, finish_reason="stop")], usage=None)
+
+    client = OpenAIClient.__new__(OpenAIClient)
+    client.settings = SimpleNamespace(**{**vars(get_settings()), "openai_reasoning_effort": "low"})
+    client.client = SimpleNamespace(chat=SimpleNamespace(completions=Completions()))
+    client._complete("m", "s", "u")
+    with reasoning_effort("medium"):
+        client._complete("m", "s", "u")
+    client._complete("m", "s", "u")
+    assert sent == ["low", "medium", "low"]

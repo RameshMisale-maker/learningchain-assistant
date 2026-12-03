@@ -26,7 +26,7 @@ from backend.generation.grounding import (REFUSAL_TEXT, GroundingReport, cited_i
 from backend.generation.failover import AllProvidersDown, reset_dense_flag
 from backend.generation.structured import parse_reply
 from backend.services import response_cache, token_budget
-from backend.generation.llm_client import LLMClient, LLMRefusal, LLMResult, get_llm
+from backend.generation.llm_client import LLMClient, LLMRefusal, LLMResult, get_llm, reasoning_effort
 from backend.generation.prompt_builder import SourceRef, build_answer_prompt, format_sources, select_context
 from backend.retrieval.golden_matcher import GoldenMatch, GoldenMatcher
 from backend.retrieval.hybrid import Candidate, HybridRetriever
@@ -966,7 +966,9 @@ class ChatService:
         user = CORRECTION_PROMPT.format(assumed=f" ({', '.join(assumed)})" if assumed else "",
                                         sources=format_sources(refs), question=question)
         try:
-            out = self.llm.complete(CORRECTION_SYSTEM, user, max_tokens=500)
+            # at "low" reasoning effort gpt-oss-120b answers NONE even when the SOURCES list the offices (ML5, 3 Dec)
+            with reasoning_effort("medium"):
+                out = self.llm.complete(CORRECTION_SYSTEM, user, max_tokens=800)
         except Exception as exc:          # the decline stands
             logger.warning("assumption correction failed: %s", exc)
             return ""
