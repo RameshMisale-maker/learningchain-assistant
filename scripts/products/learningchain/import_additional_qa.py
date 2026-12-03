@@ -62,7 +62,8 @@ FIXES = {
 # normalised question -> (category, keywords, extra phrasings)
 META = {
     "what are the steps to sign in": ("Login & Account", "sign in, login, username, password, captcha",
-                                      ["Sign in steps", "How to sign in?", "Steps to login"]),
+                                      ["Sign in steps", "How to sign in?", "Steps to login", "How do I log in to LearningChain?",
+                                       "How do I log into my account?"]),
     "what do you see after logging in": ("Login & Account", "landing page, after login, modules",
                                          ["What appears after login?", "What is the landing page?"]),
     "where is forgot password located": ("Login & Account", "forgot password, location, login page",
@@ -78,7 +79,8 @@ META = {
                                       ["What is in the Certificates module?", "Certificates menu options"]),
     "list the reports modules": ("Navigation & Modules", "reports module, rate contracts, credits, certificates, "
                                  "verifications, fraud verifications, payment receipts",
-                                 ["What is in the Reports module?", "Which reports are available in the Reports menu?"]),
+                                 ["What is in the Reports module?", "Which reports are available in the Reports menu?",
+                                  "What options does the Reports menu have?", "List of reports in LearningChain"]),
     "what does the dashboard show": ("Dashboard", "dashboard, kpis, certificate activity, rate contract, reports",
                                      ["What is on the dashboard?", "Dashboard overview"]),
     "what is the public verification link for": ("Dashboard", "public verification link, verifier, embed, website",
@@ -89,7 +91,8 @@ META = {
         ["Rate contract card on the dashboard", "What does the dashboard rate contract card show?"]),
     "what period does the certificate activity chart cover": (
         "Dashboard", "certificate activity, select date, 7 days, 30 days, 90 days, financial year",
-        ["What is certificate activity?", "Certificate activity date options", "What date ranges can I select?"]),
+        ["What is certificate activity?", "Certificate activity date options", "What date ranges can I select?",
+         "What time periods can the certificate activity chart show?", "Certificate activity graph periods"]),
     "name the dashboard report cards": ("Dashboard", "report cards, generations, verification, visual verification, "
                                         "student wallet", ["Which report cards are on the dashboard?"]),
     "how can you filter the recent certification list in dashboard": (
@@ -97,7 +100,9 @@ META = {
     "what happens when you select a report card": ("Dashboard", "report card, full report, filter, export",
                                                    ["What happens when I click a report card?"]),
     "what are the two approval modes": ("Approvals & Student Review", "approval modes, bulk approval, single approval",
-                                        ["Types of approval", "Approval options"]),
+                                        ["Types of approval", "Approval options",
+                                         "How many ways are there to approve certificates?",
+                                         "What are the ways to approve records?"]),
     "steps for bulk approval": ("Approvals & Student Review", "bulk approval, batch, generate",
                                 ["Bulk approval steps"]),
     "steps for single approval": ("Approvals & Student Review", "single approval, certificate type, approve",
@@ -110,7 +115,8 @@ META = {
                                               "email, mobile, username, password",
                                               ["Which fields are needed to register a user?"]),
     "who can create new users": ("User Registration", "create users, admin, institution",
-                                 ["Who can register users?", "Can a user create other users?"]),
+                                 ["Who can register users?", "Can a user create other users?",
+                                  "Can only the admin add users?", "Who is allowed to add new users?"]),
     "what is the registration password rule": ("User Registration", "registration password, 4-10 characters, "
                                                "uppercase, lowercase, special character, number",
                                                ["Password rule for new users", "How long must a new user's password be?"]),
@@ -121,7 +127,8 @@ META = {
     "how many appearance settings are there": ("Appearance Settings", "appearance settings, theme, sidebar, layout",
                                                ["What appearance settings are available?", "Theme settings"]),
     "what are the theme option choices": ("Appearance Settings", "theme option, light, dark",
-                                          ["Is there a dark mode?", "Light or dark theme"]),
+                                          ["Is there a dark mode?", "Light or dark theme",
+                                           "Does LearningChain support dark mode?", "Can I use a dark theme?"]),
     "can you switch light dark any time": ("Appearance Settings", "switch theme, light, dark",
                                            ["Can I change the theme any time?"]),
     "what do sidebar colors change": ("Appearance Settings", "sidebar colors, navigation menu",
@@ -139,7 +146,9 @@ META = {
     "how do i create a mail template in learningchain": ("Emails & Notifications", "create mail template, event, "
                                                          "activate, recipients",
                                                          ["How do I activate a mail template?",
-                                                          "Steps to create a mail template"]),
+                                                          "Steps to create a mail template",
+                                                          "How do I set up an email template?",
+                                                          "How to create and activate an email template?"]),
     "what is certificate name details": ("Certificate Name Setup", "certificate name details, program name, year",
                                          ["What is the Certificate Name Details section?"]),
     "what should i enter in certificate name": ("Certificate Name Setup", "certificate name, program name, official",
@@ -149,9 +158,13 @@ META = {
     "why do i need to upload a back page pdf": ("Certificate Name Setup", "back page, upload, pdf",
                                                 ["Why upload a back page?"]),
     "what is the maximum file size for the back page pdf": ("Certificate Name Setup", "back page, file size, 5 mb",
-                                                            ["Back page size limit"]),
+                                                            ["Back page size limit",
+                                                             "What is the size limit for the back page PDF?",
+                                                             "How large can the back page PDF be?"]),
     "can i upload a word document as the back page": ("Certificate Name Setup", "back page, word, docx, pdf only",
-                                                      ["Which file type is allowed for the back page?"]),
+                                                      ["Which file type is allowed for the back page?",
+                                                       "Can I upload the back page as a Word or DOCX file?",
+                                                       "Is only PDF allowed for the back page?"]),
     "will the pdf appear on every certificate": ("Certificate Name Setup", "back page, every certificate",
                                                  ["Is the back page added to every certificate?"]),
     "what does the rate contracts report show": ("Reports & Analytics", "rate contracts report, contract value, "
@@ -159,7 +172,9 @@ META = {
                                                  ["Rate contracts report"]),
     "what does the certificate generation report show": ("Reports & Analytics", "generation report, total generated, "
                                                          "delivered, qr scans, revoked, export",
-                                                         ["Certificate generation report", "Generations report"]),
+                                                         ["Certificate generation report", "Generations report",
+                                                          "What information is in the certificate generation report?",
+                                                          "What does the generations report contain?"]),
     "what does the certificate verification report show": ("Reports & Analytics", "verification report, total "
                                                            "verifications, most-verified program, growth, export",
                                                            ["Certificate verification report"]),

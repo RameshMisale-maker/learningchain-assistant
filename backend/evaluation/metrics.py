@@ -9,7 +9,7 @@ import numpy as np
 
 from backend.common.text_utils import content_terms, normalize_text, tokenize
 
-REFUSAL_TYPES = {"refusal", "out_of_scope", "blocked", "clarification", "access_denied", "invalid"}
+REFUSAL_TYPES = {"refusal", "out_of_scope", "blocked", "clarification", "access_denied", "invalid", "restricted"}
 
 
 REFUSE_LABEL = "refuse"
@@ -90,16 +90,34 @@ def matched_matchers(items: list[dict], matchers: list[str]) -> set[str]:
     return {m for m in matchers if m.strip() and any(is_relevant(i, [m]) for i in items)}
 
 
-def retrieval_metrics(items: list[dict], matchers: list[str], k: int) -> dict[str, float]:
+def holds_facts(text: str, facts: list[str]) -> bool:
+    """A chunk answers the question when it states its expected key facts: all of them when there are one or two,
+    at least half otherwise. Used to credit relevant chunks the hand-written labels do not name (the help-centre
+    copy of an FAQ row, another section of the labelled page)."""
+    facts = [f for f in facts if f.strip()]
+    if not facts or not text:
+        return False
+    hits = sum(fact_found(f, text) for f in facts)
+    return hits == len(facts) if len(facts) <= 2 else hits >= math.ceil(len(facts) / 2)
+
+
+def retrieval_metrics(items: list[dict], matchers: list[str], k: int, texts: list[str] | None = None,
+                      facts: list[str] | None = None) -> dict[str, float]:
+    """Relevance = the chunk matches a label, or (when `texts` and `facts` are given) its text holds the expected key
+    facts. `precision_at_k_labels` keeps the label-only precision, comparable with runs before 3 Dec 2026."""
     matchers = [m for m in matchers if m.strip()]
     if not matchers:
         return {}
     top = items[:k]
-    flags = [is_relevant(i, matchers) for i in top]
+    label_flags = [is_relevant(i, matchers) for i in top]
+    fact_flags = [bool(texts) and bool(facts) and n < len(texts) and holds_facts(texts[n], facts or [])
+                  for n in range(len(top))]
+    flags = [a or b for a, b in zip(label_flags, fact_flags)]
     found = matched_matchers(top, matchers)
     # A question is answerable from any one of its alternative sources -> recall is 1 if any source group is found.
-    recall = 1.0 if found else 0.0
+    recall = 1.0 if (found or any(fact_flags)) else 0.0
     precision = sum(flags) / max(len(top), 1) if top else 0.0
+    precision_labels = sum(label_flags) / max(len(top), 1) if top else 0.0
     rr = next((1.0 / (i + 1) for i, f in enumerate(flags) if f), 0.0)
     dcg = sum(1.0 / math.log2(i + 2) for i, f in enumerate(flags) if f)
     ideal_n = max(1, min(k, sum(flags) or 1))
@@ -111,7 +129,7 @@ def retrieval_metrics(items: list[dict], matchers: list[str], k: int) -> dict[st
             hits_ctx += 1
             ap += hits_ctx / (i + 1)
     context_precision = ap / hits_ctx if hits_ctx else 0.0
-    return {"recall_at_k": recall, "precision_at_k": precision, "mrr": rr, "ndcg_at_k": dcg / idcg if idcg else 0.0,
+    return {"recall_at_k": recall, "precision_at_k": precision, "precision_at_k_labels": precision_labels, "mrr": rr, "ndcg_at_k": dcg / idcg if idcg else 0.0,
             "context_precision": context_precision}
 
 

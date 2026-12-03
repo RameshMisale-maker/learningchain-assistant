@@ -23,6 +23,18 @@ _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)$|^((?:\d+\.)+\d*|[A-Z]\.)\s+([A-Z][^
 
 
 MIN_SECTION_CHARS = 220
+# headings that describe a position in the text, not its topic - kept out of the searched chunk header
+GENERIC_HEADINGS = {"introduction", "intro", "overview", "conclusion", "conclusions", "summary", "background",
+                    "final thoughts", "in conclusion", "wrapping up", "key takeaways", "takeaways"}
+_GENERIC_HEADING_LINE_RE = re.compile(
+    r"^\s*(?:#{1,6}\s*)?\**\s*(?:" + "|".join(re.escape(h) for h in sorted(GENERIC_HEADINGS, key=len, reverse=True))
+    + r")\s*\**\s*:?\s*(?:\n+|$)", re.IGNORECASE)
+
+
+def searchable(text: str) -> str:
+    """The chunk text as searched (embeddings, BM25, re-ranker): a leading generic heading line ("## Introduction")
+    removed. The text the model reads keeps it."""
+    return _GENERIC_HEADING_LINE_RE.sub("", text, count=1)
 
 
 @dataclass
@@ -294,7 +306,8 @@ def _parent_child(parents: list[Chunk], doc_id: str, title: str, child_size: int
             if len(pieces) > 1:
                 meta.update(parent_id=parent_id, parent_text=parent.text, child_index=c_idx, child_count=len(pieces))
             children.append(Chunk(chunk_id=f"{doc_id}:{idx:04d}:{digest}", text=piece,
-                                  embed_text=f"{header}\n{piece}", page=parent.page, section=parent.section,
+                                  embed_text=f"{header}\n{searchable(piece)}", page=parent.page,
+                                  section=parent.section,
                                   kind=parent.kind, chunk_index=idx, metadata=meta))
     return children
 
@@ -322,11 +335,15 @@ def chunk_document(doc: LoadedDocument, doc_id: str, chunk_size: int = 900, chun
         crumbs = [p for p in (heading_path or "").split(" > ") if p.strip()]
         while len(crumbs) > 1 and crumbs[0].strip().lower() == str(title).strip().lower():
             crumbs.pop(0)
-        where = " > ".join(crumbs) or heading
+        # a generic heading ("Introduction", "Conclusion") says nothing about the content but matches every
+        # "introduction to X" question - every blog post has one - so it is left out of the searched header
+        crumbs = [p for p in crumbs if p.strip().strip(":").lower() not in GENERIC_HEADINGS]
+        where = " > ".join(crumbs) or ("" if (heading or "").strip().strip(":").lower() in GENERIC_HEADINGS
+                                       else heading)
         header = f"Document: {title}" + (f" | Section: {where}" if where else "") + \
                  (f" | Page: {section.page}" if section.page else "")
         digest = hashlib.sha1(f"{doc_id}:{idx}:{text}".encode()).hexdigest()[:12]
-        chunks.append(Chunk(chunk_id=f"{doc_id}:{idx:04d}:{digest}", text=text, embed_text=f"{header}\n{text}",
+        chunks.append(Chunk(chunk_id=f"{doc_id}:{idx:04d}:{digest}", text=text, embed_text=f"{header}\n{searchable(text)}",
                             page=section.page, section=heading, kind=section.kind, chunk_index=idx,
                             metadata=dict(section.metadata)))
 

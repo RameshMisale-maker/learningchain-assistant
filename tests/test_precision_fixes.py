@@ -1,0 +1,100 @@
+"""3 Dec precision@5 work: (1) a chunk that states the expected key facts counts as relevant even when the labels do
+not name it, (2) near-duplicate chunks do not take two context slots, (3) generic headings ("Introduction") are kept
+out of the searched chunk header."""
+from __future__ import annotations
+
+from backend.evaluation.metrics import holds_facts, retrieval_metrics
+
+
+# ------------------------------------------------------------------------------------------------ 1. relevance
+ITEMS = [{"doc_name": "Business Intelligence & Analytics", "section": "Data Visualisation"},
+         {"doc_name": "Sapphirus Services", "section": "Business Intelligence & Analytics"},
+         {"doc_name": "Careers", "section": "Open roles"}]
+TEXTS = ["We build interactive dashboards and data visualisation for business users.",
+         "Services: Business Intelligence & Analytics, dashboards, reporting.",
+         "Join our team in Pune."]
+
+
+def test_label_only_metrics_are_unchanged_without_texts():
+    m = retrieval_metrics(ITEMS, ["Sapphirus Services"], k=3)
+    assert m["precision_at_k"] == m["precision_at_k_labels"] == 1 / 3
+
+
+def test_a_chunk_stating_the_key_facts_counts_as_relevant():
+    m = retrieval_metrics(ITEMS, ["Sapphirus Services"], k=3, texts=TEXTS, facts=["dashboards"])
+    assert m["precision_at_k"] == 2 / 3 and m["precision_at_k_labels"] == 1 / 3
+    assert m["mrr"] == 1.0                     # the unlabelled BI page ranked first now counts
+
+
+def test_facts_alone_give_recall_when_no_label_matches():
+    m = retrieval_metrics(ITEMS[:1], ["Other page"], k=1, texts=TEXTS[:1], facts=["dashboards"])
+    assert m["recall_at_k"] == 1.0
+
+
+def test_holds_facts_needs_all_of_two_and_half_of_more():
+    text = "PRN and verifier name are listed."
+    assert holds_facts(text, ["PRN", "Verifier Name"]) and not holds_facts(text, ["PRN", "Export"])
+    assert holds_facts(text, ["PRN", "Verifier Name", "Export", "Date"])
+    assert not holds_facts(text, ["Export", "Date", "Amount"]) and not holds_facts("", ["PRN"])
+
+
+# ------------------------------------------------------------------------------------------------ 2. near-duplicates
+def _cand(cid, text, score):
+    from backend.retrieval.hybrid import Candidate
+    from ingestion.vector_store import StoredChunk
+
+    c = Candidate(chunk=StoredChunk(id=cid, text=text, metadata={"doc_name": cid}), kb="products")
+    c.rerank_score = score
+    return c
+
+
+FAQ = ("LearningChain stores certificate data on Microsoft Azure cloud servers with encryption, access control "
+       "and regular backups in Indian data centres.")
+
+
+def test_a_near_duplicate_gives_its_slot_to_the_next_distinct_source():
+    from backend.services.chat_service import ChatService
+
+    ranked = [_cand("faq", FAQ, 0.99), _cand("help", "Help centre: " + FAQ + " See also Security.", 0.98),
+              _cand("verify", "Verifiers scan the QR code on a certificate to confirm it on the blockchain "
+                              "instantly without contacting the issuing university office.", 0.90)]
+    assert [c.id for c in ChatService._distinct_top(ranked, 2)] == ["faq", "verify"]
+
+
+def test_skipped_duplicates_fill_slots_when_too_few_distinct_sources():
+    from backend.services.chat_service import ChatService
+
+    ranked = [_cand("faq", FAQ, 0.99), _cand("help", "Help centre: " + FAQ, 0.98)]
+    assert [c.id for c in ChatService._distinct_top(ranked, 5)] == ["faq", "help"]
+
+
+def test_short_chunks_are_never_treated_as_duplicates():
+    from backend.services.chat_service import ChatService
+
+    ranked = [_cand("a", "Click Login.", 0.9), _cand("b", "Click Login now.", 0.8)]
+    assert len(ChatService._distinct_top(ranked, 5)) == 2
+
+
+# ------------------------------------------------------------------------------------------------ 3. generic headings
+def test_generic_heading_is_left_out_of_the_chunk_header():
+    from ingestion.chunking import chunk_document
+    from ingestion.document_loader import LoadedDocument, Section
+
+    body = "QR codes printed on product labels let buyers confirm that the item is genuine. " * 6
+    from pathlib import Path
+
+    doc = LoadedDocument(path=Path("blog-qr.md"), name="blog-qr", file_type="md", sections=[
+        Section(text="## Introduction\n\n" + body + "\n\n## Anti-counterfeiting\n\n" + body)])
+    headers = [c.embed_text.split("\n", 1)[0] for c in chunk_document(doc, "d1", strategy="structure_recursive")]
+    assert not any("Introduction" in h for h in headers)
+    assert any("Anti-counterfeiting" in h for h in headers)
+    assert not any("## Introduction" in c.embed_text for c in chunk_document(doc, "d1", strategy="structure_recursive"))
+
+
+def test_searchable_drops_only_a_leading_generic_heading_line():
+    from ingestion.chunking import searchable
+
+    assert searchable("## Introduction\n\nIn the realm of QR codes") == "In the realm of QR codes"
+    assert searchable("**Conclusion**\nWe saw") == "We saw"
+    assert searchable("Introduction to blockchain is easy") == "Introduction to blockchain is easy"
+    assert searchable("## Pricing\n\nText") == "## Pricing\n\nText"

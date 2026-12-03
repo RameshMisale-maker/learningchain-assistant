@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chatbot Automated Architecture</title>
+<title>Chatbot Automated Architecture, Technology &amp; Performance</title>
 <style>
-@page { size: 1600px 960px; margin: 0; }
+@page { size: 1600px 1290px; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; background: #ffffff; }
 svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 auto; font-family: "Segoe UI", Calibri, Arial, sans-serif; }
@@ -15,10 +15,31 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 .flow { fill: none; stroke: #2c5aa0; stroke-width: 1.8; }
 .red  { fill: none; stroke: #e03131; stroke-width: 2; }
 .tile { fill: #ffffff; stroke: #d5dde8; stroke-width: 1.2; }
+
+.explain { max-width: 1540px; margin: 0 auto; padding: 28px 30px 40px; font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: #13294b; break-before: page; page-break-before: always; }
+.explain h2 { font-size: 24px; margin: 6px 0 4px; }
+.explain .lead { color: #4a5872; font-size: 14px; margin: 0 0 18px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { position: relative; border: 1.4px solid #d5dde8; border-radius: 12px; padding: 14px 16px 12px 54px; background: #fff;
+  break-inside: avoid; page-break-inside: avoid; }
+.card .num { position: absolute; left: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: #13294b;
+  color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.card h3 { margin: 2px 0 6px; font-size: 16px; }
+.card p { margin: 0 0 7px; font-size: 13px; line-height: 1.45; color: #2b3a55; }
+.card .tech { color: #4a5872; font-size: 12.5px; }
+.card .ex { background: #f1f6ff; border-left: 3px solid #2f6fde; padding: 6px 8px; border-radius: 4px; font-size: 12.5px; }
+table.m { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.m th { text-align: left; background: #13294b; color: #fff; padding: 8px 10px; font-weight: 600; }
+table.m td { border-bottom: 1px solid #e3e8f0; padding: 8px 10px; vertical-align: top; line-height: 1.4; }
+table.m td.v { font-weight: 800; white-space: nowrap; font-size: 14px; }
+table.m tr { break-inside: avoid; page-break-inside: avoid; }
+.chg { color: #2f9e44; font-size: 12px; margin-top: 3px; }
+.metrics { break-before: page; page-break-before: always; }
 </style>
 </head>
 <body>
-<svg viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions.">
+<svg viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 2 Dec evaluation.">
 <defs>
   <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5aa0"/></marker>
   <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
@@ -146,9 +167,9 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
     <circle cx="24" cy="40" r="4" fill="#e03131"/><circle cx="38" cy="10" r="5" fill="#e03131"/>
   </symbol>
 </defs>
-<rect width="1600" height="960" fill="#ffffff"/>
-<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture &amp; Technology</text>
-<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · nothing manual on the normal path · the technology used is named under each component</text>
+<rect width="1600" height="1290" fill="#ffffff"/>
+<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture, Technology &amp; Performance</text>
+<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · technology under each component · measured performance at the bottom · numbers 1-22 are explained below the diagram with an example</text>
 <rect x="30" y="104" width="870" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="465.0" y="95" text-anchor="middle" class="h">DATA IN · FOUR WAYS, ONE PIPELINE</text>
 <rect x="48" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
@@ -157,26 +178,31 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="146.0" y="211" text-anchor="middle" class="s">Azure DevOps · GitHub</text>
 <text x="146.0" y="226" text-anchor="middle" class="s">datasets/inbox/&lt;product&gt;/</text>
 <text x="146.0" y="241" text-anchor="middle" class="s">CSV · XLSX · PDF · DOCX · MD</text>
+<circle cx="64" cy="132" r="11" fill="#13294b"/><text x="64" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1</text>
 <rect x="262" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#folder" x="336.0" y="128" width="48" height="48"/>
 <text x="360.0" y="194" text-anchor="middle" class="t" font-size="13.5">Drop Folder</text>
 <text x="360.0" y="211" text-anchor="middle" class="s">SharePoint / Azure Blob</text>
 <text x="360.0" y="226" text-anchor="middle" class="s">Event Grid: file added</text>
 <text x="360.0" y="241" text-anchor="middle" class="s">for people who don't use git</text>
+<circle cx="278" cy="132" r="11" fill="#13294b"/><text x="278" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2</text>
 <rect x="476" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#shield" x="550.0" y="128" width="48" height="48"/>
 <text x="574.0" y="194" text-anchor="middle" class="t" font-size="13.5">Admin Upload</text>
 <text x="574.0" y="211" text-anchor="middle" class="s">FastAPI · admin.html</text>
 <text x="574.0" y="226" text-anchor="middle" class="s">roles per file</text>
 <text x="574.0" y="241" text-anchor="middle" class="s">validated, queued (HTTP 202)</text>
+<circle cx="492" cy="132" r="11" fill="#13294b"/><text x="492" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3</text>
 <rect x="690" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#globe" x="764.0" y="128" width="48" height="48"/>
 <text x="788.0" y="194" text-anchor="middle" class="t" font-size="13.5">Websites &amp; Help Centre</text>
 <text x="788.0" y="211" text-anchor="middle" class="s">trafilatura + BeautifulSoup</text>
 <text x="788.0" y="226" text-anchor="middle" class="s">Zendesk API · sitemaps</text>
 <text x="788.0" y="241" text-anchor="middle" class="s">Firecrawl (optional)</text>
+<circle cx="706" cy="132" r="11" fill="#13294b"/><text x="706" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4</text>
 <rect x="940" y="104" width="260" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="1070.0" y="95" text-anchor="middle" class="h">TRIGGERS</text>
+<circle cx="958" cy="122" r="11" fill="#13294b"/><text x="958" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5</text>
 <use href="#clock" x="980" y="122" width="50" height="50"/>
 <text x="1005" y="190" text-anchor="middle" class="t" font-size="13.5">Scheduler</text>
 <text x="1005" y="207" text-anchor="middle" class="s">Azure Pipelines cron</text>
@@ -194,12 +220,14 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1320.0" y="199" text-anchor="middle" class="s">YAML · .env · Pydantic</text>
 <text x="1320.0" y="214" text-anchor="middle" class="s">knowledge_bases.yaml</text>
 <text x="1320.0" y="229" text-anchor="middle" class="s">secrets: variable group</text>
+<circle cx="1256" cy="120" r="11" fill="#13294b"/><text x="1256" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">6</text>
 <rect x="1420" y="104" width="160" height="160" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#dev" x="1476.0" y="116" width="48" height="48"/>
 <text x="1500.0" y="182" text-anchor="middle" class="t" font-size="13.5">Developers &amp; Repos</text>
 <text x="1500.0" y="199" text-anchor="middle" class="s">Python 3.12 · VS Code</text>
 <text x="1500.0" y="214" text-anchor="middle" class="s">GitHub · AI-ML-Studio</text>
 <text x="1500.0" y="229" text-anchor="middle" class="s">push = trigger</text>
+<circle cx="1436" cy="120" r="11" fill="#13294b"/><text x="1436" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">7</text>
 <path d="M1420 150 H1404" class="flow" marker-end="url(#a)"/>
 <path d="M110 264 V340" stroke="#1c4f8c" stroke-width="9" fill="none"/>
 <path d="M98 338 L110 358 L122 338 z" fill="#1c4f8c"/>
@@ -213,21 +241,25 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="150" y="435" text-anchor="middle" class="s">pandas · openpyxl · PyMuPDF</text>
 <text x="150" y="450" text-anchor="middle" class="s">RapidFuzz dedupe · wrong-cell</text>
 <text x="150" y="465" text-anchor="middle" class="s">LLM phrasings, collision-checked</text>
+<circle cx="204" cy="358" r="11" fill="#13294b"/><text x="204" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8</text>
 <use href="#worker" x="384" y="348" width="52" height="52"/>
 <text x="410" y="418" text-anchor="middle" class="t" font-size="13.5">Index Builder</text>
-<text x="410" y="435" text-anchor="middle" class="s">sentence-transformers</text>
-<text x="410" y="450" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
+<text x="410" y="435" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
+<text x="410" y="450" text-anchor="middle" class="s">generic headings left out</text>
 <text x="410" y="465" text-anchor="middle" class="s">new Chroma version beside live</text>
+<circle cx="464" cy="358" r="11" fill="#13294b"/><text x="464" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">9</text>
 <use href="#gate" x="644" y="348" width="52" height="52"/>
 <text x="670" y="418" text-anchor="middle" class="t" font-size="13.5">Quality Gate</text>
-<text x="670" y="435" text-anchor="middle" class="s">pytest · hit@5 / MRR (no LLM)</text>
-<text x="670" y="450" text-anchor="middle" class="s">approved-answer check</text>
-<text x="670" y="465" text-anchor="middle" class="s">RAGAS · DeBERTa NLI (budgeted)</text>
+<text x="670" y="435" text-anchor="middle" class="s">pytest (~750) · hit@5 / MRR</text>
+<text x="670" y="450" text-anchor="middle" class="s">precision@5 by key facts</text>
+<text x="670" y="465" text-anchor="middle" class="s">approved-answer check · RAGAS</text>
+<circle cx="724" cy="358" r="11" fill="#13294b"/><text x="724" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">10</text>
 <use href="#robot" x="904" y="348" width="52" height="52"/>
 <text x="930" y="418" text-anchor="middle" class="t" font-size="13.5">Release Agent</text>
 <text x="930" y="435" text-anchor="middle" class="s">alias switch (SQLAlchemy)</text>
 <text x="930" y="450" text-anchor="middle" class="s">snapshot → Azure Blob</text>
 <text x="930" y="465" text-anchor="middle" class="s">smoke test · auto rollback</text>
+<circle cx="984" cy="358" r="11" fill="#13294b"/><text x="984" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">11</text>
 <path d="M220 374 H340" class="flow" marker-end="url(#a)"/>
 <path d="M480 374 H600" class="flow" marker-end="url(#a)"/>
 <path d="M740 374 H860" class="flow" marker-end="url(#a)"/>
@@ -238,37 +270,44 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1215.0" y="425" text-anchor="middle" class="s">Azure Blob · versioned</text>
 <text x="1215.0" y="440" text-anchor="middle" class="s">Chroma snapshot + manifest</text>
 <text x="1215.0" y="455" text-anchor="middle" class="s">last 5 kept for rollback</text>
+<circle cx="1126" cy="346" r="11" fill="#13294b"/><text x="1126" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">12</text>
 <path d="M1000 374 H1106" class="flow" marker-end="url(#a)"/>
 <rect x="1370" y="330" width="210" height="170" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#switch" x="1451.0" y="342" width="48" height="48"/>
 <text x="1475.0" y="408" text-anchor="middle" class="t" font-size="13.5">LLM SwitchBoard</text>
 <text x="1475.0" y="425" text-anchor="middle" class="s">Groq · OpenAI Python SDK</text>
 <text x="1475.0" y="440" text-anchor="middle" class="s">gpt-oss-120b → gpt-oss-20b</text>
-<text x="1475.0" y="455" text-anchor="middle" class="s">Anthropic Claude (optional)</text>
+<text x="1475.0" y="455" text-anchor="middle" class="s">LLM down → safe fallback</text>
+<circle cx="1386" cy="346" r="11" fill="#13294b"/><text x="1386" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">13</text>
 <rect x="30" y="640" width="560" height="210" rx="26" class="red" stroke-dasharray="8 6"/>
 <text x="310.0" y="631" text-anchor="middle" class="h">WATCH &amp; IMPROVE · PEOPLE ONLY FOR EXCEPTIONS</text>
 <use href="#workflow" x="104" y="660" width="52" height="52"/>
 <text x="130" y="730" text-anchor="middle" class="t" font-size="13.5">Review Queue</text>
 <text x="130" y="747" text-anchor="middle" class="s">admin.html · SQLAlchemy</text>
 <text x="130" y="762" text-anchor="middle" class="s">conflicting rows only</text>
+<circle cx="184" cy="670" r="11" fill="#13294b"/><text x="184" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">14</text>
 <use href="#chart" x="284" y="660" width="52" height="52"/>
 <text x="310" y="730" text-anchor="middle" class="t" font-size="13.5">Monitoring</text>
 <text x="310" y="747" text-anchor="middle" class="s">Prometheus + Grafana</text>
 <text x="310" y="762" text-anchor="middle" class="s">nightly eval · run reports</text>
+<circle cx="364" cy="670" r="11" fill="#13294b"/><text x="364" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">15</text>
 <use href="#bell" x="464" y="660" width="52" height="52"/>
 <text x="490" y="730" text-anchor="middle" class="t" font-size="13.5">Alerts</text>
 <text x="490" y="747" text-anchor="middle" class="s">Teams webhook · e-mail</text>
 <text x="490" y="762" text-anchor="middle" class="s">names the failed gate</text>
+<circle cx="544" cy="670" r="11" fill="#13294b"/><text x="544" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">16</text>
 <path d="M104 502 V636" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="112" y="604" text-anchor="start" class="s" fill="#c92a2a">held rows</text>
 <path d="M930 502 V610 H520 V636" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="700" y="604" text-anchor="middle" class="s" fill="#c92a2a">run result · failure</text>
 <use href="#person" x="634" y="700" width="60" height="60"/>
+<circle cx="624" cy="700" r="11" fill="#13294b"/><text x="624" y="704" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">17</text>
 <text x="664" y="778" text-anchor="middle" class="t">Users</text>
 <text x="664" y="794" text-anchor="middle" class="s">customers · team</text>
 <path d="M700 722 H744" class="flow" marker-end="url(#a)"/>
 <path d="M744 744 H700" class="flow" marker-end="url(#a)"/>
 <rect x="748" y="650" width="150" height="200" rx="16" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<circle cx="764" cy="666" r="11" fill="#13294b"/><text x="764" y="670" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">18</text>
 <use href="#chat" x="797" y="668" width="52" height="52"/>
 <text x="823" y="740" text-anchor="middle" class="t" font-size="13.5">Live Chatbot</text>
 <text x="823" y="757" text-anchor="middle" class="s">Streamlit · widget.js</text>
@@ -285,36 +324,181 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1055.0" y="742" text-anchor="middle" class="t" font-size="13.5">Knowledge Brain</text>
 <text x="1055.0" y="759" text-anchor="middle" class="s">ChromaDB · rank-bm25</text>
 <text x="1055.0" y="774" text-anchor="middle" class="s">SQLite / PostgreSQL</text>
-<text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A</text>
+<text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A 107 + 46</text>
+<circle cx="996" cy="684" r="11" fill="#13294b"/><text x="996" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">19</text>
 <rect x="1150" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#robot" x="1198.0" y="680" width="44" height="44"/>
 <text x="1220.0" y="742" text-anchor="middle" class="t" font-size="13.5">AI Super Agent</text>
 <text x="1220.0" y="759" text-anchor="middle" class="s">Python ChatService</text>
 <text x="1220.0" y="774" text-anchor="middle" class="s">guard · grounding</text>
-<text x="1220.0" y="789" text-anchor="middle" class="s">recovery · memory</text>
+<text x="1220.0" y="789" text-anchor="middle" class="s">fallback declines gaps</text>
+<circle cx="1166" cy="684" r="11" fill="#13294b"/><text x="1166" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">20</text>
 <rect x="1310" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#search" x="1358.0" y="680" width="44" height="44"/>
 <text x="1380.0" y="742" text-anchor="middle" class="t" font-size="13.5">Hybrid Search</text>
 <text x="1380.0" y="759" text-anchor="middle" class="s">vectors + keywords</text>
-<text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM cross-encoder</text>
-<text x="1380.0" y="789" text-anchor="middle" class="s">rerank top 5</text>
+<text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM rerank top 5</text>
+<text x="1380.0" y="789" text-anchor="middle" class="s">near-duplicates skipped</text>
+<circle cx="1326" cy="684" r="11" fill="#13294b"/><text x="1326" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">21</text>
 <path d="M1130 742 H1146" class="flow" marker-end="url(#a)"/>
 <path d="M1290 742 H1306" class="flow" marker-end="url(#a)"/>
 <path d="M900 742 H976" class="flow" marker-end="url(#a)"/>
 <path d="M1215 500 V610 H1055 V664" class="flow" marker-end="url(#a)"/>
 <text x="1225" y="560" text-anchor="start" class="s">hot-swap: checks manifest every 5 min</text>
 <path d="M1475 500 V640 H1270 V664" class="flow" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="30" y="878" width="1550" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
-<path d="M44 893 H96" stroke="#1c4f8c" stroke-width="8"/><text x="106" y="897" class="s">knowledge data</text>
-<path d="M222 893 H272" class="flow" marker-end="url(#a)"/><text x="282" y="897" class="s">automatic flow</text>
-<path d="M394 893 H444" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="454" y="897" class="s">exception / failure path</text>
-<rect x="610" y="884" width="44" height="18" rx="3" class="red" stroke-dasharray="6 4"/><text x="664" y="897" class="s">component group</text>
-<text x="790" y="897" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly full rebuild Sunday 03:00 IST · details: diagram 15</text>
-<rect x="30" y="914" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
-<text x="44" y="933" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
-<text x="250" y="933" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
-<text x="868" y="933" class="s" font-weight="700" fill="#13294b">To build:</text>
-<text x="930" y="933" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
+<rect x="30" y="900" width="1550" height="268" rx="10" class="red" stroke-dasharray="8 6"/>
+<text x="805.0" y="891" text-anchor="middle" class="h"></text>
+<circle cx="48" cy="900" r="11" fill="#13294b"/><text x="48" y="904" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">22</text>
+<text x="66" y="895" class="h">PERFORMANCE · FULL EVALUATION 2 DEC 2026 · 183 QUESTIONS · 3 DEC RE-CHECK AFTER THE FIXES (RETRIEVAL WITH LLM STUBBED, SIMULATED GROQ OUTAGE)</text>
+<text x="48" y="928" class="t" font-size="14">Retrieval · does it find the right source?</text>
+<text x="826" y="928" class="t" font-size="14">Generation · is the answer right, grounded and fast?</text>
+<line x1="808" y1="914" x2="808" y2="1156" stroke="#e9eef5" stroke-width="2"/>
+<rect x="48" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="48" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="66" y="978" font-size="26" font-weight="800" fill="#13294b">0.92</text>
+<text x="66" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Recall@5</text>
+<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.96</text>
+<rect x="236" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="236" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.84</text>
+<text x="254" y="1000" font-size="12.5" font-weight="700" fill="#13294b">MRR</text>
+<text x="254" y="1018" class="s" font-size="11.2">correct source usually 1st</text>
+<rect x="424" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="424" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="442" y="978" font-size="26" font-weight="800" fill="#13294b">0.86</text>
+<text x="442" y="1000" font-size="12.5" font-weight="700" fill="#13294b">nDCG@5</text>
+<text x="442" y="1018" class="s" font-size="11.2">ranking quality of the top 5</text>
+<rect x="612" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="612" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="630" y="978" font-size="26" font-weight="800" fill="#13294b">0.995</text>
+<text x="630" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Routing accuracy</text>
+<text x="630" y="1018" class="s" font-size="11.2">right knowledge base</text>
+<rect x="48" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="48" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.65</text>
+<text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision@5</text>
+<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.735 (key-fact rule)</text>
+<rect x="236" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="236" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="254" y="1082" font-size="26" font-weight="800" fill="#13294b">0.95</text>
+<text x="254" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context recall</text>
+<text x="254" y="1122" class="s" font-size="11.2">needed facts in the context</text>
+<rect x="424" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="424" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="442" y="1082" font-size="26" font-weight="800" fill="#13294b">0.83</text>
+<text x="442" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context precision</text>
+<text x="442" y="1122" class="s" font-size="11.2">relevant context ranked high</text>
+<rect x="612" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="612" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="630" y="1082" font-size="26" font-weight="800" fill="#13294b">1.00</text>
+<text x="630" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Company recall@5</text>
+<text x="630" y="1122" class="s" font-size="11.2">3 Dec · was 0.94 (intro fix)</text>
+<rect x="826" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.82</text>
+<text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
+<text x="844" y="1018" class="s" font-size="11.2">expected key facts in answer</text>
+<rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.999</text>
+<text x="1032" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Faithfulness</text>
+<text x="1032" y="1018" class="s" font-size="11.2">claims backed by sources</text>
+<rect x="1202" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1202" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1220" y="978" font-size="26" font-weight="800" fill="#13294b">0</text>
+<text x="1220" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Hallucinations</text>
+<text x="1220" y="1018" class="s" font-size="11.2">unsupported claims found</text>
+<rect x="1390" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1390" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1408" y="978" font-size="26" font-weight="800" fill="#13294b">46/46</text>
+<text x="1408" y="1000" font-size="12.5" font-weight="700" fill="#13294b">New Q&amp;A exact</text>
+<text x="1408" y="1018" class="s" font-size="11.2">approved answer verbatim</text>
+<rect x="826" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="826" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="844" y="1082" font-size="26" font-weight="800" fill="#13294b">16/22</text>
+<text x="844" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Declines when it should</text>
+<text x="844" y="1122" class="s" font-size="11.2">3 Dec: outage misses fixed</text>
+<rect x="1014" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1014" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.75</text>
+<text x="1032" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Answer relevancy</text>
+<text x="1032" y="1122" class="s" font-size="11.2">short answers score low</text>
+<rect x="1202" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1202" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="1220" y="1082" font-size="26" font-weight="800" fill="#13294b">0.96 s</text>
+<text x="1220" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Latency p50</text>
+<text x="1220" y="1122" class="s" font-size="11.2">p95 14 s (Groq retries)</text>
+<rect x="1390" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1390" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1408" y="1082" font-size="26" font-weight="800" fill="#13294b">$0</text>
+<text x="1408" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Cost per question</text>
+<text x="1408" y="1122" class="s" font-size="11.2">1,065 in / 43 out tokens</text>
+<rect x="30" y="1184" width="1550" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
+<path d="M44 1199 H96" stroke="#1c4f8c" stroke-width="8"/><text x="106" y="1203" class="s">knowledge data</text>
+<path d="M222 1199 H272" class="flow" marker-end="url(#a)"/><text x="282" y="1203" class="s">automatic flow</text>
+<path d="M394 1199 H444" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="454" y="1203" class="s">exception / failure path</text>
+<rect x="610" y="1190" width="44" height="18" rx="3" class="red" stroke-dasharray="6 4"/><text x="664" y="1203" class="s">component group</text>
+<rect x="790" y="1191" width="6" height="16" rx="2" fill="#2f9e44"/><text x="802" y="1203" class="s">on target</text>
+<rect x="878" y="1191" width="6" height="16" rx="2" fill="#f08c00"/><text x="890" y="1203" class="s">being improved</text>
+<text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
+<rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
+<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 3 Dec:</text>
+<text x="146" y="1239" class="s">fallback declines unanswerable questions when Groq is down (13, 20) · near-duplicate chunks skipped (21) · generic headings left out of search (9) · precision@5 credits chunks that state the key facts (10)</text>
+<text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
+<text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
+<text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
+<text x="930" y="1260" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
 </svg>
+<section class="explain">
+<h2>What each box does - with an example</h2>
+<p class="lead">The numbers match the badges on the diagram. Boxes 1-16 are the automated data path (target design; most parts already
+exist in the code and are switched off). Boxes 17-21 are the live chatbot as it runs today. Box 22 is the measured performance.</p>
+<div class="grid">
+<div class="card"><div class="num">1</div><h3>Git Push</h3><p>Data enters by committing a file to the repository. A push that touches datasets/, knowledge_bases/ or config/ starts a pipeline run.</p><p class="tech"><b>Technology:</b> Azure DevOps (AI-ML-Studio, ramesh branch) · GitHub</p><p class="ex"><b>Example:</b> On 2 Dec the 48-row sheet “ADDITIONAL Questions and Answers.csv” was committed to datasets/source/. In the target design, committing it to datasets/inbox/learningchain/ starts the run by itself.</p></div>
+<div class="card"><div class="num">2</div><h3>Drop Folder</h3><p>A shared folder for people who do not use git. Adding a file raises an event that starts the same run.</p><p class="tech"><b>Technology:</b> SharePoint or Azure Blob · Event Grid</p><p class="ex"><b>Example:</b> Support drops “Reports_FAQ.xlsx” into the LearningChain folder; within a minute the pipeline picks it up.</p></div>
+<div class="card"><div class="num">3</div><h3>Admin Upload</h3><p>Upload a file on the admin page, choose who may see it, and it is validated and queued.</p><p class="tech"><b>Technology:</b> FastAPI · admin.html · role sidecar files</p><p class="ex"><b>Example:</b> An admin uploads an HR policy PDF marked “employee”; public users never get answers from it.</p></div>
+<div class="card"><div class="num">4</div><h3>Websites &amp; Help Centre</h3><p>Web pages and help-centre articles are crawled on a schedule; only changed pages are re-indexed.</p><p class="tech"><b>Technology:</b> trafilatura + BeautifulSoup · Zendesk API · sitemaps · Firecrawl (optional)</p><p class="ex"><b>Example:</b> A help-centre article on revoking certificates is edited; the nightly crawl notices the change and re-indexes that one page.</p></div>
+<div class="card"><div class="num">5</div><h3>Triggers</h3><p>Decide when a run starts: on push, on a file event, daily at 02:00 IST, and a weekly full rebuild.</p><p class="tech"><b>Technology:</b> Azure Pipelines schedules · signed HMAC webhooks · Event Grid</p><p class="ex"><b>Example:</b> A file pushed at 15:10 is live by about 15:30; anything else is collected by the 02:00 run.</p></div>
+<div class="card"><div class="num">6</div><h3>AI Control Plane</h3><p>All behaviour is configuration: knowledge bases, golden files, thresholds, prompts, secrets.</p><p class="tech"><b>Technology:</b> YAML · .env · Pydantic settings · Azure DevOps variable group</p><p class="ex"><b>Example:</b> The new Q&amp;A file went live by adding one line to golden_files in config/knowledge_bases.yaml - no code change.</p></div>
+<div class="card"><div class="num">7</div><h3>Developers &amp; Repos</h3><p>Code and data live in git; the same push that changes code or data is the trigger.</p><p class="tech"><b>Technology:</b> Python 3.12 · VS Code · GitHub learningchain-assistant · Azure DevOps AI-ML-Studio</p><p class="ex"><b>Example:</b> Today's fixes are pushed to GitHub main and the Azure DevOps ramesh branch.</p></div>
+<div class="card"><div class="num">8</div><h3>Prepare Agent</h3><p>Turns any sheet or document into clean approved-answer rows: finds the question and answer columns, removes repeats, holds rows whose answer does not fit the question, adds keywords and extra phrasings.</p><p class="tech"><b>Technology:</b> pandas · openpyxl · PyMuPDF · RapidFuzz · LLM phrasings with a collision check</p><p class="ex"><b>Example:</b> In the 48-row sheet it would drop the repeated “Certificate Types page” row and hold the “Rate Contracts report” row that carried the Certificate Name answer.</p></div>
+<div class="card"><div class="num">9</div><h3>Index Builder</h3><p>Splits documents into chunks, embeds them and builds a new index version beside the live one. Generic headings such as “Introduction” are kept out of the searched text (3 Dec).</p><p class="tech"><b>Technology:</b> sentence-transformers · BAAI/bge-small-en-v1.5 on CPU · ChromaDB · rank-bm25</p><p class="ex"><b>Example:</b> Before the fix, “Give me a short introduction to Sapphirus” returned five blog-post introductions; now the company overview is in the top 5.</p></div>
+<div class="card"><div class="num">10</div><h3>Quality Gate</h3><p>The new index must pass tests and score at least as well as the live one before it can go live.</p><p class="tech"><b>Technology:</b> pytest (~750 tests) · hit@5 / MRR / precision@5 on approved and hand-written cases · approved-answer regression check · RAGAS, DeBERTa NLI (budgeted)</p><p class="ex"><b>Example:</b> On 2 Dec the approved-answer check would have caught “How do I change my password in settings?” switching to the reset-password answer - found by hand that day.</p></div>
+<div class="card"><div class="num">11</div><h3>Release Agent</h3><p>Switches the live alias to the new index, stores a snapshot, runs a smoke test and rolls back by itself if the smoke test fails.</p><p class="tech"><b>Technology:</b> SQLAlchemy alias table · Azure Blob snapshot + manifest · smoke-test script</p><p class="ex"><b>Example:</b> If the smoke test question “How do I verify a certificate?” fails after a release, the previous index is restored within a minute.</p></div>
+<div class="card"><div class="num">12</div><h3>Index Registry</h3><p>Keeps every released index version with a manifest, so the live app and a rollback always know which index to use.</p><p class="tech"><b>Technology:</b> Azure Blob · Chroma snapshot · manifest.json · last 5 versions</p><p class="ex"><b>Example:</b> Illustration: the index with the 2 Dec Q&amp;A and the one with the 3 Dec heading fix would both be kept; rolling back to the earlier one is one command.</p></div>
+<div class="card"><div class="num">13</div><h3>LLM SwitchBoard</h3><p>Sends the question and the chosen sources to the language model; falls back to a smaller model, then to a safe no-LLM answer.</p><p class="tech"><b>Technology:</b> Groq API through the OpenAI Python SDK · gpt-oss-120b → gpt-oss-20b · Anthropic Claude optional</p><p class="ex"><b>Example:</b> On 2 Dec Groq's 200,000-tokens-per-day limit was reached on both models; since 3 Dec the no-LLM fallback declines “What uptime SLA does LearningChain guarantee?” instead of quoting an unrelated page.</p></div>
+<div class="card"><div class="num">14</div><h3>Review Queue</h3><p>People only see the exceptions: rows held as conflicts, thumbs-down answers, refusals. Approving a row adds it as an approved answer.</p><p class="tech"><b>Technology:</b> admin.html · SQLAlchemy</p><p class="ex"><b>Example:</b> A held row “Rate Contracts report” is corrected by an admin and released in the next run.</p></div>
+<div class="card"><div class="num">15</div><h3>Monitoring</h3><p>Every request is logged (index version, model, latency, approved-answer hit, refusal). A nightly evaluation scores retrieval and answers.</p><p class="tech"><b>Technology:</b> Prometheus + Grafana · nightly evaluation · run reports</p><p class="ex"><b>Example:</b> The 2 Dec evaluation measured p95 latency of 14 s (Groq retries near the daily limit); the dashboard would show such a rise and raise an alert.</p></div>
+<div class="card"><div class="num">16</div><h3>Alerts</h3><p>Notifies the team when a gate fails, quality drops or the LLM is unavailable, naming the failed step.</p><p class="tech"><b>Technology:</b> Teams webhook · e-mail · config/alerts.yaml</p><p class="ex"><b>Example:</b> Illustration of an alert: “Nightly run: Quality Gate failed - recall@5 0.81 &lt; 0.85; live index unchanged.”</p></div>
+<div class="card"><div class="num">17</div><h3>Users</h3><p>Customers, students, verifiers and the internal team ask questions in English, Hindi or Hinglish.</p><p class="tech"><b>Technology:</b> Browser · website widget</p><p class="ex"><b>Example:</b> A verifier asks “How do I check if a certificate is genuine?”</p></div>
+<div class="card"><div class="num">18</div><h3>Live Chatbot</h3><p>The chat app and API that users talk to; it serves the latest released index without a restart.</p><p class="tech"><b>Technology:</b> Streamlit · widget.js · FastAPI + Uvicorn · Hugging Face Space</p><p class="ex"><b>Example:</b> The answer comes back with numbered citations and a link to the help-centre article.</p></div>
+<div class="card"><div class="num">19</div><h3>Knowledge Brain</h3><p>The searchable knowledge: document chunks, approved Q&amp;A (107 FAQ + 46 new + product rows) and the database of users, logs and versions.</p><p class="tech"><b>Technology:</b> ChromaDB · rank-bm25 · SQLite (PostgreSQL optional)</p><p class="ex"><b>Example:</b> “How can I reset a forgotten password?” matches approved answer AQ-004 and is returned word for word in about 0.2 s, with no LLM call.</p></div>
+<div class="card"><div class="num">20</div><h3>AI Super Agent</h3><p>Plans each answer: safety guard, intent, follow-up rewrite, approved-answer match, search, LLM call, grounding check, citations. When the LLM fails it declines questions the sources cannot answer (3 Dec).</p><p class="tech"><b>Technology:</b> Python ChatService · prompt-injection guard · grounding checks</p><p class="ex"><b>Example:</b> “Does Sapphirus offer a 24x7 phone support line?” while Groq is down → “No confirmed information”, because “24x7” and “phone” appear in none of the sources.</p></div>
+<div class="card"><div class="num">21</div><h3>Hybrid Search</h3><p>Finds candidate chunks by meaning (vectors) and by words (BM25), re-ranks them with a cross-encoder and keeps the top 5. A chunk that repeats one already taken gives its slot to the next distinct source (3 Dec).</p><p class="tech"><b>Technology:</b> bge-small vectors · rank-bm25 · ms-marco-MiniLM-L-6-v2 cross-encoder</p><p class="ex"><b>Example:</b> For “Where does LearningChain store my data?” the FAQ row and its identical help-centre copy no longer take two of the five slots.</p></div>
+<div class="card"><div class="num">22</div><h3>Performance</h3><p>What the evaluation measures and the latest values - see the table below.</p><p class="tech"><b>Technology:</b> Custom metrics (hit@5, MRR, nDCG, precision) · RAGAS-style context and answer metrics · DeBERTa NLI claim checks</p><p class="ex"><b>Example:</b> 183 questions: company, products, FAQ exact and paraphrased, new Q&amp;A, multi-part, traps and out-of-scope.</p></div>
+</div>
+</section>
+<section class="explain metrics">
+<h2>Performance metrics explained</h2>
+<p class="lead">Full evaluation on 2 Dec 2026: 183 questions through the live pipeline (Groq gpt-oss-120b). Green notes are the 3 Dec
+re-check after the fixes, measured without the LLM (retrieval) or with a simulated Groq outage (declines). A full LLM re-run is still
+to be done with a fresh daily token budget.</p>
+<table class="m">
+<tr><th>Area</th><th>Metric</th><th>Value</th><th>What it means</th><th>Example</th></tr>
+<tr><td>Retrieval</td><td><b>Recall@5</b></td><td class="v">0.920</td><td>Share of questions with at least one correct source in the top 5 results.<div class="chg">3 Dec retrieval run 0.963</div></td><td>“What is the maximum file size for the back page PDF?” → AQ-039 is in the top 5 → counts 1.</td></tr>
+<tr><td>Retrieval</td><td><b>Precision@5</b></td><td class="v">0.654</td><td>Share of the top 5 results that are relevant. Since 3 Dec a chunk counts when it matches a label or states the expected key facts.<div class="chg">3 Dec 0.735 with the key-fact rule (label-only 0.646)</div></td><td>“Do you provide BI dashboards?”: 4 sections of the BI page + the services page are all relevant → 5/5 = 1.0 (was 0.2 with labels only).</td></tr>
+<tr><td>Retrieval</td><td><b>MRR</b></td><td class="v">0.840</td><td>1 ÷ rank of the first correct source, averaged. 1.0 = always first.</td><td>Correct source at rank 2 → 0.5; at rank 1 → 1.0.</td></tr>
+<tr><td>Retrieval</td><td><b>nDCG@5</b></td><td class="v">0.859</td><td>Ranking quality: correct sources placed higher score more.</td><td>Two correct sources at ranks 1 and 2 score higher than at ranks 4 and 5.</td></tr>
+<tr><td>Retrieval</td><td><b>Context precision / recall</b></td><td class="v">0.832 / 0.950</td><td>How well relevant context is ranked, and how many of the expected facts the 5 chunks contain.</td><td>Expected facts “7 Days | Financial Year” both found in the context → context recall 1.0.</td></tr>
+<tr><td>Retrieval</td><td><b>Routing accuracy</b></td><td class="v">0.995</td><td>Question sent to the right knowledge base (company, products) or declined.</td><td>“Who founded Sapphirus?” → company KB.</td></tr>
+<tr><td>Generation</td><td><b>Correctness</b></td><td class="v">0.820</td><td>Share of the expected key facts present in the answer (80 %), plus word overlap with the reference answer (20 %).</td><td>Expected “Username, Password, Captcha”; the answer names all three → 1.0.</td></tr>
+<tr><td>Generation</td><td><b>Faithfulness</b></td><td class="v">0.999</td><td>Share of the answer's claims supported by the retrieved sources.</td><td>An answer saying “Azure” when the sources say Azure → supported.</td></tr>
+<tr><td>Generation</td><td><b>Hallucination rate</b></td><td class="v">0 %</td><td>Answers containing a number or claim no source supports.</td><td>Inventing “40 universities use LearningChain” would count as one.</td></tr>
+<tr><td>Generation</td><td><b>Out-of-scope refusal</b></td><td class="v">16 / 22</td><td>Questions the bot should decline that it did decline.<div class="chg">3 Dec: the 5 Groq-outage misses now decline (simulated)</div></td><td>“What is the current share price of Sapphirus?” → declined.</td></tr>
+<tr><td>Generation</td><td><b>Approved-answer hits</b></td><td class="v">84 of 183</td><td>Answers served word for word from an approved Q&amp;A row, without an LLM call.<div class="chg">new Q&amp;A 46/46 exact, reworded 11/20 direct</div></td><td>“Steps to login” → AQ-001 verbatim.</td></tr>
+<tr><td>Generation</td><td><b>Latency p50 / p95</b></td><td class="v">0.96 s / 14 s</td><td>Time to the full answer; the p95 tail comes from Groq retries near the rate limit.<div class="chg">approved answers ≈ 0.2 s; LLM answers 2-6 s</div></td><td></td></tr>
+<tr><td>Generation</td><td><b>Tokens and cost</b></td><td class="v">1,065 / 43 per question · $0</td><td>Average prompt and completion tokens per question.<div class="chg">Groq free tier: 200,000 tokens per model per day</div></td><td></td></tr>
+</table>
+</section>
 </body>
 </html>

@@ -1,6 +1,6 @@
-<svg font-family="Segoe UI, Calibri, Arial, sans-serif" viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions.">
+<svg font-family="Segoe UI, Calibri, Arial, sans-serif" viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 2 Dec evaluation.">
 <style>
-@page { size: 1600px 960px; margin: 0; }
+@page { size: 1600px 1290px; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; background: #ffffff; }
 svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 auto; font-family: "Segoe UI", Calibri, Arial, sans-serif; }
@@ -137,9 +137,9 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
     <circle cx="24" cy="40" r="4" fill="#e03131"/><circle cx="38" cy="10" r="5" fill="#e03131"/>
   </symbol>
 </defs>
-<rect width="1600" height="960" fill="#ffffff"/>
-<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture &amp; Technology</text>
-<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · nothing manual on the normal path · the technology used is named under each component</text>
+<rect width="1600" height="1290" fill="#ffffff"/>
+<text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture, Technology &amp; Performance</text>
+<text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · technology under each component · measured performance at the bottom · numbers 1-22 are explained below the diagram with an example</text>
 <rect x="30" y="104" width="870" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="465.0" y="95" text-anchor="middle" class="h">DATA IN · FOUR WAYS, ONE PIPELINE</text>
 <rect x="48" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
@@ -148,26 +148,31 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="146.0" y="211" text-anchor="middle" class="s">Azure DevOps · GitHub</text>
 <text x="146.0" y="226" text-anchor="middle" class="s">datasets/inbox/&lt;product&gt;/</text>
 <text x="146.0" y="241" text-anchor="middle" class="s">CSV · XLSX · PDF · DOCX · MD</text>
+<circle cx="64" cy="132" r="11" fill="#13294b"/><text x="64" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1</text>
 <rect x="262" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#folder" x="336.0" y="128" width="48" height="48"/>
 <text x="360.0" y="194" text-anchor="middle" class="t" font-size="13.5">Drop Folder</text>
 <text x="360.0" y="211" text-anchor="middle" class="s">SharePoint / Azure Blob</text>
 <text x="360.0" y="226" text-anchor="middle" class="s">Event Grid: file added</text>
 <text x="360.0" y="241" text-anchor="middle" class="s">for people who don't use git</text>
+<circle cx="278" cy="132" r="11" fill="#13294b"/><text x="278" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2</text>
 <rect x="476" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#shield" x="550.0" y="128" width="48" height="48"/>
 <text x="574.0" y="194" text-anchor="middle" class="t" font-size="13.5">Admin Upload</text>
 <text x="574.0" y="211" text-anchor="middle" class="s">FastAPI · admin.html</text>
 <text x="574.0" y="226" text-anchor="middle" class="s">roles per file</text>
 <text x="574.0" y="241" text-anchor="middle" class="s">validated, queued (HTTP 202)</text>
+<circle cx="492" cy="132" r="11" fill="#13294b"/><text x="492" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3</text>
 <rect x="690" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#globe" x="764.0" y="128" width="48" height="48"/>
 <text x="788.0" y="194" text-anchor="middle" class="t" font-size="13.5">Websites &amp; Help Centre</text>
 <text x="788.0" y="211" text-anchor="middle" class="s">trafilatura + BeautifulSoup</text>
 <text x="788.0" y="226" text-anchor="middle" class="s">Zendesk API · sitemaps</text>
 <text x="788.0" y="241" text-anchor="middle" class="s">Firecrawl (optional)</text>
+<circle cx="706" cy="132" r="11" fill="#13294b"/><text x="706" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4</text>
 <rect x="940" y="104" width="260" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="1070.0" y="95" text-anchor="middle" class="h">TRIGGERS</text>
+<circle cx="958" cy="122" r="11" fill="#13294b"/><text x="958" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5</text>
 <use href="#clock" x="980" y="122" width="50" height="50"/>
 <text x="1005" y="190" text-anchor="middle" class="t" font-size="13.5">Scheduler</text>
 <text x="1005" y="207" text-anchor="middle" class="s">Azure Pipelines cron</text>
@@ -185,12 +190,14 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1320.0" y="199" text-anchor="middle" class="s">YAML · .env · Pydantic</text>
 <text x="1320.0" y="214" text-anchor="middle" class="s">knowledge_bases.yaml</text>
 <text x="1320.0" y="229" text-anchor="middle" class="s">secrets: variable group</text>
+<circle cx="1256" cy="120" r="11" fill="#13294b"/><text x="1256" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">6</text>
 <rect x="1420" y="104" width="160" height="160" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#dev" x="1476.0" y="116" width="48" height="48"/>
 <text x="1500.0" y="182" text-anchor="middle" class="t" font-size="13.5">Developers &amp; Repos</text>
 <text x="1500.0" y="199" text-anchor="middle" class="s">Python 3.12 · VS Code</text>
 <text x="1500.0" y="214" text-anchor="middle" class="s">GitHub · AI-ML-Studio</text>
 <text x="1500.0" y="229" text-anchor="middle" class="s">push = trigger</text>
+<circle cx="1436" cy="120" r="11" fill="#13294b"/><text x="1436" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">7</text>
 <path d="M1420 150 H1404" class="flow" marker-end="url(#a)"/>
 <path d="M110 264 V340" stroke="#1c4f8c" stroke-width="9" fill="none"/>
 <path d="M98 338 L110 358 L122 338 z" fill="#1c4f8c"/>
@@ -204,21 +211,25 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="150" y="435" text-anchor="middle" class="s">pandas · openpyxl · PyMuPDF</text>
 <text x="150" y="450" text-anchor="middle" class="s">RapidFuzz dedupe · wrong-cell</text>
 <text x="150" y="465" text-anchor="middle" class="s">LLM phrasings, collision-checked</text>
+<circle cx="204" cy="358" r="11" fill="#13294b"/><text x="204" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">8</text>
 <use href="#worker" x="384" y="348" width="52" height="52"/>
 <text x="410" y="418" text-anchor="middle" class="t" font-size="13.5">Index Builder</text>
-<text x="410" y="435" text-anchor="middle" class="s">sentence-transformers</text>
-<text x="410" y="450" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
+<text x="410" y="435" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
+<text x="410" y="450" text-anchor="middle" class="s">generic headings left out</text>
 <text x="410" y="465" text-anchor="middle" class="s">new Chroma version beside live</text>
+<circle cx="464" cy="358" r="11" fill="#13294b"/><text x="464" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">9</text>
 <use href="#gate" x="644" y="348" width="52" height="52"/>
 <text x="670" y="418" text-anchor="middle" class="t" font-size="13.5">Quality Gate</text>
-<text x="670" y="435" text-anchor="middle" class="s">pytest · hit@5 / MRR (no LLM)</text>
-<text x="670" y="450" text-anchor="middle" class="s">approved-answer check</text>
-<text x="670" y="465" text-anchor="middle" class="s">RAGAS · DeBERTa NLI (budgeted)</text>
+<text x="670" y="435" text-anchor="middle" class="s">pytest (~750) · hit@5 / MRR</text>
+<text x="670" y="450" text-anchor="middle" class="s">precision@5 by key facts</text>
+<text x="670" y="465" text-anchor="middle" class="s">approved-answer check · RAGAS</text>
+<circle cx="724" cy="358" r="11" fill="#13294b"/><text x="724" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">10</text>
 <use href="#robot" x="904" y="348" width="52" height="52"/>
 <text x="930" y="418" text-anchor="middle" class="t" font-size="13.5">Release Agent</text>
 <text x="930" y="435" text-anchor="middle" class="s">alias switch (SQLAlchemy)</text>
 <text x="930" y="450" text-anchor="middle" class="s">snapshot → Azure Blob</text>
 <text x="930" y="465" text-anchor="middle" class="s">smoke test · auto rollback</text>
+<circle cx="984" cy="358" r="11" fill="#13294b"/><text x="984" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">11</text>
 <path d="M220 374 H340" class="flow" marker-end="url(#a)"/>
 <path d="M480 374 H600" class="flow" marker-end="url(#a)"/>
 <path d="M740 374 H860" class="flow" marker-end="url(#a)"/>
@@ -229,37 +240,44 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1215.0" y="425" text-anchor="middle" class="s">Azure Blob · versioned</text>
 <text x="1215.0" y="440" text-anchor="middle" class="s">Chroma snapshot + manifest</text>
 <text x="1215.0" y="455" text-anchor="middle" class="s">last 5 kept for rollback</text>
+<circle cx="1126" cy="346" r="11" fill="#13294b"/><text x="1126" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">12</text>
 <path d="M1000 374 H1106" class="flow" marker-end="url(#a)"/>
 <rect x="1370" y="330" width="210" height="170" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#switch" x="1451.0" y="342" width="48" height="48"/>
 <text x="1475.0" y="408" text-anchor="middle" class="t" font-size="13.5">LLM SwitchBoard</text>
 <text x="1475.0" y="425" text-anchor="middle" class="s">Groq · OpenAI Python SDK</text>
 <text x="1475.0" y="440" text-anchor="middle" class="s">gpt-oss-120b → gpt-oss-20b</text>
-<text x="1475.0" y="455" text-anchor="middle" class="s">Anthropic Claude (optional)</text>
+<text x="1475.0" y="455" text-anchor="middle" class="s">LLM down → safe fallback</text>
+<circle cx="1386" cy="346" r="11" fill="#13294b"/><text x="1386" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">13</text>
 <rect x="30" y="640" width="560" height="210" rx="26" class="red" stroke-dasharray="8 6"/>
 <text x="310.0" y="631" text-anchor="middle" class="h">WATCH &amp; IMPROVE · PEOPLE ONLY FOR EXCEPTIONS</text>
 <use href="#workflow" x="104" y="660" width="52" height="52"/>
 <text x="130" y="730" text-anchor="middle" class="t" font-size="13.5">Review Queue</text>
 <text x="130" y="747" text-anchor="middle" class="s">admin.html · SQLAlchemy</text>
 <text x="130" y="762" text-anchor="middle" class="s">conflicting rows only</text>
+<circle cx="184" cy="670" r="11" fill="#13294b"/><text x="184" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">14</text>
 <use href="#chart" x="284" y="660" width="52" height="52"/>
 <text x="310" y="730" text-anchor="middle" class="t" font-size="13.5">Monitoring</text>
 <text x="310" y="747" text-anchor="middle" class="s">Prometheus + Grafana</text>
 <text x="310" y="762" text-anchor="middle" class="s">nightly eval · run reports</text>
+<circle cx="364" cy="670" r="11" fill="#13294b"/><text x="364" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">15</text>
 <use href="#bell" x="464" y="660" width="52" height="52"/>
 <text x="490" y="730" text-anchor="middle" class="t" font-size="13.5">Alerts</text>
 <text x="490" y="747" text-anchor="middle" class="s">Teams webhook · e-mail</text>
 <text x="490" y="762" text-anchor="middle" class="s">names the failed gate</text>
+<circle cx="544" cy="670" r="11" fill="#13294b"/><text x="544" y="674" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">16</text>
 <path d="M104 502 V636" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="112" y="604" text-anchor="start" class="s" fill="#c92a2a">held rows</text>
 <path d="M930 502 V610 H520 V636" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="700" y="604" text-anchor="middle" class="s" fill="#c92a2a">run result · failure</text>
 <use href="#person" x="634" y="700" width="60" height="60"/>
+<circle cx="624" cy="700" r="11" fill="#13294b"/><text x="624" y="704" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">17</text>
 <text x="664" y="778" text-anchor="middle" class="t">Users</text>
 <text x="664" y="794" text-anchor="middle" class="s">customers · team</text>
 <path d="M700 722 H744" class="flow" marker-end="url(#a)"/>
 <path d="M744 744 H700" class="flow" marker-end="url(#a)"/>
 <rect x="748" y="650" width="150" height="200" rx="16" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<circle cx="764" cy="666" r="11" fill="#13294b"/><text x="764" y="670" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">18</text>
 <use href="#chat" x="797" y="668" width="52" height="52"/>
 <text x="823" y="740" text-anchor="middle" class="t" font-size="13.5">Live Chatbot</text>
 <text x="823" y="757" text-anchor="middle" class="s">Streamlit · widget.js</text>
@@ -276,34 +294,128 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1055.0" y="742" text-anchor="middle" class="t" font-size="13.5">Knowledge Brain</text>
 <text x="1055.0" y="759" text-anchor="middle" class="s">ChromaDB · rank-bm25</text>
 <text x="1055.0" y="774" text-anchor="middle" class="s">SQLite / PostgreSQL</text>
-<text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A</text>
+<text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A 107 + 46</text>
+<circle cx="996" cy="684" r="11" fill="#13294b"/><text x="996" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">19</text>
 <rect x="1150" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#robot" x="1198.0" y="680" width="44" height="44"/>
 <text x="1220.0" y="742" text-anchor="middle" class="t" font-size="13.5">AI Super Agent</text>
 <text x="1220.0" y="759" text-anchor="middle" class="s">Python ChatService</text>
 <text x="1220.0" y="774" text-anchor="middle" class="s">guard · grounding</text>
-<text x="1220.0" y="789" text-anchor="middle" class="s">recovery · memory</text>
+<text x="1220.0" y="789" text-anchor="middle" class="s">fallback declines gaps</text>
+<circle cx="1166" cy="684" r="11" fill="#13294b"/><text x="1166" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">20</text>
 <rect x="1310" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#search" x="1358.0" y="680" width="44" height="44"/>
 <text x="1380.0" y="742" text-anchor="middle" class="t" font-size="13.5">Hybrid Search</text>
 <text x="1380.0" y="759" text-anchor="middle" class="s">vectors + keywords</text>
-<text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM cross-encoder</text>
-<text x="1380.0" y="789" text-anchor="middle" class="s">rerank top 5</text>
+<text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM rerank top 5</text>
+<text x="1380.0" y="789" text-anchor="middle" class="s">near-duplicates skipped</text>
+<circle cx="1326" cy="684" r="11" fill="#13294b"/><text x="1326" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">21</text>
 <path d="M1130 742 H1146" class="flow" marker-end="url(#a)"/>
 <path d="M1290 742 H1306" class="flow" marker-end="url(#a)"/>
 <path d="M900 742 H976" class="flow" marker-end="url(#a)"/>
 <path d="M1215 500 V610 H1055 V664" class="flow" marker-end="url(#a)"/>
 <text x="1225" y="560" text-anchor="start" class="s">hot-swap: checks manifest every 5 min</text>
 <path d="M1475 500 V640 H1270 V664" class="flow" stroke-dasharray="6 4" marker-end="url(#a)"/>
-<rect x="30" y="878" width="1550" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
-<path d="M44 893 H96" stroke="#1c4f8c" stroke-width="8"/><text x="106" y="897" class="s">knowledge data</text>
-<path d="M222 893 H272" class="flow" marker-end="url(#a)"/><text x="282" y="897" class="s">automatic flow</text>
-<path d="M394 893 H444" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="454" y="897" class="s">exception / failure path</text>
-<rect x="610" y="884" width="44" height="18" rx="3" class="red" stroke-dasharray="6 4"/><text x="664" y="897" class="s">component group</text>
-<text x="790" y="897" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly full rebuild Sunday 03:00 IST · details: diagram 15</text>
-<rect x="30" y="914" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
-<text x="44" y="933" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
-<text x="250" y="933" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
-<text x="868" y="933" class="s" font-weight="700" fill="#13294b">To build:</text>
-<text x="930" y="933" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
+<rect x="30" y="900" width="1550" height="268" rx="10" class="red" stroke-dasharray="8 6"/>
+<text x="805.0" y="891" text-anchor="middle" class="h"></text>
+<circle cx="48" cy="900" r="11" fill="#13294b"/><text x="48" y="904" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">22</text>
+<text x="66" y="895" class="h">PERFORMANCE · FULL EVALUATION 2 DEC 2026 · 183 QUESTIONS · 3 DEC RE-CHECK AFTER THE FIXES (RETRIEVAL WITH LLM STUBBED, SIMULATED GROQ OUTAGE)</text>
+<text x="48" y="928" class="t" font-size="14">Retrieval · does it find the right source?</text>
+<text x="826" y="928" class="t" font-size="14">Generation · is the answer right, grounded and fast?</text>
+<line x1="808" y1="914" x2="808" y2="1156" stroke="#e9eef5" stroke-width="2"/>
+<rect x="48" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="48" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="66" y="978" font-size="26" font-weight="800" fill="#13294b">0.92</text>
+<text x="66" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Recall@5</text>
+<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.96</text>
+<rect x="236" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="236" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.84</text>
+<text x="254" y="1000" font-size="12.5" font-weight="700" fill="#13294b">MRR</text>
+<text x="254" y="1018" class="s" font-size="11.2">correct source usually 1st</text>
+<rect x="424" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="424" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="442" y="978" font-size="26" font-weight="800" fill="#13294b">0.86</text>
+<text x="442" y="1000" font-size="12.5" font-weight="700" fill="#13294b">nDCG@5</text>
+<text x="442" y="1018" class="s" font-size="11.2">ranking quality of the top 5</text>
+<rect x="612" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="612" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="630" y="978" font-size="26" font-weight="800" fill="#13294b">0.995</text>
+<text x="630" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Routing accuracy</text>
+<text x="630" y="1018" class="s" font-size="11.2">right knowledge base</text>
+<rect x="48" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="48" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.65</text>
+<text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision@5</text>
+<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.735 (key-fact rule)</text>
+<rect x="236" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="236" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="254" y="1082" font-size="26" font-weight="800" fill="#13294b">0.95</text>
+<text x="254" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context recall</text>
+<text x="254" y="1122" class="s" font-size="11.2">needed facts in the context</text>
+<rect x="424" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="424" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="442" y="1082" font-size="26" font-weight="800" fill="#13294b">0.83</text>
+<text x="442" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context precision</text>
+<text x="442" y="1122" class="s" font-size="11.2">relevant context ranked high</text>
+<rect x="612" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="612" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="630" y="1082" font-size="26" font-weight="800" fill="#13294b">1.00</text>
+<text x="630" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Company recall@5</text>
+<text x="630" y="1122" class="s" font-size="11.2">3 Dec · was 0.94 (intro fix)</text>
+<rect x="826" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.82</text>
+<text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
+<text x="844" y="1018" class="s" font-size="11.2">expected key facts in answer</text>
+<rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.999</text>
+<text x="1032" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Faithfulness</text>
+<text x="1032" y="1018" class="s" font-size="11.2">claims backed by sources</text>
+<rect x="1202" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1202" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1220" y="978" font-size="26" font-weight="800" fill="#13294b">0</text>
+<text x="1220" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Hallucinations</text>
+<text x="1220" y="1018" class="s" font-size="11.2">unsupported claims found</text>
+<rect x="1390" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1390" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1408" y="978" font-size="26" font-weight="800" fill="#13294b">46/46</text>
+<text x="1408" y="1000" font-size="12.5" font-weight="700" fill="#13294b">New Q&amp;A exact</text>
+<text x="1408" y="1018" class="s" font-size="11.2">approved answer verbatim</text>
+<rect x="826" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="826" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="844" y="1082" font-size="26" font-weight="800" fill="#13294b">16/22</text>
+<text x="844" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Declines when it should</text>
+<text x="844" y="1122" class="s" font-size="11.2">3 Dec: outage misses fixed</text>
+<rect x="1014" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1014" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.75</text>
+<text x="1032" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Answer relevancy</text>
+<text x="1032" y="1122" class="s" font-size="11.2">short answers score low</text>
+<rect x="1202" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1202" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="1220" y="1082" font-size="26" font-weight="800" fill="#13294b">0.96 s</text>
+<text x="1220" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Latency p50</text>
+<text x="1220" y="1122" class="s" font-size="11.2">p95 14 s (Groq retries)</text>
+<rect x="1390" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1390" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1408" y="1082" font-size="26" font-weight="800" fill="#13294b">$0</text>
+<text x="1408" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Cost per question</text>
+<text x="1408" y="1122" class="s" font-size="11.2">1,065 in / 43 out tokens</text>
+<rect x="30" y="1184" width="1550" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
+<path d="M44 1199 H96" stroke="#1c4f8c" stroke-width="8"/><text x="106" y="1203" class="s">knowledge data</text>
+<path d="M222 1199 H272" class="flow" marker-end="url(#a)"/><text x="282" y="1203" class="s">automatic flow</text>
+<path d="M394 1199 H444" class="red" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="454" y="1203" class="s">exception / failure path</text>
+<rect x="610" y="1190" width="44" height="18" rx="3" class="red" stroke-dasharray="6 4"/><text x="664" y="1203" class="s">component group</text>
+<rect x="790" y="1191" width="6" height="16" rx="2" fill="#2f9e44"/><text x="802" y="1203" class="s">on target</text>
+<rect x="878" y="1191" width="6" height="16" rx="2" fill="#f08c00"/><text x="890" y="1203" class="s">being improved</text>
+<text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
+<rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
+<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 3 Dec:</text>
+<text x="146" y="1239" class="s">fallback declines unanswerable questions when Groq is down (13, 20) · near-duplicate chunks skipped (21) · generic headings left out of search (9) · precision@5 credits chunks that state the key facts (10)</text>
+<text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
+<text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
+<text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
+<text x="930" y="1260" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
 </svg>

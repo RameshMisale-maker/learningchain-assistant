@@ -1,5 +1,47 @@
 # Changelog
 
+## 2026-12-03 - Fixes from the 2 Dec evaluation (fallback refusals, phrasings, scoring)
+
+- **Extractive fallback declines what the LLM would have declined.** With an LLM configured, `_insufficient` trusts a
+  confident re-ranker and leaves declining to the model; when the model then failed (Groq 429 daily limit) the quoted
+  passage had no check, so MS2-MS5 and O11 were "answered". `ChatService._fallback_unsafe` now declines the fallback
+  when two or more content words of the question are absent from the top passages ("24x7 phone", "Aadhaar-based
+  identity") or the question names something no document mentions ("uptime SLA"); premise questions ("Since it stores
+  data on AWS ...") still get the passage. A "how many" / "which year" question is declined when the quoted passage
+  states no count / year. Simulated 429 on 25 questions: 5/5 declined, 20/20 still answered.
+- **Scoring:** the evaluator counts a `restricted` reply ("I can't help with that topic") as declined (O05 share
+  price was scored as answered).
+- **Phrasings:** 2 extra alternates for AQ-001, 007, 011, 015, 021, 026, 034, 039, 040, 043 (approved-answer match
+  scores up 0.02-0.10; no existing eval case changed its approved answer). AQ-026 is now a direct hit; the others stay
+  just under the 0.78 direct threshold and are answered by the LLM with the approved answer as top context.
+- **Tests:** `tests/test_fallback_guard.py`.
+
+### Precision@5 (same day)
+
+- **Measurement:** a retrieved chunk is relevant when it matches a label OR states the question's expected key facts
+  (`holds_facts`: all of 1-2 facts, half of 3+). Labels name 1.7 sources per question, so other sections of the
+  labelled page and the help-centre copy of an FAQ row were scored as misses. The label-only value is kept as
+  `precision_at_k_labels` (the definition before today) in the CSV, summary JSON and report.
+- **Near-duplicates:** `ChatService._distinct_top` skips a chunk whose content words lie >= 80 % inside one already
+  taken (8+ terms), so the slot goes to the next distinct source; skipped chunks fill slots only when fewer than K
+  distinct ones exist.
+- **Generic headings:** "Introduction", "Overview", "Conclusion", "Summary", ... are kept out of the searched chunk
+  header and a leading "## Introduction" line is removed from the searched text (`ingestion/chunking.py`,
+  `searchable`; the text the model reads is unchanged). Every blog post has an "Introduction", so "Give me a short
+  introduction to Sapphirus" got five blog introductions. Requires `python -m ingestion.cli reindex`.
+- **Effect** (183 questions, retrieval with the LLM stubbed out, so no Groq tokens): precision@5 0.660 -> 0.735
+  (label-only 0.646: de-duplication removes repeated relevant chunks), recall@5 0.957 -> 0.963, MRR 0.894 -> 0.897,
+  company recall 0.944 -> 1.000 (C01 now finds the company overview). One case (P03) lost a chunk holding one key fact;
+  its correctness is unchanged.
+- **Tests:** `tests/test_precision_fixes.py`.
+
+### Diagram 16 (same day)
+
+- `16_Chatbot_Automated_Target_Architecture.*`: today's changes in the boxes (fallback declines, near-duplicates
+  skipped, generic headings, precision@5 by key facts), a performance band with 8 retrieval and 8 generation metrics
+  (green = on target, amber = being improved), numbered boxes 1-22, and in the HTML / PDF a page per section explaining
+  each box with an example plus a metrics table (definition, value, example).
+
 ## 2026-12-02 - Additional LearningChain Q&A (46 approved answers)
 
 - **Data:** `datasets/source/LearningChain_Additional_QA.csv` (48 rows: login, dashboard, approvals, registration,

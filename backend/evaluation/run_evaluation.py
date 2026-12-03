@@ -73,8 +73,12 @@ def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
         "citations": "; ".join(f"{c.doc_name}" + (f" p{c.page}" if c.page else "") + (f" {c.qid}" if c.qid else "")
                                for c in resp.citations),
     }
-    ret = retrieval_metrics(resp.retrieved, matchers, k) if matchers else {}
-    out.update({m: ret.get(m) for m in ("recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "context_precision")})
+    # a chunk is relevant when it matches a label OR states the expected key facts (labels name 1-2 sources; the
+    # help-centre copy of an FAQ row or another section of the labelled page answers the question just as well)
+    ret = retrieval_metrics(resp.retrieved, matchers, k, texts=_chunk_texts(resp.retrieved[:k]), facts=facts) \
+        if matchers else {}
+    out.update({m: ret.get(m) for m in ("recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr", "ndcg_at_k",
+                                        "context_precision")})
     out["retrieval_failure"] = bool(matchers) and not expect_refusal and ret.get("recall_at_k", 0.0) == 0.0
 
     context = "\n".join(c.snippet for c in resp.citations) + "\n" + "\n".join(
@@ -117,18 +121,22 @@ def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
     return out
 
 
-def _context_text(service: ChatService, resp) -> str:
-    """Full text of the retrieved chunks (top 5) for context-recall measurement."""
+def _chunk_texts(items: list[dict]) -> list[str]:
+    """Text of each retrieved chunk (+ an approved answer's answer), in order; "" when it is not in the index."""
     from backend.retrieval.kb_index import get_index_manager
 
     texts = []
-    for item in resp.retrieved[:5]:
+    for item in items:
         idx = get_index_manager().get(item["kb"])
-        pos = idx.id_to_pos.get(item["id"])
-        if pos is not None:
-            chunk = idx.chunks[pos]
-            texts.append(chunk.text + " " + str(chunk.metadata.get("answer", "")))
-    return "\n".join(texts)
+        pos = idx.id_to_pos.get(item["id"]) if idx is not None else None
+        chunk = idx.chunks[pos] if pos is not None else None
+        texts.append(chunk.text + " " + str(chunk.metadata.get("answer", "")) if chunk is not None else "")
+    return texts
+
+
+def _context_text(service: ChatService, resp) -> str:
+    """Full text of the retrieved chunks (top 5) for context-recall measurement."""
+    return "\n".join(t for t in _chunk_texts(resp.retrieved[:5]) if t)
 
 
 def summarize(df: pd.DataFrame) -> dict:
@@ -138,6 +146,7 @@ def summarize(df: pd.DataFrame) -> dict:
             "questions": int(len(d)),
             "routing_accuracy": safe_mean(d["routing_correct"].astype(float)),
             "recall_at_k": safe_mean(in_scope["recall_at_k"]), "precision_at_k": safe_mean(in_scope["precision_at_k"]),
+            "precision_at_k_labels": safe_mean(in_scope["precision_at_k_labels"]),
             "mrr": safe_mean(in_scope["mrr"]), "ndcg_at_k": safe_mean(in_scope["ndcg_at_k"]),
             "context_precision": safe_mean(in_scope["context_precision"]),
             "context_recall": safe_mean(in_scope["context_recall"]),
@@ -215,7 +224,7 @@ def _fmt(v) -> str:
 
 def write_report(df: pd.DataFrame, summary: dict, out_dir: Path, k: int, config: dict) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    metrics = ["questions", "routing_accuracy", "recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "context_precision",
+    metrics = ["questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr", "ndcg_at_k", "context_precision",
                "context_recall", "faithfulness", "answer_relevancy", "correctness", "hallucination_rate", "unanswered_rate",
                "out_of_scope_refusal_rate", "retrieval_failures", "golden_direct_answers", "latency_p50_ms",
                "latency_p95_ms", "avg_prompt_tokens", "avg_completion_tokens", "avg_cost_usd", "total_cost_usd"]
@@ -240,7 +249,9 @@ def write_report(df: pd.DataFrame, summary: dict, out_dir: Path, k: int, config:
     lines += [""] + confusion_markdown(summary["confusion"]) if "confusion" in summary else []
     lines += ["", "## Metric definitions", "",
               "- **Recall@K**: question has at least one relevant source in the top K retrieved chunks.",
-              "- **Precision@K**: share of the top K chunks that are relevant.",
+              "- **Precision@K**: share of the top K chunks that are relevant: they match a label OR state the "
+              "expected key facts. **precision_at_k_labels** = label matches only (the definition before "
+              "3 Dec 2026).",
               "- **MRR**: 1 / rank of the first relevant chunk. **NDCG@K**: rank-discounted relevance.",
               "- **Context precision**: RAGAS-style average precision of relevant chunks in the ranked context.",
               "- **Context recall**: share of expected key facts present in the retrieved context.",
@@ -324,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:
     report = write_report(df, summary, out_dir, args.k, config)
     try:
         from backend.services.metrics_service import record_evaluation_run
-        keep = ("questions", "routing_accuracy", "recall_at_k", "precision_at_k", "mrr", "ndcg_at_k",
+        keep = ("questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr",
+                "ndcg_at_k",
                 "context_precision", "context_recall", "faithfulness", "answer_relevancy", "correctness",
                 "hallucination_rate", "unanswered_rate", "out_of_scope_refusal_rate", "latency_p50_ms",
                 "latency_p95_ms", "avg_cost_usd", "total_cost_usd")

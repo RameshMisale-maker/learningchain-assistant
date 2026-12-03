@@ -78,7 +78,7 @@ COUNT_QUESTION_RE = re.compile(r"\b(how many|how much of|number of|total (number
 _NUMBER_WORDS = ("one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
                  "seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred|a dozen|dozens|several|hundreds|"
                  "thousands")
-_COUNT_CLAIM_RE = re.compile(rf"(?<![\w.,])(\d+(?:,\d{{3}})*|(?:{_NUMBER_WORDS})\b)\s*\+?\s*\**\s*([A-Za-z]{{3,}})",
+COUNT_CLAIM_RE = re.compile(rf"(?<![\w.,])(\d+(?:,\d{{3}})*|(?:{_NUMBER_WORDS})\b)\s*\+?\s*\**\s*([A-Za-z]{{3,}})",
                              re.IGNORECASE)
 
 
@@ -92,7 +92,7 @@ def uncounted_numbers(question: str, answer: str, refs: list[SourceRef]) -> list
     text = re.sub(r"(?im)^\s*(?:\d+[.)]|step\s*\d+\s*:?)\s+", " ", text)      # list / step numbering
     corpus = re.sub(r"\s+", " ", _source_corpus(refs).replace("*", "")).lower()
     bad = []
-    for num, word in _COUNT_CLAIM_RE.findall(text.replace("*", "")):
+    for num, word in COUNT_CLAIM_RE.findall(text.replace("*", "")):
         stem_ = word.lower()[:5]
         if not re.search(rf"(?<![\d,.]){re.escape(num.lower())}\s*\+?\s*{re.escape(stem_)}", corpus):
             bad.append(f"{num} {word}")

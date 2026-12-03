@@ -21,7 +21,8 @@ from backend.generation.extractive import extractive_answer
 from backend.generation.grounding import (REFUSAL_TEXT, GroundingReport, cited_ids, is_refusal, lexical_grounding,
                                           tidy_table_answer, trim_unsupported,
                                           llm_grounding, normalize_citations, remove_invalid_citations,
-                                          remove_unknown_urls, uncounted_numbers)
+                                          remove_unknown_urls, uncounted_numbers, COUNT_QUESTION_RE,
+                                          COUNT_CLAIM_RE, strip_citations)
 from backend.generation.failover import AllProvidersDown, reset_dense_flag
 from backend.generation.structured import parse_reply
 from backend.services import response_cache, token_budget
@@ -32,7 +33,7 @@ from backend.retrieval.hybrid import Candidate, HybridRetriever
 from backend.retrieval.kb_index import get_index_manager
 from backend.retrieval.reranker import Reranker, get_reranker, weighted_coverage
 from backend.common.english_vocab import is_common_word
-from backend.common.text_utils import STOPWORDS, stem
+from backend.common.text_utils import STOPWORDS, content_terms, stem
 from backend.routing import intent as convo
 from backend.routing.decompose import decompose
 from backend.routing.normalize import Understanding, llm_understand, reply_language, understand
@@ -108,6 +109,13 @@ def _greeting(t: str, r, first: bool, wellbeing: bool = False, courtesy: bool = 
     return r.greeting_again
 AMBIGUOUS_MIN_SCORE = 0.35
 LLM_CONFIDENT_RERANK = 0.5        # with an LLM, skip the lexical pre-refusal when the top passage scores this high
+# extractive fallback after an LLM failure: a question asking for a year needs a year in the quoted passage
+YEAR_QUESTION_RE = re.compile(r"\b(which|what) year\b|\bwhen (was|were|did)\b.*\b(founded|established|started|"
+                              r"incorporated|launched)\b", re.IGNORECASE)
+YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+# context de-duplication: a chunk whose content words lie this much inside one already taken adds nothing new
+NEAR_DUPLICATE_CONTAINMENT = 0.8
+NEAR_DUPLICATE_MIN_TERMS = 8
 BROAD_TOPIC_CONFIDENT = 0.8       # "tell me about <topic>": answer directly only when the best passage scores this high
 # platform / service names users often type in lower case; always treated as specific terms by the undocumented guard
 PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "windows", "linux", "whatsapp", "telegram",
@@ -624,7 +632,7 @@ class ChatService:
                     c.rerank_score = max(c.rerank_score, golden_best.score)
             reranked.sort(key=lambda c: c.rerank_score, reverse=True)
         k = s.top_k_rerank + (2 if route.intent == "comparison" else 0)
-        top = [c for c in reranked if c.rerank_score >= s.min_rerank_score][:k]
+        top = self._distinct_top([c for c in reranked if c.rerank_score >= s.min_rerank_score], k)
         if route.intent == "comparison":
             top = self._ensure_entity_coverage(top, reranked, route.entities)
         if sub_pools:
@@ -767,9 +775,24 @@ class ChatService:
             # related passage would read like a "yes" - say there is no confirmed information instead
             warnings.append("question asks about undocumented term(s): " + ", ".join(undocumented_ask))
             answer, answer_type = REFUSAL_TEXT, "refusal"
+        if not answer and self.llm is not None and answer_type == "extractive":
+            # the LLM is configured but failed (rate limit, outage): the checks that leave declining to the model
+            # were skipped, so the extractive answer must pass them itself or decline (2 Dec eval: MS2-MS5, O11)
+            unsafe = self._fallback_unsafe(f"{query} {standalone}", top)
+            if unsafe:
+                warnings.append("extractive fallback declined: " + unsafe)
+                answer, answer_type = REFUSAL_TEXT, "refusal"
         if not answer:
             answer = extractive_answer(expanded, refs, comparison, route.entities)
             answer_type = "extractive"
+            asked = f"{query} {standalone}"
+            plain = strip_citations(answer)
+            if self.llm is not None and ((COUNT_QUESTION_RE.search(asked) and not COUNT_CLAIM_RE.search(plain))
+                                         or (YEAR_QUESTION_RE.search(asked) and not YEAR_RE.search(plain))):
+                # "How many universities use it?" / "In which year was it founded?": a quoted passage without the
+                # count or year asked for reads like an answer
+                warnings.append("extractive fallback declined: the count or year asked for is not stated")
+                answer, answer_type = REFUSAL_TEXT, "refusal"
         if report is None or answer_type != "generated":
             report = lexical_grounding(answer, refs, standalone, s.grounding_min_support)
         if is_refusal(answer):
@@ -1286,6 +1309,54 @@ class ChatService:
             elif c.entity_match:
                 c.rerank_score = min(1.0, c.rerank_score + 0.1)
         ranked.sort(key=lambda c: c.rerank_score, reverse=True)
+
+    @staticmethod
+    def _distinct_top(ranked: list[Candidate], k: int,
+                      threshold: float = NEAR_DUPLICATE_CONTAINMENT) -> list[Candidate]:
+        """The first k candidates, skipping one whose text nearly repeats a candidate already taken (the same FAQ
+        answer as an approved row, its help-centre copy and the website page): the slot goes to the next distinct
+        source, so the model reads more facts in the same context. A skipped chunk fills a slot only when fewer
+        than k distinct ones exist."""
+        kept: list[Candidate] = []
+        kept_terms: list[set[str]] = []
+        skipped: list[Candidate] = []
+        for c in ranked:
+            if len(kept) >= k:
+                break
+            terms = content_terms(str(c.meta.get("answer") or c.chunk.text))
+            if len(terms) >= NEAR_DUPLICATE_MIN_TERMS and any(
+                    len(terms & t) / min(len(terms), len(t)) >= threshold
+                    for t in kept_terms if len(t) >= NEAR_DUPLICATE_MIN_TERMS):
+                skipped.append(c)
+                continue
+            kept.append(c)
+            kept_terms.append(terms)
+        return kept + skipped[: k - len(kept)]
+
+    def _fallback_unsafe(self, question: str, top: list[Candidate]) -> str:
+        """Why an extractive answer must not be given after the LLM failed, or "".
+
+        With an LLM configured, `_insufficient` trusts a confident re-ranker and leaves declining to the model. When
+        the model then fails, the quoted passage gets no such check. Declined here:
+        - two or more content words of the question absent from the top passages ("uptime SLA", "24x7 phone",
+          "Aadhaar-based identity"): the passage is about a neighbouring topic. A paraphrase usually misses one
+          word ("receives", "rules"). Premise questions ("Since it stores data on AWS ...") are kept: the passage
+          states the facts that correct the premise.
+        - a question about something no indexed document mentions (undocumented-term guard)."""
+        if not top:
+            return "no sources"
+        if convo.has_premise(question):
+            return ""
+        unknown = self._undocumented_terms(question, question)
+        if unknown:
+            return "undocumented term(s): " + ", ".join(unknown)
+        text = " ".join(str(c.meta.get("embed_text") or c.chunk.text) for c in top[:3]).lower()
+        present = {stem(w) for w in re.findall(r"[a-z0-9]+", text)}
+        missing = sorted({w.lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9-]{2,}", question)
+                          if w.lower() not in STOPWORDS and stem(w.lower()) not in present})
+        if len(missing) >= 2:
+            return "not in the sources: " + ", ".join(missing)
+        return ""
 
     def _insufficient(self, query: str, top: list[Candidate]) -> bool:
         """Refuse when even the best chunks cover too little of the question's specific (high-IDF) terms."""
