@@ -58,6 +58,14 @@
 - **Regression check** (183 questions, LLM stubbed): mean correctness 0.811 -> 0.818, recall@5 0.963 -> 0.969, no
   question worse by more than 0.03.
 
+### Diagram 16 refresh + clean-up (same day)
+
+- Diagram 16: re-check values (recall@5 0.97, MRR 0.91, precision@5 0.74), the "Changed 3 Dec" strip and the box
+  explanations now include possessives, the fallback sentence choice and the P09 / P11 labels.
+- Removed superseded diagrams 09-13 (html / pdf / png / svg) and the old planning docs `docs/upgrade-plan.md` and
+  `docs/rollout-plan.md`; `architecture.md` now links diagrams 14-18 instead. Kept `evaluation/load_test.py`: it is not
+  a duplicate - `evaluation/run_evaluation.py` imports it for the dashboard's load test.
+
 ## 2026-12-02 - Additional LearningChain Q&A (46 approved answers)
 
 - **Data:** `datasets/source/LearningChain_Additional_QA.csv` (48 rows: login, dashboard, approvals, registration,

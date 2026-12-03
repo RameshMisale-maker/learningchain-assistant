@@ -327,12 +327,12 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="48" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="66" y="978" font-size="26" font-weight="800" fill="#13294b">0.92</text>
 <text x="66" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Recall@5</text>
-<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.96</text>
+<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.97</text>
 <rect x="236" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.84</text>
 <text x="254" y="1000" font-size="12.5" font-weight="700" fill="#13294b">MRR</text>
-<text x="254" y="1018" class="s" font-size="11.2">correct source usually 1st</text>
+<text x="254" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.91</text>
 <rect x="424" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="424" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="442" y="978" font-size="26" font-weight="800" fill="#13294b">0.86</text>
@@ -347,7 +347,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="48" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
 <text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.65</text>
 <text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision@5</text>
-<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.735 (key-fact rule)</text>
+<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.74 (key-fact rule)</text>
 <rect x="236" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="254" y="1082" font-size="26" font-weight="800" fill="#13294b">0.95</text>
@@ -367,7 +367,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.82</text>
 <text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
-<text x="844" y="1018" class="s" font-size="11.2">expected key facts in answer</text>
+<text x="844" y="1018" class="s" font-size="11.2">labels P09, P11 fixed 3 Dec</text>
 <rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.999</text>
@@ -413,7 +413,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
 <rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
 <text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 3 Dec:</text>
-<text x="146" y="1239" class="s">fallback declines unanswerable questions when Groq is down (13, 20) · near-duplicate chunks skipped (21) · generic headings left out of search (9) · precision@5 credits chunks that state the key facts (10)</text>
+<text x="146" y="1239" class="s">fallback declines gaps when Groq is down (13, 20) · near-duplicates skipped (21) · possessives match the plain word (21) · generic headings left out of search (9) · precision@5 by key facts (10) · test labels P09 / P11 follow the approved answers (22)</text>
 <text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>

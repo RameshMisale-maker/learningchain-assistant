@@ -4,12 +4,13 @@ How the assistant indexes content and answers a question, after the seven-phase 
 20 Nov 2026 (conversation ending + rating, combined FAQ, English-only replies, review and evaluation fixes).
 The diagram is in [`docs/diagrams/08_rag_architecture.html`](diagrams/08_rag_architecture.html)
 (also `.svg` and `.png`).
-A one-page overview of the whole automated system (data in, answer, watch & improve), with the switches to turn on
-and how to reuse it for another product, is in
-[`docs/diagrams/12_Chatbot_Automated_Architecture.html`](diagrams/12_Chatbot_Automated_Architecture.html) (and `.pdf`);
-ready-to-copy config templates are in [`docs/templates/`](templates/). The same system as a single landscape
-picture (agents, RAG core, LLM switchboard, control plane, API): 
-[`docs/diagrams/13_Chatbot_Combined_Architecture.html`](diagrams/13_Chatbot_Combined_Architecture.html) (`.png`, `.pdf`).
+The system as it runs today: [`14_Chatbot_Present_Architecture.html`](diagrams/14_Chatbot_Present_Architecture.html);
+the automated target design with technology, measured performance and an explanation of every box:
+[`16_Chatbot_Automated_Target_Architecture.html`](diagrams/16_Chatbot_Automated_Target_Architecture.html) (`.pdf`, `.png`);
+pipeline, triggers, gates and build plan: [`15_Chatbot_End_to_End_Automation.html`](diagrams/15_Chatbot_End_to_End_Automation.html);
+technology stack: [`17_Chatbot_Technology_Stack.html`](diagrams/17_Chatbot_Technology_Stack.html); one question step by step
+(animated): [`18_Chatbot_Data_Flow_Animated.html`](diagrams/18_Chatbot_Data_Flow_Animated.html).
+Ready-to-copy config templates are in [`docs/templates/`](templates/).
 
 Every upgrade is behind a feature flag. **All flags are off by default**, so an existing deployment behaves
 exactly as before until a flag is turned on in `.env`. The flags are listed in [section 8](#8-feature-flags).
@@ -84,8 +85,8 @@ Shipped products: `sapphirus` (combined assistant; namespaces `company` + `produ
 ## 3. Indexing
 
 Proposed (not built yet): scheduled sync from a PostgreSQL database through a read-only Data API at 07:00 and 19:00 IST,
-reusing the queue, change detection and versioned index with quality gate below - see
-`docs/diagrams/11_Chatbot_Data_Automation_Architecture.html` (diagram plus step-by-step explanation).
+reusing the queue, change detection and versioned index with quality gate below - see diagram 15
+(`docs/diagrams/15_Chatbot_End_to_End_Automation.html`).
 
 | Stage | What it does | Code |
 |---|---|---|
@@ -296,8 +297,8 @@ on flags that exist today: index versioning, review queue, nightly eval, alerts,
 
 ## 8. Feature flags
 
-The order for switching them on (one at a time, evaluation re-run after each) is in
-[`rollout-plan.md`](rollout-plan.md).
+Switch them on one at a time and re-run the evaluation after each; the order and effort are in the build plan of
+diagram 15 (Phase A).
 
 | Flag | Phase | Default | Off means |
 |---|---|---|---|

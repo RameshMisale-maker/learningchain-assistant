@@ -357,12 +357,12 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="48" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="66" y="978" font-size="26" font-weight="800" fill="#13294b">0.92</text>
 <text x="66" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Recall@5</text>
-<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.96</text>
+<text x="66" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.97</text>
 <rect x="236" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.84</text>
 <text x="254" y="1000" font-size="12.5" font-weight="700" fill="#13294b">MRR</text>
-<text x="254" y="1018" class="s" font-size="11.2">correct source usually 1st</text>
+<text x="254" y="1018" class="s" font-size="11.2">3 Dec re-check: 0.91</text>
 <rect x="424" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="424" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="442" y="978" font-size="26" font-weight="800" fill="#13294b">0.86</text>
@@ -377,7 +377,7 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="48" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
 <text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.65</text>
 <text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision@5</text>
-<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.735 (key-fact rule)</text>
+<text x="66" y="1122" class="s" font-size="11.2">3 Dec 0.74 (key-fact rule)</text>
 <rect x="236" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="254" y="1082" font-size="26" font-weight="800" fill="#13294b">0.95</text>
@@ -397,7 +397,7 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.82</text>
 <text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
-<text x="844" y="1018" class="s" font-size="11.2">expected key facts in answer</text>
+<text x="844" y="1018" class="s" font-size="11.2">labels P09, P11 fixed 3 Dec</text>
 <rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.999</text>
@@ -443,7 +443,7 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
 <rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
 <text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 3 Dec:</text>
-<text x="146" y="1239" class="s">fallback declines unanswerable questions when Groq is down (13, 20) · near-duplicate chunks skipped (21) · generic headings left out of search (9) · precision@5 credits chunks that state the key facts (10)</text>
+<text x="146" y="1239" class="s">fallback declines gaps when Groq is down (13, 20) · near-duplicates skipped (21) · possessives match the plain word (21) · generic headings left out of search (9) · precision@5 by key facts (10) · test labels P09 / P11 follow the approved answers (22)</text>
 <text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
@@ -473,9 +473,9 @@ exist in the code and are switched off). Boxes 17-21 are the live chatbot as it 
 <div class="card"><div class="num">17</div><h3>Users</h3><p>Customers, students, verifiers and the internal team ask questions in English, Hindi or Hinglish.</p><p class="tech"><b>Technology:</b> Browser · website widget</p><p class="ex"><b>Example:</b> A verifier asks “How do I check if a certificate is genuine?”</p></div>
 <div class="card"><div class="num">18</div><h3>Live Chatbot</h3><p>The chat app and API that users talk to; it serves the latest released index without a restart.</p><p class="tech"><b>Technology:</b> Streamlit · widget.js · FastAPI + Uvicorn · Hugging Face Space</p><p class="ex"><b>Example:</b> The answer comes back with numbered citations and a link to the help-centre article.</p></div>
 <div class="card"><div class="num">19</div><h3>Knowledge Brain</h3><p>The searchable knowledge: document chunks, approved Q&amp;A (107 FAQ + 46 new + product rows) and the database of users, logs and versions.</p><p class="tech"><b>Technology:</b> ChromaDB · rank-bm25 · SQLite (PostgreSQL optional)</p><p class="ex"><b>Example:</b> “How can I reset a forgotten password?” matches approved answer AQ-004 and is returned word for word in about 0.2 s, with no LLM call.</p></div>
-<div class="card"><div class="num">20</div><h3>AI Super Agent</h3><p>Plans each answer: safety guard, intent, follow-up rewrite, approved-answer match, search, LLM call, grounding check, citations. When the LLM fails it declines questions the sources cannot answer (3 Dec).</p><p class="tech"><b>Technology:</b> Python ChatService · prompt-injection guard · grounding checks</p><p class="ex"><b>Example:</b> “Does Sapphirus offer a 24x7 phone support line?” while Groq is down → “No confirmed information”, because “24x7” and “phone” appear in none of the sources.</p></div>
-<div class="card"><div class="num">21</div><h3>Hybrid Search</h3><p>Finds candidate chunks by meaning (vectors) and by words (BM25), re-ranks them with a cross-encoder and keeps the top 5. A chunk that repeats one already taken gives its slot to the next distinct source (3 Dec).</p><p class="tech"><b>Technology:</b> bge-small vectors · rank-bm25 · ms-marco-MiniLM-L-6-v2 cross-encoder</p><p class="ex"><b>Example:</b> For “Where does LearningChain store my data?” the FAQ row and its identical help-centre copy no longer take two of the five slots.</p></div>
-<div class="card"><div class="num">22</div><h3>Performance</h3><p>What the evaluation measures and the latest values - see the table below.</p><p class="tech"><b>Technology:</b> Custom metrics (hit@5, MRR, nDCG, precision) · RAGAS-style context and answer metrics · DeBERTa NLI claim checks</p><p class="ex"><b>Example:</b> 183 questions: company, products, FAQ exact and paraphrased, new Q&amp;A, multi-part, traps and out-of-scope.</p></div>
+<div class="card"><div class="num">20</div><h3>AI Super Agent</h3><p>Plans each answer: safety guard, intent, follow-up rewrite, approved-answer match, search, LLM call, grounding check, citations. When the LLM fails it declines questions the sources cannot answer (3 Dec).</p><p class="tech"><b>Technology:</b> Python ChatService · prompt-injection guard · grounding checks</p><p class="ex"><b>Example:</b> While Groq is down: “Does Sapphirus offer a 24x7 phone support line?” → “No confirmed information” (“24x7” and “phone” appear in no source); “How does LearningChain fit into a university's process?” → sentences from the “How it Works for Universities” section instead of release notes.</p></div>
+<div class="card"><div class="num">21</div><h3>Hybrid Search</h3><p>Finds candidate chunks by meaning (vectors) and by words (BM25), re-ranks them with a cross-encoder and keeps the top 5. A chunk that repeats one already taken gives its slot to the next distinct source, and a possessive matches the plain word (3 Dec).</p><p class="tech"><b>Technology:</b> bge-small vectors · rank-bm25 · ms-marco-MiniLM-L-6-v2 cross-encoder</p><p class="ex"><b>Example:</b> For “Where does LearningChain store my data?” the FAQ row and its identical help-centre copy no longer take two of the five slots; “a university's process” now finds the “How it Works for Universities” page.</p></div>
+<div class="card"><div class="num">22</div><h3>Performance</h3><p>What the evaluation measures and the latest values - see the table below.</p><p class="tech"><b>Technology:</b> Custom metrics (hit@5, MRR, nDCG, precision) · RAGAS-style context and answer metrics · DeBERTa NLI claim checks</p><p class="ex"><b>Example:</b> 183 questions: company, products, FAQ exact and paraphrased, new Q&amp;A, multi-part, traps and out-of-scope. On 3 Dec the labels of P11 (register users → AQ-019) and P09 (forgot password → AQ-004) were aligned with the approved answers: 0.11 → 1.00 and 0.47 → 0.91 for the same answers.</p></div>
 </div>
 </section>
 <section class="explain metrics">
@@ -485,13 +485,13 @@ re-check after the fixes, measured without the LLM (retrieval) or with a simulat
 to be done with a fresh daily token budget.</p>
 <table class="m">
 <tr><th>Area</th><th>Metric</th><th>Value</th><th>What it means</th><th>Example</th></tr>
-<tr><td>Retrieval</td><td><b>Recall@5</b></td><td class="v">0.920</td><td>Share of questions with at least one correct source in the top 5 results.<div class="chg">3 Dec retrieval run 0.963</div></td><td>“What is the maximum file size for the back page PDF?” → AQ-039 is in the top 5 → counts 1.</td></tr>
-<tr><td>Retrieval</td><td><b>Precision@5</b></td><td class="v">0.654</td><td>Share of the top 5 results that are relevant. Since 3 Dec a chunk counts when it matches a label or states the expected key facts.<div class="chg">3 Dec 0.735 with the key-fact rule (label-only 0.646)</div></td><td>“Do you provide BI dashboards?”: 4 sections of the BI page + the services page are all relevant → 5/5 = 1.0 (was 0.2 with labels only).</td></tr>
-<tr><td>Retrieval</td><td><b>MRR</b></td><td class="v">0.840</td><td>1 ÷ rank of the first correct source, averaged. 1.0 = always first.</td><td>Correct source at rank 2 → 0.5; at rank 1 → 1.0.</td></tr>
+<tr><td>Retrieval</td><td><b>Recall@5</b></td><td class="v">0.920</td><td>Share of questions with at least one correct source in the top 5 results.<div class="chg">3 Dec retrieval run 0.969</div></td><td>“What is the maximum file size for the back page PDF?” → AQ-039 is in the top 5 → counts 1.</td></tr>
+<tr><td>Retrieval</td><td><b>Precision@5</b></td><td class="v">0.654</td><td>Share of the top 5 results that are relevant. Since 3 Dec a chunk counts when it matches a label or states the expected key facts.<div class="chg">3 Dec 0.743 with the key-fact rule (label-only 0.654)</div></td><td>“Do you provide BI dashboards?”: 4 sections of the BI page + the services page are all relevant → 5/5 = 1.0 (was 0.2 with labels only).</td></tr>
+<tr><td>Retrieval</td><td><b>MRR</b></td><td class="v">0.840</td><td>1 ÷ rank of the first correct source, averaged. 1.0 = always first.<div class="chg">3 Dec retrieval run 0.906</div></td><td>Correct source at rank 2 → 0.5; at rank 1 → 1.0.</td></tr>
 <tr><td>Retrieval</td><td><b>nDCG@5</b></td><td class="v">0.859</td><td>Ranking quality: correct sources placed higher score more.</td><td>Two correct sources at ranks 1 and 2 score higher than at ranks 4 and 5.</td></tr>
 <tr><td>Retrieval</td><td><b>Context precision / recall</b></td><td class="v">0.832 / 0.950</td><td>How well relevant context is ranked, and how many of the expected facts the 5 chunks contain.</td><td>Expected facts “7 Days | Financial Year” both found in the context → context recall 1.0.</td></tr>
 <tr><td>Retrieval</td><td><b>Routing accuracy</b></td><td class="v">0.995</td><td>Question sent to the right knowledge base (company, products) or declined.</td><td>“Who founded Sapphirus?” → company KB.</td></tr>
-<tr><td>Generation</td><td><b>Correctness</b></td><td class="v">0.820</td><td>Share of the expected key facts present in the answer (80 %), plus word overlap with the reference answer (20 %).</td><td>Expected “Username, Password, Captcha”; the answer names all three → 1.0.</td></tr>
+<tr><td>Generation</td><td><b>Correctness</b></td><td class="v">0.820</td><td>Share of the expected key facts present in the answer (80 %), plus word overlap with the reference answer (20 %).<div class="chg">3 Dec: P09 / P11 labels follow the approved answers (0.47 → 0.91, 0.11 → 1.00)</div></td><td>Expected “Username, Password, Captcha”; the answer names all three → 1.0.</td></tr>
 <tr><td>Generation</td><td><b>Faithfulness</b></td><td class="v">0.999</td><td>Share of the answer's claims supported by the retrieved sources.</td><td>An answer saying “Azure” when the sources say Azure → supported.</td></tr>
 <tr><td>Generation</td><td><b>Hallucination rate</b></td><td class="v">0 %</td><td>Answers containing a number or claim no source supports.</td><td>Inventing “40 universities use LearningChain” would count as one.</td></tr>
 <tr><td>Generation</td><td><b>Out-of-scope refusal</b></td><td class="v">16 / 22</td><td>Questions the bot should decline that it did decline.<div class="chg">3 Dec: the 5 Groq-outage misses now decline (simulated)</div></td><td>“What is the current share price of Sapphirus?” → declined.</td></tr>
