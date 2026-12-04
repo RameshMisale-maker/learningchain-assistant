@@ -138,6 +138,9 @@ class Settings:
     multi_query_retrieval: bool = field(default_factory=lambda: _env_bool("MULTI_QUERY_RETRIEVAL", True))
     multi_query_max: int = field(default_factory=lambda: _env_int("MULTI_QUERY_MAX", 4))
     min_rerank_score: float = field(default_factory=lambda: _env_float("MIN_RERANK_SCORE", 0.15))
+    # a passage scoring below this share of the best passage's re-rank score is not sent to the LLM (4 Dec 2026:
+    # 0.4 drops 27 of 395 passages in the 162-question test set, 26 of them irrelevant, and loses no key fact)
+    rerank_relative_cutoff: float = field(default_factory=lambda: _env_float("RERANK_RELATIVE_CUTOFF", 0.4))
     min_query_coverage_llm: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE_LLM", 0.25))
     min_query_coverage: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE", 0.40))
     max_context_chars: int = field(default_factory=lambda: _env_int("MAX_CONTEXT_CHARS", 9000))

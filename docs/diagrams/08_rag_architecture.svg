@@ -130,7 +130,7 @@
   <text x="1110.3" y="828" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">UPDATED</text>
   <rect x="1180" y="825" width="250" height="130" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
   <text x="1198" y="858" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Conversation layer</text>
-  <text x="1198" y="884" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">hi + name + how-are-you</text>
+  <text x="1198" y="884" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">hi · capabilities · human → support</text>
   <text x="1198" y="905" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">hi + question → greet, answer</text>
   <text x="1198" y="926" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">vague &#x27;it&#x27; / bare topic → ask which</text>
   <rect x="1360.6" y="814" width="59.4" height="20" rx="4" fill="#48aaee"/>
@@ -177,7 +177,7 @@
   <rect x="60" y="1035" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="78" y="1068" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Rerank</text>
   <text x="78" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">cross-encoder MiniLM</text>
-  <text x="78" y="1115" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">top 5 · min 0.15</text>
+  <text x="78" y="1115" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">top 5 · min 0.15 · ≥ 0.4× best</text>
 <text x="78" y="1136" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">near-duplicates skipped</text>
   <path d="M1585.0 955 L1585.0 1027" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>
   <path d="M1460 1100.0 L1438 1100.0" fill="none" stroke="#ffffff" stroke-width="3" marker-end="url(#ah)"/>

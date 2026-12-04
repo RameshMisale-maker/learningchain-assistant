@@ -101,6 +101,18 @@ def holds_facts(text: str, facts: list[str]) -> bool:
     return hits == len(facts) if len(facts) <= 2 else hits >= math.ceil(len(facts) / 2)
 
 
+def precision_sent(items: list[dict], matchers: list[str], texts: list[str], facts: list[str]) -> float | None:
+    """Share of the passages actually given to the model (or returned, for an approved answer) that are relevant:
+    a chunk matching a label or stating the expected key facts. Unlike precision@k it does not count empty slots
+    against a question whose answer exists in only one or two passages."""
+    matchers = [m for m in matchers if m.strip()]
+    if not items or not matchers:
+        return None
+    flags = [is_relevant(it, matchers) or (n < len(texts) and holds_facts(texts[n], facts))
+             for n, it in enumerate(items)]
+    return sum(flags) / len(flags)
+
+
 def retrieval_metrics(items: list[dict], matchers: list[str], k: int, texts: list[str] | None = None,
                       facts: list[str] | None = None) -> dict[str, float]:
     """Relevance = the chunk matches a label, or (when `texts` and `facts` are given) its text holds the expected key

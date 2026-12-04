@@ -75,3 +75,25 @@ def test_never_the_same_reply_twice_in_a_row(chat, public_user, text):
                          {"role": "assistant", "content": first.answer, "answer_type": first.answer_type}]
     second = ask(chat, public_user, text, history)
     assert second.answer.strip() != first.answer.strip(), (first.answer_type, first.answer)
+
+
+# ------------------------------------------------------------------ 4 Dec: capability question, asking for a person
+@pytest.mark.parametrize("text", ["What can you help me with?", "What kind of questions can I ask?",
+                                  "Hi, what can you help me with today?", "What are you capable of?"])
+def test_capability_question_lists_what_the_bot_can_do(chat, public_user, text):
+    resp = ask(chat, public_user, text)
+    assert resp.answer_type == "greeting" and "I can help with" in resp.answer and "confirmed information" not in resp.answer
+
+
+@pytest.mark.parametrize("text", ["Can I talk to a human?", "I want to speak to a real person", "Connect me with customer care"])
+def test_asking_for_a_person_gives_the_support_contacts_without_an_apology(chat, public_user, text):
+    resp = ask(chat, public_user, text)
+    assert resp.answer_type == "escalation" and resp.ui_action == "show_escalation"
+    assert "info@sapphirus.in" in resp.answer and "confirmed information" not in resp.answer and "sorry" not in resp.answer.lower()
+
+
+@pytest.mark.parametrize("text", ["What can you tell me about revocation?", "How do I contact Sapphirus?",
+                                  "How do I add a new person as a user?", "What can admins do in LearningChain?"])
+def test_real_questions_are_not_taken_for_capability_or_handover(text):
+    from backend.routing.intent import KNOWLEDGE, classify_message
+    assert classify_message(text).intent == KNOWLEDGE

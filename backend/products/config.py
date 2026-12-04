@@ -102,6 +102,7 @@ class Replies(_Strict):
     acknowledged: str = "Glad that helps - anything else I can help with?"
     chit_chat: str = "Thanks for sharing! Is there anything I can help you with today?"   # small talk, no question
     how_are_you: str = "I'm doing well, thanks for asking! How can I help?"
+    human_handover: str = "Of course - our support team is happy to help you directly. You can reach them here:"
     frustration: str = ("Sorry you're having a frustrating time. What's going wrong? I'll do my best to help, or I can "
                         "connect you with our support team.")
     access_denied_user: str = ("This question relates to {names}, which your account is not authorised to access. "

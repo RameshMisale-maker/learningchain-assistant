@@ -16,3 +16,4 @@ backups/
 
 # training manuals contain screenshots with student data - never publish
 knowledge_bases/products/training/
+reports/.relevancy_cache.json

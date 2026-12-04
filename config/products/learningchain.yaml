@@ -283,7 +283,15 @@ replies:
     issuing, sharing or verifying blockchain certificates and the admin and user portals.
   greeting_first: '{hello} I''m the LearningChain Assistant. How can I help you with LearningChain today?'
   who_are_you: I'm the LearningChain Assistant - I answer questions about LearningChain by Sapphirus Systems.
-  what_can_you_do: I can answer questions about LearningChain - for example, how to issue, share or verify certificates.
+  what_can_you_do: |-
+    I can help with questions about LearningChain, for example:
+    - issuing, sharing and verifying certificates
+    - registering users, roles and settings
+    - reports, payments and the help centre
+
+    Try asking: "How do I verify a certificate?"
+  human_handover: 'Of course - our support team is happy to help you directly: email **info@sapphirus.in** or call **+91
+    96531 57225**.'
   bye: Thank you for using LearningChain! Have a great day. If you need anything later, reach us at info@sapphirus.in or +91
     96531 57225.
   closing: Thank you for chatting with the LearningChain Assistant! Have a nice day.

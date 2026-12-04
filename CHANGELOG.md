@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-04 - Precision and answer relevancy: weak-passage cutoff, fairer metrics
+
+- **Weak passages are no longer sent to the LLM.** After reranking, a passage scoring below 0.4 x the best passage's
+  score is dropped (`ChatService._relative_cutoff`, `RERANK_RELATIVE_CUTOFF=0.4`, 0 disables it). The best passage is
+  always kept, and the comparison / sub-question coverage steps run after the cutoff so a multi-part question keeps
+  what each part needs. Measured on the 162 answerable test questions: 27 of 395 passages dropped (26 irrelevant), no
+  expected key fact lost; precision of the passages sent 0.790 -> 0.807; recall@5, MRR and context recall unchanged.
+- **New metric `precision_sent`:** share of the passages actually given to the model (or the approved answer
+  returned) that are relevant. Precision@5 stays in the report, but it counts empty slots against the 70 of 162
+  questions whose answer exists in only 1-2 passages of the whole knowledge base, so 0.80 is out of reach for it.
+- **Answer relevancy now uses the RAGAS method:** the LLM writes the question the answer replies to, and the score is
+  the embedding similarity of that question with the real one. The old question-vs-answer similarity (kept as
+  `answer_relevancy_embedding`) scored the hand-written expected answers 0.715, below the bot's 0.759, so it measured
+  wording rather than relevance. The cross-encoder was tried and rejected: it scores short correct answers ("Enter
+  Username -> Password -> Captcha -> click Login") as 0. If the LLM call fails the answer is left unscored
+  (`relevancy_unscored`), never given the other method's score. Generated questions are cached in
+  `reports/.relevancy_cache.json` (gitignored), so unchanged approved answers cost no tokens in later runs.
+- The retrieved-passage debug info carries `in_context` (sent to the model or not).
+- **"What can you help me with?" is answered, not declined.** The live test on 4 Dec got "I don't have confirmed
+  information": no small-talk pattern matched, so it was searched as a knowledge question. `CAPABILITY_RE`
+  (`backend/routing/intent.py`) recognises a whole message asking what the bot can do ("What kind of questions can I
+  ask?", "What are you capable of?", "How does this chatbot work?") and replies with the product's `what_can_you_do`
+  text, now a short list of topics with an example question. "What can you tell me about revocation?" is still a
+  knowledge question.
+- **"Can I talk to a human?" gets the support contacts directly.** It used to open with "I don't have confirmed
+  information". `HANDOVER_RE` sends requests for a person / agent / customer care to the escalation path (support box
+  in the chat page) with the new `human_handover` reply, which has no complaint apology. "How do I contact Sapphirus?"
+  is still answered from the knowledge base.
+
 ## 2026-12-03 - Fixes from the 2 Dec evaluation (fallback refusals, phrasings, scoring)
 
 - **Extractive fallback declines what the LLM would have declined.** With an LLM configured, `_insufficient` trusts a
@@ -57,6 +86,13 @@
   the LLM it already scored 0.83.
 - **Regression check** (183 questions, LLM stubbed): mean correctness 0.811 -> 0.818, recall@5 0.963 -> 0.969, no
   question worse by more than 0.03.
+
+### Animated data flow on the new diagram 16 (same day)
+
+- `18_Chatbot_Data_Flow_Animated.html` rebuilt on the current diagram 16 (numbered boxes, performance band): 19 steps
+  with the box numbers in each title, today's changes (generic headings, precision@5 gate, near-duplicates, possessives,
+  count and assumption checks), a "Groq down: decline, don't guess" step and a final "Quality is measured" step that
+  lights up the metrics band. New `18_Chatbot_Data_Flow_Animated.gif` (19 frames, 3.2 s each) for slides and e-mail.
 
 ### Full evaluation after the fixes (same day)
 

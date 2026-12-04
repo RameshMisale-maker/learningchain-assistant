@@ -214,8 +214,14 @@ replies:
     company information.
   greeting_first: '{hello} I''m the Sapphirus Assistant. How can I help you with Sapphirus Systems or LearningChain today?'
   who_are_you: I'm the Sapphirus Assistant - I answer questions about Sapphirus Systems and LearningChain.
-  what_can_you_do: I can answer questions about Sapphirus Systems and LearningChain - for example, how to issue, share or
-    verify certificates.
+  what_can_you_do: |-
+    I can help with questions about Sapphirus Systems and LearningChain, for example:
+    - **LearningChain how-to:** issuing, sharing and verifying certificates, registering users, reports and settings
+    - **Sapphirus:** services, products, offices, careers and contact details
+
+    Try asking: "How do I verify a certificate?"
+  human_handover: 'Of course - our support team is happy to help you directly: email **info@sapphirus.in** or call **+91
+    96531 57225**.'
   bye: Thank you for visiting Sapphirus! Have a great day. If you need anything later, reach us at info@sapphirus.in or +91
     96531 57225.
   closing: Thank you for chatting with the Sapphirus Assistant! Have a nice day.

@@ -20,8 +20,8 @@ import pandas as pd
 
 from backend.common.logging_config import setup_logging
 from backend.evaluation.metrics import (REFUSAL_TYPES, REFUSE_LABEL, binary_counts, classification_report,
-                                        confusion_matrix, cosine, fact_coverage, percentile, retrieval_metrics,
-                                        safe_mean, token_f1)
+                                        confusion_matrix, cosine, fact_coverage, percentile, precision_sent,
+                                        retrieval_metrics, safe_mean, token_f1)
 from backend.security.auth import AuthenticatedUser
 from backend.services.chat_service import ChatService
 from config.settings import get_settings
@@ -79,6 +79,8 @@ def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
         if matchers else {}
     out.update({m: ret.get(m) for m in ("recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr", "ndcg_at_k",
                                         "context_precision")})
+    sent = [i for i in resp.retrieved if i.get("in_context", True)]
+    out["precision_sent"] = precision_sent(sent, matchers, _chunk_texts(sent), facts) if matchers else None
     out["retrieval_failure"] = bool(matchers) and not expect_refusal and ret.get("recall_at_k", 0.0) == 0.0
 
     context = "\n".join(c.snippet for c in resp.citations) + "\n" + "\n".join(
@@ -108,10 +110,17 @@ def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
             out["correctness"] = 0.8 * fc + 0.2 * f1
         out["key_fact_coverage"] = None if math.isnan(fc) else fc
         if refused:
-            out["answer_relevancy"] = 0.0
+            out["answer_relevancy"] = out["answer_relevancy_embedding"] = 0.0
         else:
             emb = service.embedder
-            out["answer_relevancy"] = max(0.0, cosine(emb.embed_query(str(row["question"])), emb.embed_documents([resp.answer])[0]))
+            out["answer_relevancy_embedding"] = max(0.0, cosine(emb.embed_query(str(row["question"])),
+                                                                emb.embed_documents([resp.answer])[0]))
+            if service.llm is None:          # offline mode: the embedding score is the only relevancy measure
+                out["answer_relevancy"], out["relevancy_method"] = out["answer_relevancy_embedding"], "embedding"
+            else:                            # LLM failed (rate limit): left unscored, never mixed with the other method
+                generated = _llm_relevancy(service, str(row["question"]), resp.answer)
+                out["answer_relevancy"] = generated
+                out["relevancy_method"] = "question_generation" if generated is not None else "unscored"
     out["unanswered"] = (not expect_refusal) and (not expect_either) and refused
     out["hallucination"] = (not refused) and resp.answer_type not in ("golden_direct", "golden_semantic") and bool(
         (resp.grounding or {}).get("unsupported_numbers") or (faith is not None and faith < 0.5))
@@ -134,6 +143,62 @@ def _chunk_texts(items: list[dict]) -> list[str]:
     return texts
 
 
+RELEVANCY_SYSTEM = ("You will be shown an answer given by a help assistant ({scope}). Write the one question a user most "
+                    "likely asked to receive exactly this answer. Reply with the question only.")
+
+
+RELEVANCY_CACHE = Path("reports/.relevancy_cache.json")
+_relevancy_cache: dict[str, str] | None = None
+
+
+def _generated_question(service: ChatService, answer: str) -> str:
+    """The question the LLM thinks `answer` replies to. Cached by answer text: approved answers are identical in every
+    run, so after the first run they cost no tokens (the free Groq tier allows 200k tokens a day)."""
+    import hashlib
+
+    global _relevancy_cache
+    if _relevancy_cache is None:
+        try:
+            _relevancy_cache = json.loads(RELEVANCY_CACHE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _relevancy_cache = {}
+    key = hashlib.sha1(answer.strip().encode("utf-8")).hexdigest()
+    if key in _relevancy_cache:
+        return _relevancy_cache[key]
+    from backend.generation.llm_client import reasoning_effort
+    from backend.products import get_product
+    with reasoning_effort("low"):
+        generated = service.llm.complete(RELEVANCY_SYSTEM.format(scope=get_product().description), answer[:1500],
+                                         max_tokens=300).text.strip()
+    if generated:
+        _relevancy_cache[key] = generated
+        try:
+            RELEVANCY_CACHE.parent.mkdir(parents=True, exist_ok=True)
+            RELEVANCY_CACHE.write_text(json.dumps(_relevancy_cache, indent=0), encoding="utf-8")
+        except OSError:
+            pass
+    return generated
+
+
+def _llm_relevancy(service: ChatService, question: str, answer: str) -> float | None:
+    """RAGAS-style answer relevancy: the LLM writes the question this answer replies to, and the score is the
+    embedding similarity of that question with the one actually asked. Comparing question with question avoids the
+    plain question-vs-answer similarity, which marks short, direct answers down (4 Dec 2026: the hand-written
+    expected answers scored 0.715 on it, below the bot). None when the LLM is unavailable: the answer is left
+    unscored rather than given the other method's score."""
+    if service.llm is None or not answer.strip():
+        return None
+    try:
+        generated = _generated_question(service, answer)
+    except Exception as exc:  # rate limit / outage
+        logger.warning("Relevancy question generation failed (%s); answer left unscored", exc)
+        return None
+    if not generated:
+        return None
+    emb = service.embedder
+    return max(0.0, cosine(emb.embed_query(question), emb.embed_query(generated)))
+
+
 def _context_text(service: ChatService, resp) -> str:
     """Full text of the retrieved chunks (top 5) for context-recall measurement."""
     return "\n".join(t for t in _chunk_texts(resp.retrieved[:5]) if t)
@@ -150,7 +215,10 @@ def summarize(df: pd.DataFrame) -> dict:
             "mrr": safe_mean(in_scope["mrr"]), "ndcg_at_k": safe_mean(in_scope["ndcg_at_k"]),
             "context_precision": safe_mean(in_scope["context_precision"]),
             "context_recall": safe_mean(in_scope["context_recall"]),
+            "precision_sent": safe_mean(in_scope["precision_sent"]),
             "faithfulness": safe_mean(d["faithfulness"]), "answer_relevancy": safe_mean(in_scope["answer_relevancy"]),
+            "answer_relevancy_embedding": safe_mean(in_scope.get("answer_relevancy_embedding", pd.Series(dtype=float))),
+            "relevancy_unscored": int((d.get("relevancy_method", pd.Series(dtype=str)) == "unscored").sum()),
             "correctness": safe_mean(d["correctness"]),
             "latency_p50_ms": percentile(d["latency_ms"], 50), "latency_p95_ms": percentile(d["latency_ms"], 95),
             "avg_prompt_tokens": safe_mean(d["prompt_tokens"]), "avg_completion_tokens": safe_mean(d["completion_tokens"]),
@@ -224,8 +292,9 @@ def _fmt(v) -> str:
 
 def write_report(df: pd.DataFrame, summary: dict, out_dir: Path, k: int, config: dict) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    metrics = ["questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr", "ndcg_at_k", "context_precision",
-               "context_recall", "faithfulness", "answer_relevancy", "correctness", "hallucination_rate", "unanswered_rate",
+    metrics = ["questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels", "precision_sent",
+               "mrr", "ndcg_at_k", "context_precision", "context_recall", "faithfulness", "answer_relevancy",
+               "answer_relevancy_embedding", "relevancy_unscored", "correctness", "hallucination_rate", "unanswered_rate",
                "out_of_scope_refusal_rate", "retrieval_failures", "golden_direct_answers", "latency_p50_ms",
                "latency_p95_ms", "avg_prompt_tokens", "avg_completion_tokens", "avg_cost_usd", "total_cost_usd"]
     order = ["overall", "company", "products", "faq_exact", "faq_paraphrase", "multi_part", "multi_article",
@@ -251,12 +320,17 @@ def write_report(df: pd.DataFrame, summary: dict, out_dir: Path, k: int, config:
               "- **Recall@K**: question has at least one relevant source in the top K retrieved chunks.",
               "- **Precision@K**: share of the top K chunks that are relevant: they match a label OR state the "
               "expected key facts. **precision_at_k_labels** = label matches only (the definition before "
-              "3 Dec 2026).",
+              "3 Dec 2026). Fixed K counts empty slots against questions whose answer exists in only 1-2 passages.",
+              "- **precision_sent**: share of the passages actually given to the model (or the approved answer "
+              "returned) that are relevant. Since 4 Dec 2026 passages scoring below 0.4 x the best re-rank score are "
+              "not sent, so this can differ from precision@K.",
               "- **MRR**: 1 / rank of the first relevant chunk. **NDCG@K**: rank-discounted relevance.",
               "- **Context precision**: RAGAS-style average precision of relevant chunks in the ranked context.",
               "- **Context recall**: share of expected key facts present in the retrieved context.",
               "- **Faithfulness**: share of answer sentences supported by the sources (lexical grounding check; numbers must match).",
-              "- **Answer relevancy**: embedding similarity between question and answer.",
+              "- **Answer relevancy** (since 4 Dec 2026): the LLM writes the question the answer replies to; score = "
+              "embedding similarity of that question with the real one (RAGAS method). "
+              "**answer_relevancy_embedding** = question-vs-answer similarity (the definition before 4 Dec 2026).",
               "- **Correctness**: 0.8 x key-fact coverage + 0.2 x token F1 vs. expected answer (out-of-scope: 1 if correctly refused).",
               "- **Hallucination rate**: answered questions with unsupported numbers or faithfulness < 0.5.",
               "- **Unanswered rate**: in-scope questions that were refused / clarified.", "",
@@ -335,7 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     report = write_report(df, summary, out_dir, args.k, config)
     try:
         from backend.services.metrics_service import record_evaluation_run
-        keep = ("questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels", "mrr",
+        keep = ("questions", "routing_accuracy", "recall_at_k", "precision_at_k", "precision_at_k_labels",
+                "precision_sent", "answer_relevancy_embedding", "mrr",
                 "ndcg_at_k",
                 "context_precision", "context_recall", "faithfulness", "answer_relevancy", "correctness",
                 "hallucination_rate", "unanswered_rate", "out_of_scope_refusal_rate", "latency_p50_ms",

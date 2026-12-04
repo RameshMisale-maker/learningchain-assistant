@@ -451,6 +451,28 @@ _GREETING_ONLY = (
     r"^\s*((hi+|hello+|hey+|hiya|helo+|hlo+|hllo|hellow|helllo|hai|hy|hie|yo|greetings|namaste|namaskar)"
     r"(\s+(there|team|{names}bot|all))?|(good|gud|gd)\s*(morning|afternoon|evening|day)|gm)\s*[!.?]*\s*$")
 AFFIRM_RE = re.compile(r"^\s*(yes|yeah|yep|yup|sure|ya|of course|go ahead)\s*[!.?]*\s*$", re.IGNORECASE)
+# the WHOLE message asks what the assistant can do ("What can you help me with?") - answered from the product's
+# capabilities text; "What can you tell me about revocation?" is a real question and does not match
+CAPABILITY_RE = re.compile(
+    r"^\s*(?:(?:so|ok|okay|and|hi|hello|hey)[\s,]+)*(?:"
+    r"(?:what|how)\s+(?:else\s+|all\s+)?(?:can|could|do|will|would)\s+you\s+(?:help|do|assist|support)(?:\s+me)?"
+    r"(?:\s+(?:with|for))?(?:\s+(?:here|today|now))?"
+    r"|what\s+(?:kind|type|sort)s?\s+of\s+(?:things|questions|topics|stuff|help)\s+(?:can|could|do)\s+(?:i|you)\s+"
+    r"(?:ask|answer|help\s+with|get)(?:\s+(?:you|here))?(?:\s+(?:about|with))?"
+    r"|what\s+(?:things|questions|topics)\s+(?:can|could|do)\s+(?:i|you)\s+(?:ask|answer)(?:\s+(?:you|here))?(?:\s+about)?"
+    r"|what\s+can\s+i\s+ask(?:\s+you)?(?:\s+about)?"
+    r"|what\s+are\s+you\s+(?:able\s+to\s+do|capable\s+of|for|good\s+at)"
+    r"|what\s+(?:is|are)\s+your\s+(?:purpose|role|job|capabilities|features|functions)"
+    r"|what\s+do\s+you\s+do|how\s+do\s+you\s+work|how\s+does\s+this\s+(?:chat|bot|chatbot|assistant)\s+work"
+    r")\s*[?.!]*\s*$", re.IGNORECASE)
+# the user asks for a person ("Can I talk to a human?") - the support contacts, without the complaint apology
+HANDOVER_RE = re.compile(
+    r"\b(?:talk|speak|chat|connect|transfer|put)\s+(?:me\s+)?(?:to|with|through\s+to)\s+(?:a\s+|an\s+|the\s+|your\s+|"
+    r"some\s+)?(?:human|person|real\s+person|live\s+(?:agent|person|chat|support)|agent|representative|rep|someone|"
+    r"somebody|executive|staff|support\s+(?:team|agent|person|executive|staff)|customer\s+(?:care|service|support)"
+    r"(?:\s+(?:team|agent|executive))?)\b"
+    r"|\b(?:want|need|get\s+me|prefer)\s+(?:a\s+|to\s+talk\s+to\s+a\s+)?(?:human|real\s+person|live\s+agent|person)\b"
+    r"|\b(?:human|live|real)\s+(?:agent|support|operator)\b", re.IGNORECASE)
 
 QUESTION_WORDS = ["what", "how", "who", "why", "when", "where", "which", "can", "could", "does", "do", "is", "are",
                   "tell", "explain", "show", "give", "list", "describe"]
@@ -539,7 +561,8 @@ def escalation_re() -> re.Pattern:
 
 def is_small_talk(text: str) -> bool:
     """Greeting / thanks / bye / yes - handled by fixed replies, so no normalization or LLM call is needed."""
-    return bool(greeting_only_re().match(text or "") or greeting_re().match(text or "") or AFFIRM_RE.match(text or ""))
+    return bool(greeting_only_re().match(text or "") or greeting_re().match(text or "") or AFFIRM_RE.match(text or "")
+                or CAPABILITY_RE.match(text or ""))
 
 
 def _words(text: str) -> list[str]:
@@ -659,6 +682,10 @@ def classify_message(text: str, history: list[dict] | None = None, known_word: C
         return MessageIntent(GREETING if (social.greeting or social.name) else SMALL_TALK, reason="social message")
     if greeting_re().match(t) or AFFIRM_RE.match(t) or is_acknowledgement(t):
         return MessageIntent(SMALL_TALK, reason="small talk")
+    if CAPABILITY_RE.match(t):          # "What can you help me with?" - not a knowledge question
+        return MessageIntent(SMALL_TALK, reply=_replies().what_can_you_do, reason="capabilities")
+    if HANDOVER_RE.search(t):           # "Can I talk to a human?" - support contacts, no apology
+        return MessageIntent(ESCALATION, reply=_replies().human_handover, reason="asks for a person -> support")
 
     # 1b. frustration, anger, insults or swearing: calm acknowledgement, ask what went wrong (support if repeated)
     real_question = bool(words) and words[0] in QUESTION_WORDS and len(words) >= 4

@@ -633,17 +633,20 @@ class ChatService:
             reranked.sort(key=lambda c: c.rerank_score, reverse=True)
         k = s.top_k_rerank + (2 if route.intent == "comparison" else 0)
         top = self._distinct_top([c for c in reranked if c.rerank_score >= s.min_rerank_score], k)
+        # before the coverage steps below, which add back what a comparison side or a sub-question needs
+        top = self._relative_cutoff(top, s.rerank_relative_cutoff)
         if route.intent == "comparison":
             top = self._ensure_entity_coverage(top, reranked, route.entities)
         if sub_pools:
             with stage("rerank_ms"):
                 top = self._ensure_sub_question_coverage(top, reranked, sub_pools)
+        top_ids = {t.id for t in top}
         retrieved_dbg = [{"id": c.id, "kb": c.kb, "score": round(c.rerank_score, 3), "doc_name": c.meta.get("doc_name"),
                           "source_file": c.meta.get("source_file"), "section": c.meta.get("section"),
                           "qid": c.meta.get("qid", ""), "product_name": c.meta.get("product_name", ""),
-                          "entity_name": c.meta.get("entity_name", "")}
+                          "entity_name": c.meta.get("entity_name", ""), "in_context": c.id in top_ids}
                          # reported in context order (what the model reads first), then the rest of the re-ranking
-                         for c in (top + [r for r in reranked if r.id not in {t.id for t in top}])[:10]]
+                         for c in (top + [r for r in reranked if r.id not in top_ids])[:10]]
         kbs_used = sorted({c.kb for c in top}) or route.knowledge_bases
         clarify = self._broad_topic_clarification(convo.strip_social(original), history, top, reranked) \
             or self._broad_topic_clarification(query, history, top, reranked)
@@ -1311,6 +1314,16 @@ class ChatService:
             elif c.entity_match:
                 c.rerank_score = min(1.0, c.rerank_score + 0.1)
         ranked.sort(key=lambda c: c.rerank_score, reverse=True)
+
+    @staticmethod
+    def _relative_cutoff(top: list[Candidate], ratio: float) -> list[Candidate]:
+        """Drop passages far weaker than the best one instead of always filling every slot: a question with one
+        relevant FAQ entry no longer sends four loosely related passages along with it. The best passage is always
+        kept; ratio <= 0 disables the cutoff."""
+        if ratio <= 0 or len(top) <= 1:
+            return top
+        floor = ratio * max(c.rerank_score for c in top)
+        return [top[0]] + [c for c in top[1:] if c.rerank_score >= floor]
 
     @staticmethod
     def _distinct_top(ranked: list[Candidate], k: int,
