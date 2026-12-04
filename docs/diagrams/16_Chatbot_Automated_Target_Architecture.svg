@@ -1,4 +1,4 @@
-<svg font-family="Segoe UI, Calibri, Arial, sans-serif" viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 2 Dec evaluation.">
+<svg font-family="Segoe UI, Calibri, Arial, sans-serif" viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 4 Dec evaluation.">
 <style>
 @page { size: 1600px 1290px; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -221,7 +221,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <use href="#gate" x="644" y="348" width="52" height="52"/>
 <text x="670" y="418" text-anchor="middle" class="t" font-size="13.5">Quality Gate</text>
 <text x="670" y="435" text-anchor="middle" class="s">pytest (~750) · hit@5 / MRR</text>
-<text x="670" y="450" text-anchor="middle" class="s">precision@5 by key facts</text>
+<text x="670" y="450" text-anchor="middle" class="s">precision of passages sent</text>
 <text x="670" y="465" text-anchor="middle" class="s">approved-answer check · RAGAS</text>
 <circle cx="724" cy="358" r="11" fill="#13294b"/><text x="724" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">10</text>
 <use href="#robot" x="904" y="348" width="52" height="52"/>
@@ -299,16 +299,16 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="1150" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#robot" x="1198.0" y="680" width="44" height="44"/>
 <text x="1220.0" y="742" text-anchor="middle" class="t" font-size="13.5">AI Super Agent</text>
-<text x="1220.0" y="759" text-anchor="middle" class="s">Python ChatService</text>
-<text x="1220.0" y="774" text-anchor="middle" class="s">guard · grounding</text>
-<text x="1220.0" y="789" text-anchor="middle" class="s">fallback declines gaps</text>
+<text x="1220.0" y="759" text-anchor="middle" class="s">guard · grounding</text>
+<text x="1220.0" y="774" text-anchor="middle" class="s">fallback declines gaps</text>
+<text x="1220.0" y="789" text-anchor="middle" class="s">capabilities · handover</text>
 <circle cx="1166" cy="684" r="11" fill="#13294b"/><text x="1166" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">20</text>
 <rect x="1310" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#search" x="1358.0" y="680" width="44" height="44"/>
 <text x="1380.0" y="742" text-anchor="middle" class="t" font-size="13.5">Hybrid Search</text>
 <text x="1380.0" y="759" text-anchor="middle" class="s">vectors + keywords</text>
 <text x="1380.0" y="774" text-anchor="middle" class="s">MiniLM rerank top 5</text>
-<text x="1380.0" y="789" text-anchor="middle" class="s">near-duplicates skipped</text>
+<text x="1380.0" y="789" text-anchor="middle" class="s">drops weak + duplicates</text>
 <circle cx="1326" cy="684" r="11" fill="#13294b"/><text x="1326" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">21</text>
 <path d="M1130 742 H1146" class="flow" marker-end="url(#a)"/>
 <path d="M1290 742 H1306" class="flow" marker-end="url(#a)"/>
@@ -319,7 +319,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="30" y="900" width="1550" height="268" rx="10" class="red" stroke-dasharray="8 6"/>
 <text x="805.0" y="891" text-anchor="middle" class="h"></text>
 <circle cx="48" cy="900" r="11" fill="#13294b"/><text x="48" y="904" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">22</text>
-<text x="66" y="895" class="h">PERFORMANCE · FULL EVALUATION 3 DEC 2026 AFTER THE FIXES · 183 QUESTIONS THROUGH THE LIVE PIPELINE · GROQ GPT-OSS-120B · NOTES COMPARE WITH 2 DEC</text>
+<text x="66" y="895" class="h">PERFORMANCE · EVALUATION 4 DEC 2026 · 183 QUESTIONS THROUGH THE LIVE PIPELINE · GROQ GPT-OSS-120B · NOTES COMPARE WITH 3 DEC</text>
 <text x="48" y="928" class="t" font-size="14">Retrieval · does it find the right source?</text>
 <text x="826" y="928" class="t" font-size="14">Generation · is the answer right, grounded and fast?</text>
 <line x1="808" y1="914" x2="808" y2="1156" stroke="#e9eef5" stroke-width="2"/>
@@ -327,50 +327,50 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="48" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="66" y="978" font-size="26" font-weight="800" fill="#13294b">0.97</text>
 <text x="66" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Recall@5</text>
-<text x="66" y="1018" class="s" font-size="11.2">2 Dec: 0.92</text>
+<text x="66" y="1018" class="s" font-size="11.2">3 Dec: 0.97 · 2 Dec: 0.92</text>
 <rect x="236" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.91</text>
+<text x="254" y="978" font-size="26" font-weight="800" fill="#13294b">0.90</text>
 <text x="254" y="1000" font-size="12.5" font-weight="700" fill="#13294b">MRR</text>
-<text x="254" y="1018" class="s" font-size="11.2">2 Dec: 0.84</text>
+<text x="254" y="1018" class="s" font-size="11.2">3 Dec: 0.91</text>
 <rect x="424" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="424" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="442" y="978" font-size="26" font-weight="800" fill="#13294b">0.92</text>
 <text x="442" y="1000" font-size="12.5" font-weight="700" fill="#13294b">nDCG@5</text>
-<text x="442" y="1018" class="s" font-size="11.2">2 Dec: 0.86</text>
+<text x="442" y="1018" class="s" font-size="11.2">3 Dec: 0.92</text>
 <rect x="612" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="612" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="630" y="978" font-size="26" font-weight="800" fill="#13294b">0.995</text>
 <text x="630" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Routing accuracy</text>
 <text x="630" y="1018" class="s" font-size="11.2">right knowledge base</text>
 <rect x="48" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="48" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
-<text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.74</text>
-<text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision@5</text>
-<text x="66" y="1122" class="s" font-size="11.2">key-fact rule · label-only 0.65</text>
+<rect x="48" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="66" y="1082" font-size="26" font-weight="800" fill="#13294b">0.81</text>
+<text x="66" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Precision (sent)</text>
+<text x="66" y="1122" class="s" font-size="11.2">target 0.80 · was 0.79</text>
 <rect x="236" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="236" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="254" y="1082" font-size="26" font-weight="800" fill="#13294b">0.96</text>
 <text x="254" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context recall</text>
-<text x="254" y="1122" class="s" font-size="11.2">2 Dec: 0.95</text>
+<text x="254" y="1122" class="s" font-size="11.2">3 Dec: 0.96</text>
 <rect x="424" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="424" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="442" y="1082" font-size="26" font-weight="800" fill="#13294b">0.90</text>
+<text x="442" y="1082" font-size="26" font-weight="800" fill="#13294b">0.89</text>
 <text x="442" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Context precision</text>
-<text x="442" y="1122" class="s" font-size="11.2">2 Dec: 0.83</text>
+<text x="442" y="1122" class="s" font-size="11.2">3 Dec: 0.90</text>
 <rect x="612" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="612" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="630" y="1082" font-size="26" font-weight="800" fill="#13294b">1.00</text>
 <text x="630" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Company recall@5</text>
-<text x="630" y="1122" class="s" font-size="11.2">2 Dec: 0.94 (intro fix)</text>
+<text x="630" y="1122" class="s" font-size="11.2">3 Dec: 1.00</text>
 <rect x="826" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.84</text>
+<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.845</text>
 <text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
-<text x="844" y="1018" class="s" font-size="11.2">2 Dec: 0.82 · word-matched</text>
+<text x="844" y="1018" class="s" font-size="11.2">3 Dec: 0.84 · word-matched</text>
 <rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.999</text>
+<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.997</text>
 <text x="1032" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Faithfulness</text>
 <text x="1032" y="1018" class="s" font-size="11.2">claims backed by sources</text>
 <rect x="1202" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
@@ -387,22 +387,22 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="826" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="844" y="1082" font-size="26" font-weight="800" fill="#13294b">22/22</text>
 <text x="844" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Declines when it should</text>
-<text x="844" y="1122" class="s" font-size="11.2">2 Dec: 16/22</text>
+<text x="844" y="1122" class="s" font-size="11.2">0 wrong declines (3 Dec: 3)</text>
 <rect x="1014" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="1014" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
-<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.75</text>
+<rect x="1014" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
+<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.83</text>
 <text x="1032" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Answer relevancy</text>
-<text x="1032" y="1122" class="s" font-size="11.2">short answers score low</text>
+<text x="1032" y="1122" class="s" font-size="11.2">new method · provisional</text>
 <rect x="1202" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1202" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
-<text x="1220" y="1082" font-size="26" font-weight="800" fill="#13294b">0.55 s</text>
+<text x="1220" y="1082" font-size="26" font-weight="800" fill="#13294b">0.54 s</text>
 <text x="1220" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Latency p50</text>
-<text x="1220" y="1122" class="s" font-size="11.2">p95 25 s (Groq minute cap)</text>
+<text x="1220" y="1122" class="s" font-size="11.2">p95 22.7 s (Groq minute cap)</text>
 <rect x="1390" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1390" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="1408" y="1082" font-size="26" font-weight="800" fill="#13294b">$0</text>
 <text x="1408" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Cost per question</text>
-<text x="1408" y="1122" class="s" font-size="11.2">1,546 in / 57 out tokens</text>
+<text x="1408" y="1122" class="s" font-size="11.2">1,584 in / 60 out tokens</text>
 <rect x="30" y="1184" width="1550" height="30" rx="6" fill="#f8fafc" stroke="#d5dde8"/>
 <path d="M44 1199 H96" stroke="#1c4f8c" stroke-width="8"/><text x="106" y="1203" class="s">knowledge data</text>
 <path d="M222 1199 H272" class="flow" marker-end="url(#a)"/><text x="282" y="1203" class="s">automatic flow</text>
@@ -412,8 +412,8 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="878" y="1191" width="6" height="16" rx="2" fill="#f08c00"/><text x="890" y="1203" class="s">being improved</text>
 <text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
 <rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
-<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 3 Dec:</text>
-<text x="146" y="1239" class="s">fallback declines gaps when Groq is down (13, 20) · near-duplicates skipped (21) · possessives match the plain word (21) · generic headings left out of search (9) · precision@5 by key facts (10) · test labels P09 / P11 follow the approved answers (22)</text>
+<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 4 Dec:</text>
+<text x="146" y="1239" class="s">passages below 0.4 × the best score not sent to the LLM (21) · “What can you help me with?” lists the topics and “talk to a human” gives the support contacts (20) · precision measured on the passages sent (10) · answer relevancy by the RAGAS method (22)</text>
 <text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
