@@ -59,3 +59,24 @@ def test_fallback_check_ignores_instruction_words_and_splits_hyphenated_words():
     assert "list" not in chat._fallback_unsafe(q, top) and "pre-printed" not in chat._fallback_unsafe(q, top)
     # an undocumented topic is still declined
     assert chat._fallback_unsafe("Does it offer an uptime SLA guarantee?", top).startswith("not in the sources")
+
+
+# ------------------------------------------------------------------------------------------------ listed counts
+@pytest.mark.parametrize("q, listed", [
+    ("Which institution use learningchain, how many are named?", True),
+    ("How many institutions are listed in the presentation?", True),
+    ("List the certificate issuance modes, and tell me how many of them involve a pre-printed template", True),
+    ("How many universities use LearningChain?", False),
+    ("How many steps are there?", False),
+])
+def test_count_of_named_items_is_allowed(q, listed):
+    from backend.generation.grounding import asks_listed_count, uncounted_numbers
+    from backend.generation.prompt_builder import SourceRef
+    from backend.retrieval.hybrid import Candidate
+    from ingestion.vector_store import StoredChunk
+
+    assert asks_listed_count(q) is listed
+    cand = Candidate(chunk=StoredChunk(id="s", text="Used by University A, and by B and C.", metadata={}), kb="products")
+    ref = SourceRef(sid="S1", candidate=cand, metadata={})
+    bad = uncounted_numbers(q, "Three universities are named: A, B and C [S1].", [ref])
+    assert (bad == []) is listed           # a total the sources never state is still rejected

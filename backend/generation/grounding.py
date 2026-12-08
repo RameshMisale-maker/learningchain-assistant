@@ -82,11 +82,24 @@ COUNT_CLAIM_RE = re.compile(rf"(?<![\w.,])(\d+(?:,\d{{3}})*|(?:{_NUMBER_WORDS})\
                              re.IGNORECASE)
 
 
+# "how many are named?", "how many institutions are listed?", "how many of them are mentioned in the presentation?":
+# the count of the items the sources name - counting that list IS the answer (not a total the sources never give)
+_LISTED_COUNT_RE = re.compile(
+    r"\bhow\s+many\b[^?.!]{0,60}?\b(?:named|listed|mentioned|given|shown|cited|referenced|in\s+(?:the|that|this)\s+list)\b"
+    # "list the modes and tell me how many of them involve a pre-printed template": a count over the asked-for list
+    r"|\blist\b[^?!]{0,120}\bhow\s+many\s+of\s+(?:them|these|those)\b",
+    re.IGNORECASE)
+
+
+def asks_listed_count(question: str) -> bool:
+    return bool(_LISTED_COUNT_RE.search(question or ""))
+
+
 def uncounted_numbers(question: str, answer: str, refs: list[SourceRef]) -> list[str]:
     """For a "how many ..." question: counts in the answer ("**12** universities") that the sources do not state
     in the same way ("12 universities"). The model must copy a stated total, never count list items itself; the
     plain number check is not enough because the same digits often occur elsewhere (a date, a page number)."""
-    if not COUNT_QUESTION_RE.search(question or ""):
+    if not COUNT_QUESTION_RE.search(question or "") or asks_listed_count(question):
         return []
     text = _CITATION_RE.sub(" ", answer or "")
     text = re.sub(r"(?im)^\s*(?:\d+[.)]|step\s*\d+\s*:?)\s+", " ", text)      # list / step numbering

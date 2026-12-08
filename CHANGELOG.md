@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08 (late) - "How many are named?" may be answered with the count of the named items
+
+- With the model available (gpt-oss-20b), "Which institution use learningchain, how many are named?" was answered
+  correctly ("three institutions") and then thrown away by the count guard, which allows only totals the sources
+  state. Asking how many items the sources **name / list / mention**, or "list X and tell me how many of them ...",
+  asks for a count of the listed items, so the guard now allows it (`grounding.asks_listed_count`) and system
+  prompt rule 4 tells the model to give it as "N are named: ...". "How many universities use LearningChain?" still
+  needs a stated total.
+
 ## 2026-12-08 (night) - Follow-ups without a subject, "insurance" for "issuance", LLM-limit behaviour
 
 - **"how many are named?" / "which one uses API integration?" are follow-ups.** They contain no pronoun, so the
