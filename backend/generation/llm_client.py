@@ -251,9 +251,11 @@ class AnthropicClient(LLMClient):
         first: float | None = None
         parts: list[str] = []
         try:
+            effort = (self.settings.anthropic_effort or "").strip().lower()
+            extra = {"output_config": {"effort": effort}} if effort else {}
             with self.client.messages.stream(
                     model=self.model, max_tokens=max_tokens or self.settings.llm_max_tokens, system=system,
-                    messages=[{"role": "user", "content": user}]) as stream:
+                    messages=[{"role": "user", "content": user}], **extra) as stream:
                 for text in stream.text_stream:
                     if first is None:
                         first = time.perf_counter()

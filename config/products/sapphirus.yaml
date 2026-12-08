@@ -86,6 +86,66 @@ phrase_fixes:
   '\b(certificates?)\s+insurance\b': '\1 issuance'
   '\binsurance\s+(modes?|process|of\s+certificates?)\b': 'issuance \1'
   '\b(certificates?)\s+issuence\b': '\1 issuance'
+# official websites: "give me the website link" is answered from here directly
+websites:
+  Sapphirus: https://sapphirus.in/
+  LearningChain: https://learningchain.in/
+# general concepts of the field: "what is a smart contract?" with no answer in the documentation gets a short,
+# labelled general explanation (never facts about the company or its products)
+general_concepts:
+- blockchain
+- distributed ledger
+- ledger
+- smart contract
+- decentralization
+- decentralisation
+- decentralized
+- decentralised
+- consensus mechanism
+- cryptography
+- hashing
+- hash function
+- public key
+- private key
+- digital signature
+- encryption
+- immutability
+- tamper-proof
+- digital certificate
+- e-certificate
+- certificate
+- digital credential
+- credential
+- verifiable credential
+- credential verification
+- qr code
+- nft
+- web3
+- tokenization
+- tokenisation
+- artificial intelligence
+- ai
+- machine learning
+- deep learning
+- generative ai
+- llm
+- cloud computing
+- cloud
+- saas
+- paas
+- iaas
+- data analytics
+- business intelligence
+- big data
+- data warehouse
+- devops
+- cybersecurity
+- api
+- digital transformation
+- application management
+- managed services
+- erp
+- iot
 domain_terms:
 - certificate
 - certificates

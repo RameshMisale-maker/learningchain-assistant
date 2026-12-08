@@ -42,7 +42,7 @@ All settings are environment variables - see `.env.example` (fully commented). E
 | Variable | Value |
 |---|---|
 | `ANTHROPIC_API_KEY` | **Required** for generated answers (backend only). Without it answers are extractive (quoted sources). |
-| `ANTHROPIC_MODEL` | `claude-sonnet-4-5` as requested. **Deprecated - retires 2026-11-30 on the Claude API.** Switch to `claude-sonnet-5-5` and re-run the evaluation before launch. |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` (Claude Opus 5.5, $4 / $20 per 1M tokens) - the previous `claude-sonnet-4-5` retired on 2026-11-30. Cheaper options: `claude-sonnet-5-5` ($2 / $10) or `claude-haiku-5-5` ($0.10 / $0.50); re-run the evaluation after a switch. `ANTHROPIC_EFFORT` (default `low`) sets the thinking depth. |
 | `LLM_PRICE_INPUT_PER_1M` / `LLM_PRICE_OUTPUT_PER_1M` | Your model's current published price (cost tracking). |
 | `TOKEN_HASH_SECRET`, `POSTGRES_PASSWORD`, `WEBHOOK_SECRET` | Long random secrets. |
 | `CORS_ORIGINS`, `WIDGET_ALLOWED_ORIGINS` | The chat host and the sites that may embed the widget. |

@@ -82,6 +82,36 @@ COUNT_CLAIM_RE = re.compile(rf"(?<![\w.,])(\d+(?:,\d{{3}})*|(?:{_NUMBER_WORDS})\
                              re.IGNORECASE)
 
 
+_COUNTED_NOUN_RE = re.compile(r"\b(?:how\s+many|number\s+of|total\s+(?:number|count)\s+of|count\s+of)\s+"
+                              r"(?:the\s+|of\s+the\s+|your\s+|its\s+)?([a-z]{3,})", re.IGNORECASE)
+_NOT_NOUNS = {"are", "is", "were", "was", "do", "does", "did", "have", "has", "can", "will", "would", "times", "of"}
+# nouns that count the same thing: "how many employees?" is answered by "200 people" or "150 professionals"
+_COUNT_SYNONYMS = ({"empl", "staf", "peop", "memb", "prof", "work", "team", "engi"},
+                   {"univ", "inst", "coll", "scho", "clie", "cust", "orga", "comp"})
+
+
+def counted_noun(question: str) -> str:
+    """What a "how many ..." question counts ("employees" for "how many employees have in <company>?"), or ""."""
+    m = _COUNTED_NOUN_RE.search(question or "")
+    noun = m.group(1).lower() if m else ""
+    return "" if noun in _NOT_NOUNS else noun
+
+
+def states_count_of(question: str, answer: str) -> bool:
+    """The answer states a count of what the question counts: "how many employees?" needs "200 employees" (or "200
+    people"), not "five years". A question without a counted noun accepts any count."""
+    claims = [w.lower()[:4] for _, w in COUNT_CLAIM_RE.findall((answer or "").replace("*", ""))]
+    if not claims:
+        return False
+    noun = counted_noun(question)
+    if not noun:
+        return True
+    stem_ = noun[:4]
+    group = next((g for g in _COUNT_SYNONYMS if stem_ in g), None) or (
+        set(n[:4] for n in _GENERIC_COUNT_NOUNS) if stem_ in _GENERIC_COUNT_NOUNS else {stem_})
+    return any(c in group for c in claims)
+
+
 # "how many are named?", "how many institutions are listed?", "how many of them are mentioned in the presentation?":
 # the count of the items the sources name - counting that list IS the answer (not a total the sources never give)
 _LISTED_COUNT_RE = re.compile(

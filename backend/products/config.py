@@ -103,6 +103,10 @@ class Replies(_Strict):
     chit_chat: str = "Thanks for sharing! Is there anything I can help you with today?"   # small talk, no question
     how_are_you: str = "I'm doing well, thanks for asking! How can I help?"
     no_office: str = "No - we don't have an office in {place}. Our offices are in {offices}."
+    # label under an answer to a general concept question that the documentation does not cover
+    general_note: str = "_General information - not from {company} documentation._"
+    general_related: str = "In {product}, you may also be looking for:"
+    website: str = "The {name} website is {url}"
     human_handover: str = "Of course - our support team is happy to help you directly. You can reach them here:"
     frustration: str = ("Sorry you're having a frustrating time. What's going wrong? I'll do my best to help, or I can "
                         "connect you with our support team.")
@@ -180,6 +184,12 @@ class ProductConfig(_Strict):
     # there" (cities, areas, states, countries). Any other place gets a direct "No" (empty = feature off).
     office_locations: list[str] = Field(default_factory=list)
     office_place_names: list[str] = Field(default_factory=list)
+    # general concepts of the product's field ("blockchain", "smart contract", "QR code"): a "what is ...?" question
+    # about one of them that the documentation does not answer gets a short, labelled general explanation
+    general_concepts: list[str] = Field(default_factory=list)
+    # official websites by name ({"<Company>": "https://<company-site>/"}): "give me the website link" is answered
+    # from here directly (retrieval matched "links to third-party websites" in the terms of use)
+    websites: dict[str, str] = Field(default_factory=dict)
     languages: list[str] = Field(default_factory=lambda: ["en"])
     retrieval: Retrieval
     golden_threshold: float = Field(default=0.78, ge=0, le=1)

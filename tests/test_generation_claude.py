@@ -40,7 +40,7 @@ def _anthropic_client(chunks, stop_reason="end_turn", delay=0.0):
     from config.settings import get_settings
 
     client = object.__new__(AnthropicClient)
-    client.settings, client._sdk, client.model = get_settings(), anthropic, "claude-sonnet-4-5"
+    client.settings, client._sdk, client.model = get_settings(), anthropic, "claude-opus-5-5"
     client.client = SimpleNamespace(messages=SimpleNamespace(
         stream=lambda **kw: _FakeStream(chunks, stop_reason, delay)))
     return client
@@ -90,7 +90,9 @@ def test_anthropic_request_has_no_sampling_params(workspace):
     client.client = SimpleNamespace(messages=SimpleNamespace(
         stream=lambda **kw: (seen.update(kw), _FakeStream(["ok"]))[1]))
     client.complete("sys", "user")
-    assert "temperature" not in seen and seen["model"] == "claude-sonnet-4-5" and seen["system"] == "sys"
+    assert "temperature" not in seen and seen["model"] == "claude-opus-5-5" and seen["system"] == "sys"
+    # Opus 5.5 rejects a disabled / budgeted "thinking" setting: depth is set with effort only
+    assert "thinking" not in seen and seen["output_config"] == {"effort": client.settings.anthropic_effort}
 
 
 # ----------------------------------------------------------------------------- prompt

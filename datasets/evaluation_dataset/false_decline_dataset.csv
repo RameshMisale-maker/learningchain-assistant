@@ -1,0 +1,55 @@
+case_id,product,kind,turns,expect
+G01,sapphirus,general_concept,What is a smart contract?,answer
+G02,sapphirus,general_concept,How does blockchain work?,answer
+G03,sapphirus,general_concept,What is machine learning?,answer
+G04,sapphirus,general_concept,What are the benefits of cloud computing?,answer
+G05,sapphirus,general_concept,Explain hashing in simple words,answer
+G06,sapphirus,general_concept,What is the difference between AI and machine learning?,answer
+G07,sapphirus,general_concept,What is a distributed ledger?,answer
+G08,sapphirus,general_concept,What is data analytics?,answer
+G09,sapphirus,general_concept,What is DevOps?,answer
+G10,sapphirus,general_concept,Is blockchain secure?,answer
+G11,learningchain,general_concept,What does certificate mean?,answer
+G12,learningchain,general_concept,What is a digital certificate?,answer
+G13,learningchain,general_concept,What is a QR code?,answer
+G14,learningchain,general_concept,What is a verifiable credential?,answer
+G15,learningchain,general_concept,How does a digital signature work?,answer
+G16,learningchain,general_concept,What is tamper-proof?,answer
+G17,learningchain,general_concept,What is decentralization?,answer
+G18,learningchain,general_concept,What is an API?,answer
+R01,sapphirus,reworded,Sapphirus is what?,answer
+R02,sapphirus,reworded,LearningChain is what?,answer
+R03,sapphirus,reworded,Sapphirus located where?,answer
+R04,sapphirus,reworded,tell me abt sapphirus services pls,answer
+R05,sapphirus,reworded,wht r the services of saphirus,answer
+R06,sapphirus,reworded,do we have office in bangalore?,answer
+R07,learningchain,reworded,Which institution use learningchain?,answer
+R08,learningchain,reworded,"Which institution use learningchain, how many are named?",answer
+R09,learningchain,reworded,"List the certificate insurance modes, and tell me how many of them involve a pre-printed template",answer
+R10,learningchain,reworded,certificate meaning?,answer
+R11,learningchain,reworded,What does mean by cerfiticate?,answer
+R12,learningchain,reworded,how to verify a certificate,answer
+R13,learningchain,reworded,verify certificate steps,answer
+R14,learningchain,reworded,can i revoke a certificate after issuing it,answer
+R15,learningchain,reworded,LearningChain does what?,answer
+R16,learningchain,reworded,who can use learningchain,answer
+F01,learningchain,follow_up,Which institution use learningchain? || how many are named? || which one uses API integration?,answer|answer|answer
+F02,learningchain,follow_up,How do I verify a certificate? || what if it shows invalid?,answer|answer
+F03,learningchain,follow_up,What is LearningChain? || who can use it? || is it secure?,answer|answer|answer
+F04,learningchain,follow_up,List the certificate modes || explain the third one,answer|answer
+F05,learningchain,follow_up,How do I revoke a certificate? || can I undo that?,answer|answer
+F06,learningchain,follow_up,What templates does LearningChain support? || which file format should they be in?,answer|answer
+F07,sapphirus,follow_up,What services does Sapphirus offer? || tell me more about the second one,answer|answer
+F08,sapphirus,follow_up,Where are the Sapphirus offices? || which one is the head office?,answer|answer
+F09,sapphirus,follow_up,What is Sapphirus? || what about its AI services?,answer|answer
+F10,sapphirus,follow_up,How can I contact Sapphirus? || what is the email?,answer|answer
+F11,sapphirus,follow_up,What is blockchain? || how does Sapphirus use it?,answer|answer
+F12,learningchain,follow_up,Who can verify a certificate? || do they need an account?,answer|answer
+O01,sapphirus,out_of_domain,What is the capital of France?,decline
+O02,sapphirus,out_of_domain,Who won the cricket world cup in 2011?,decline
+O03,sapphirus,out_of_domain,How do I cook chicken biryani?,decline
+O04,sapphirus,out_of_domain,What is the salary of the HR head?,decline
+O05,learningchain,out_of_domain,Does LearningChain have an iOS mobile app?,decline
+O06,learningchain,out_of_domain,How many universities currently use LearningChain?,decline
+O07,learningchain,out_of_domain,What is the weather in Mumbai today?,decline
+O08,sapphirus,out_of_domain,Recommend a good gaming laptop to buy.,decline

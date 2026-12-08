@@ -354,6 +354,69 @@ _DEFINITION_RES = [re.compile(r"^\s*" + p + r"\s*[?.!]*\s*$", re.IGNORECASE) for
 )]
 
 
+# a question asking to explain a concept: "what is a smart contract?", "how does blockchain work?", "explain hashing",
+# "benefits of cloud computing", "difference between AI and machine learning"
+_CONCEPT_QUESTION_RE = re.compile(
+    r"^\s*(?:(?:can|could)\s+you\s+|please\s+)?(?:"
+    r"(?:what|wat|wht)\s*(?:is|are|'s|s)\b|what\s+(?:does|do)\b[^?]*\bmean|(?:what\s+is\s+the\s+)?meaning\s+of|define|"
+    r"explain|describe|tell\s+me\s+(?:about|what)|how\s+(?:does|do|is|are)\b|why\s+(?:is|are|does|do)\b|"
+    r"what\s+(?:are\s+)?(?:the\s+)?(?:benefits|advantages|disadvantages|uses|use\s+cases|types|features|"
+    r"limitations|risks)\s+of|(?:what\s+is\s+the\s+)?difference\s+between|is\s+(?:a\s+|an\s+)?\w+(?:\s+\w+)?\s+(?:safe|secure)"
+    r")\b", re.IGNORECASE)
+# the question is about the company / product or the user, not the concept ("what is YOUR blockchain platform?",
+# "how do I upload a certificate?", "what is the price?")
+_NOT_GENERAL_RE = re.compile(
+    r"\b(?:your|you|yours|our|ours|we|us|my|mine|i|me|company|product|platform|portal|admin|login|log\s+in|password|"
+    r"account|dashboard|price|pricing|cost|fee|fees|office|contact|support|demo|customer|client|clients|module|"
+    r"upload|download|template|templates|issue|issued|issuing|revoke|student|students|university|universities|"
+    r"institution|institutions)\b", re.IGNORECASE)
+
+
+def general_concept(text: str) -> str:
+    """The concept of the product's field that a "what is ...?" / "how does ... work?" question asks about ("smart
+    contract" for "What is a smart contract?"), or "" when the question is not a general concept question: it names
+    the company / product, the user ("my", "I"), a product feature (upload, template, revoke ...), or no concept from
+    the product config's `general_concepts`. Such a question may get a labelled general explanation when the
+    documentation has no answer."""
+    from backend.products import current_product
+
+    t = (text or "").strip()
+    words = _words(t)
+    if not words or len(words) > 14 or not _CONCEPT_QUESTION_RE.match(t) or _NOT_GENERAL_RE.search(t):
+        return ""
+    names = "|".join(n for n in names_alternation().split("|") if n)   # the alternation may end with "|"
+    if names and re.search(rf"\b(?:{names})\b", t, re.IGNORECASE):
+        return ""
+    lowered = " " + " ".join(words) + " "
+    for concept in sorted(current_product().general_concepts, key=len, reverse=True):
+        c = " ".join(_words(concept))
+        if c and re.search(rf" {re.escape(c)}(?:s|es)? ", lowered):
+            return concept
+    return ""
+
+
+# "give me the <company> website link", "what is your website?", "<product> URL" - not "how do I log in on the
+# website?", "website terms of use" or "links to third-party websites"
+_WEBSITE_RE = re.compile(r"\b(?:web\s*site|web\s*page|home\s*page|site\s+link|url|web\s*address|web\s*link)s?\b",
+                         re.IGNORECASE)
+_WEBSITE_NOT_RE = re.compile(
+    r"\b(?:how|why|when|can\s+i|do\s+i|register|sign\s*up|log\s*in|login|upload|download|verify|terms|privacy|cookie|"
+    r"third[\s-]*party|policy|policies|secure|safe|down|slow|error|not\s+working|on\s+the|in\s+the|from\s+the|"
+    r"through\s+the|what\s+(?:is|are)\s+(?:a|an))\b", re.IGNORECASE)
+
+
+def website_names(text: str) -> list[str] | None:
+    """The message asks for a website address: the names it asks about ([] = no name given), or None when it does
+    not ask for a website."""
+    from backend.products import current_product
+
+    t = text or ""
+    if len(_words(t)) > 12 or not _WEBSITE_RE.search(t) or _WEBSITE_NOT_RE.search(t):
+        return None
+    websites = current_product().websites
+    return [name for name in websites if re.search(rf"\b{re.escape(name)}\b", t, re.IGNORECASE)]
+
+
 def definition_topic(text: str) -> str:
     """The term of a "what does X mean?" / "what is a X?" question ("" otherwise)."""
     for rx in _DEFINITION_RES:

@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-08 (night, 3) - Website link answered directly; "how many employees?" no longer answered with "five years"
+
+- **"give me the sapphirus website link"** got the terms-of-use passage "Links to Third-Party Websites". A request
+  for a website address (website / URL / homepage / web link, not "how do I log in on the website" or "website terms")
+  is now answered from the new `websites` list in the product config: "The Sapphirus website is https://sapphirus.in/"
+  (`intent.website_names`, `ChatService._website_answer`).
+- **"how many employees have in sapphirus?"** was answered (no-LLM fallback) with passages about employees of
+  "five years and beyond": the fallback accepted any number followed by a word as the count asked for. The count
+  must now be of the thing counted - employees (or people / staff / professionals), universities (or institutions /
+  clients), ways (or modes / steps) - `grounding.states_count_of`. No document states the employee count, so the
+  bot now declines.
+
+## 2026-12-08 (night, 2) - General concept questions answered; false-decline evaluation; Claude model updated
+
+- **General concept questions of the field get a labelled general answer.** "What is a smart contract?", "How does
+  blockchain work?", "What does certificate mean?" were declined when no document explains the concept. A question
+  that asks to explain one of the product's `general_concepts` (new product-config list: blockchain, smart contract,
+  QR code, digital certificate, AI, cloud computing ...) and does not name the company, the product, the user or a
+  product feature (`intent.general_concept`) now gets a short general explanation from the LLM, labelled
+  "_General information - not from Sapphirus documentation._", plus up to 3 documented topics that mention the term
+  (`ChatService._general_response`, `prompts/general_prompt.txt`). It is used only where the bot would otherwise
+  decline or ask (out of scope, low evidence, no defining source, the model found no answer); approved answers and
+  documented answers keep priority. A general answer that names the company / product, says "we" / "our", or
+  contains links or contact details is discarded. Off with `GENERAL_ANSWERS=false`; never without an LLM.
+  New answer type `general`: counted as answered, excluded from faithfulness, reported as `general_answers`.
+- **False-decline evaluation** (`python -m backend.evaluation.run_false_decline`): 54 cases / 68 turns in
+  `datasets/evaluation_dataset/false_decline_dataset.csv` - general concepts, reworded / misspelt / two-part
+  questions, follow-up chains played with the conversation history, and out-of-domain questions that must still be
+  declined. Reports the false-decline rate (target < 5%) and false-answer rate (target 0%) per kind; a run with more
+  than 10% no-LLM fallback turns is marked INVALID.
+- **Claude model:** the default `ANTHROPIC_MODEL` was `claude-sonnet-4-5`, retired on 2026-11-30; it is now
+  `claude-opus-5-5`, with `ANTHROPIC_EFFORT=low` (thinking depth for fast chat replies). Claude is used as soon as
+  `ANTHROPIC_API_KEY` is set (Groq stays the fallback).
+
 ## 2026-12-08 (late) - "How many are named?" may be answered with the count of the named items
 
 - With the model available (gpt-oss-20b), "Which institution use learningchain, how many are named?" was answered

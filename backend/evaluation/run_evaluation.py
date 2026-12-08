@@ -90,7 +90,7 @@ def evaluate_row(service: ChatService, row: dict, k: int, score_relevancy: bool 
     faith = (resp.grounding or {}).get("faithfulness")
     if resp.answer_type in ("golden_direct", "golden_semantic"):
         faith = 1.0
-    out["faithfulness"] = None if refused else faith
+    out["faithfulness"] = None if refused or resp.answer_type == "general" else faith
     if expect_either:
         out["correctness"] = None
         out["answer_relevancy"] = None
@@ -231,6 +231,8 @@ def summarize(df: pd.DataFrame) -> dict:
             "unanswered_rate": safe_mean(in_scope["unanswered"].astype(float)) if len(in_scope) else None,
             "out_of_scope_refusal_rate": safe_mean(d["oos_correct"].dropna().astype(float)) if d["oos_correct"].notna().any() else None,
             "golden_direct_answers": int(d["answer_type"].isin(["golden_direct", "golden_semantic"]).sum()),
+            # labelled general explanations (not from the documentation): not counted in faithfulness
+            "general_answers": int((d["answer_type"] == "general").sum()),
             "answer_types": d["answer_type"].value_counts().to_dict(),
         }
     summary = {"overall": block(df)}

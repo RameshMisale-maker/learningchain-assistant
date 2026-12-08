@@ -69,7 +69,10 @@ class Settings:
     # Used only while the primary provider has no API key (e.g. Claude primary, Groq/OpenAI-compatible fallback)
     llm_fallback_provider: str = field(default_factory=lambda: _env("LLM_FALLBACK_PROVIDER", "").lower())
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY", ""))
-    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-sonnet-4-5"))
+    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-5-5"))
+    # Claude thinking depth: low | medium | high | xhigh | max. "low" suits a support chat (fast replies; thinking
+    # cannot use up the small answer budget); empty = the model's own default
+    anthropic_effort: str = field(default_factory=lambda: _env("ANTHROPIC_EFFORT", "low"))
     llm_temperature: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE", 0.0))
     llm_max_tokens: int = field(default_factory=lambda: _env_int("LLM_MAX_TOKENS", 900))
     # how-to questions: room for every step of a long procedure (the answer is still only what the sources say)
@@ -141,6 +144,9 @@ class Settings:
     # a passage scoring below this share of the best passage's re-rank score is not sent to the LLM (4 Dec 2026:
     # 0.4 drops 27 of 395 passages in the 162-question test set, 26 of them irrelevant, and loses no key fact)
     rerank_relative_cutoff: float = field(default_factory=lambda: _env_float("RERANK_RELATIVE_CUTOFF", 0.4))
+    # a general concept question of the product's field that the documentation does not answer ("What is a smart
+    # contract?") gets a short, labelled general explanation from the LLM instead of "no confirmed information"
+    general_answers: bool = field(default_factory=lambda: _env_bool("GENERAL_ANSWERS", True))
     min_query_coverage_llm: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE_LLM", 0.25))
     min_query_coverage: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE", 0.40))
     max_context_chars: int = field(default_factory=lambda: _env_int("MAX_CONTEXT_CHARS", 9000))

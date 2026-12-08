@@ -21,7 +21,7 @@ from backend.generation.extractive import extractive_answer
 from backend.generation.grounding import (REFUSAL_TEXT, GroundingReport, cited_ids, is_refusal, lexical_grounding,
                                           tidy_table_answer, trim_unsupported,
                                           llm_grounding, normalize_citations, remove_invalid_citations,
-                                          remove_unknown_urls, uncounted_numbers, COUNT_QUESTION_RE,
+                                          remove_unknown_urls, uncounted_numbers, states_count_of, COUNT_QUESTION_RE,
                                           COUNT_CLAIM_RE, strip_citations)
 from backend.generation.failover import AllProvidersDown, reset_dense_flag
 from backend.generation.structured import parse_reply
@@ -564,14 +564,25 @@ class ChatService:
             return ChatResponse(answer=small_talk_reply(query, user.roles, first=first),
                                 answer_type="closing" if is_closing(query) else "greeting", confidence=1.0,
                                 **base)
+        # "What is a smart contract?": a general concept of the product's field - when the documentation has no answer
+        # it gets a short, labelled general explanation instead of a decline (see _general_response)
+        concept = self._general_concept(original, standalone)
         if route.intent == "out_of_scope":
             # "any alternative?" / "who are your competitors?": answer that point rather than the generic decline
             kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
             if kind and not route.reason.startswith("not in this assistant's knowledge bases"):
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="out_of_scope", **base)
+            if concept and not route.reason.startswith(("excluded topic", "not in this assistant's")):
+                general = self._general_response(original, concept, base, reason="out of scope for the documentation")
+                if general is not None:
+                    return general
             return ChatResponse(answer=s.out_of_scope_text, answer_type="out_of_scope", **base)
         if route.intent == "clarify":
+            if concept:
+                general = self._general_response(original, concept, base, reason="unclear scope")
+                if general is not None:
+                    return general
             return ChatResponse(answer=route.clarification, answer_type="clarification", **base)
         if route.intent == "access_denied":
             names = ", ".join(s.kb_config()["knowledge_bases"][k].get("display_name", k) for k in route.denied_kbs)
@@ -588,6 +599,12 @@ class ChatService:
         if office_reply:
             base["route"]["office_fact"] = True
             return ChatResponse(answer=office_reply, answer_type="generated", confidence=1.0, **base)
+        # "give me the <company> website link": the official address from the product config (retrieval matched
+        # "links to third-party websites" in the terms of use)
+        website_reply = self._website_answer(original)
+        if website_reply:
+            base["route"]["website_fact"] = True
+            return ChatResponse(answer=website_reply, answer_type="generated", confidence=1.0, **base)
 
         # ---------------- golden fast path
         with stage("golden_match_ms"):
@@ -689,6 +706,13 @@ class ChatService:
             or self._broad_topic_clarification(query, history, top, reranked)
         if clarify:
             base["route"]["broad_topic"] = True
+            if concept and (convo.definition_topic(convo.strip_social(original)) or convo.definition_topic(query)):
+                # "What does certificate mean?": the general meaning, then the documented topics to choose from
+                general = self._general_response(original, concept, base, related=self._bullets(clarify),
+                                                 knowledge_bases=kbs_used, retrieved=retrieved_dbg,
+                                                 reason="no source defines the term")
+                if general is not None:
+                    return general
             return ChatResponse(answer=clarify, answer_type="clarification", knowledge_bases=kbs_used,
                                 retrieved=retrieved_dbg, **base)
         if route.ambiguous and (not top or top[0].rerank_score < AMBIGUOUS_MIN_SCORE or self._insufficient(expanded, top)):
@@ -710,13 +734,20 @@ class ChatService:
                                     golden_match=golden_info, retrieved=retrieved_dbg, **base)
             # a short question about a documented term that we could not pin down ("What does mean by
             # certificate?"): ask what the user means, with the documented topics, rather than decline
+            unclear = ""
             if not (convo.has_premise(original) or convo.asks_existence(original)):
                 unclear = self._unclear_term_clarification(query, reranked) \
                     or self._unclear_term_clarification(convo.strip_social(original), reranked)
-                if unclear:
-                    base["route"]["unclear_term"] = True
-                    return ChatResponse(answer=unclear, answer_type="clarification", knowledge_bases=kbs_used,
-                                        retrieved=retrieved_dbg, **base)
+            if concept:
+                general = self._general_response(original, concept, base, related=self._bullets(unclear),
+                                                 knowledge_bases=kbs_used, retrieved=retrieved_dbg,
+                                                 reason="not enough evidence in the documentation")
+                if general is not None:
+                    return general
+            if unclear:
+                base["route"]["unclear_term"] = True
+                return ChatResponse(answer=unclear, answer_type="clarification", knowledge_bases=kbs_used,
+                                    retrieved=retrieved_dbg, **base)
             return ChatResponse(answer=REFUSAL_TEXT, answer_type="refusal", knowledge_bases=kbs_used,
                                 golden_match=golden_info, retrieved=retrieved_dbg, **base)
 
@@ -853,7 +884,7 @@ class ChatService:
             answer_type = "extractive"
             asked = f"{query} {standalone}"
             plain = strip_citations(answer)
-            if self.llm is not None and ((COUNT_QUESTION_RE.search(asked) and not COUNT_CLAIM_RE.search(plain))
+            if self.llm is not None and ((COUNT_QUESTION_RE.search(asked) and not states_count_of(asked, plain))
                                          or (YEAR_QUESTION_RE.search(asked) and not YEAR_RE.search(plain))):
                 # "How many universities use it?" / "In which year was it founded?": a quoted passage without the
                 # count or year asked for reads like an answer
@@ -869,6 +900,12 @@ class ChatService:
             if kind:
                 answer = convo.opinion_reply(kind)
                 base["route"]["refusal_kind"] = kind
+            elif concept and llm_result is not None:
+                # the documentation was searched and the model found no answer in it: a general explanation
+                general = self._general_response(original, concept, base, knowledge_bases=kbs_used,
+                                                 retrieved=retrieved_dbg, reason="the sources do not answer it")
+                if general is not None:
+                    return general
         used = cited_ids(answer) or ([refs[0].sid] if answer_type != "refusal" else [])
         citations = self._citations(refs, used)
         confidence = round(min(1.0, top[0].rerank_score * (0.5 + 0.5 * report.faithfulness)), 3)
@@ -1078,6 +1115,17 @@ class ChatService:
         listed = ", ".join(offices[:-1]) + " and " + offices[-1] if len(offices) > 1 else offices[0]
         return _replies().no_office.format(place=shown, offices=listed)
 
+    @staticmethod
+    def _website_answer(question: str) -> str:
+        """"The <Company> website is https://<company-site>/" for a request for a website address; the websites of
+        the names asked about, else all of the product's websites. "" when the message does not ask for one."""
+        websites = dict(current_product().websites or {})
+        names = convo.website_names(convo.strip_social(question or ""))
+        if names is None or not websites:
+            return ""
+        template = _replies().website
+        return "\n".join(template.format(name=n, url=websites[n]) for n in (names or list(websites)))
+
     def _yes_to_undocumented(self, query: str, asked: str, answer: str) -> bool:
         """A yes / no question about something no indexed document mentions, answered with "Yes"."""
         if not re.match(r"^\s*(does|do|is|are|can|could|will|would|has|have)\b", query or "", re.IGNORECASE):
@@ -1147,6 +1195,59 @@ class ChatService:
             return ""
         bullets = "\n".join(f"- {o[0].upper()}{o[1:]}" for o in options)
         return f"Could you tell me which part of **{topic}** you mean? For example:\n{bullets}"
+
+    def _general_concept(self, *questions: str) -> str:
+        """The field concept a general question asks about ("smart contract"), or "" (see intent.general_concept).
+        Only with an LLM and GENERAL_ANSWERS on - there is no general explanation without a model."""
+        if self.llm is None or not self.settings.general_answers:
+            return ""
+        return next((c for c in (convo.general_concept(convo.strip_social(q)) for q in questions if q) if c), "")
+
+    def _general_response(self, question: str, concept: str, base: dict, related: list[str] | None = None,
+                          knowledge_bases: list[str] | None = None, retrieved: list[dict] | None = None,
+                          reason: str = "") -> "ChatResponse | None":
+        """A short, labelled general explanation of a field concept the documentation does not cover ("What is a
+        smart contract?"), with the documented topics that mention it. None when the model fails, says NONE, or
+        writes anything about a company / product (names, "we" / "our", links, contacts) - the caller then keeps
+        its own reply. Never used for facts about the company or its products."""
+        from backend.generation.prompt_builder import load_prompt
+        from backend.routing.router import names_alternation
+
+        product = current_product()
+        try:
+            result = self.llm.complete("You explain general technology concepts briefly and neutrally.",
+                                       load_prompt("general_prompt.txt").format(
+                                           concept=concept, question=question, field=product.covers_text("and")),
+                                       max_tokens=500, temperature=0.2)
+        except Exception as exc:
+            logger.warning("general answer failed (%s)", exc)
+            return None
+        text = strip_citations(result.text or "").strip()
+        names = "|".join(n for n in names_alternation().split("|") if n)
+        if (not text or text.upper().startswith("NONE") or len(text) > 1800
+                or (names and re.search(rf"\b(?:{names})\b", text, re.IGNORECASE))
+                or re.search(r"\b(?:we|our|ours|us)\b", text, re.IGNORECASE)
+                or re.search(r"https?://|www\.|@[a-z0-9-]+\.|\+?\d[\d\s-]{8,}\d", text, re.IGNORECASE)):
+            logger.info("general answer rejected for %r", question)
+            return None
+        replies = product.replies
+        answer = f"{text}\n\n{replies.general_note.format(company=product.company_short or product.company)}"
+        if related:
+            bullets = "\n".join(f"- {r}" for r in related[:3])
+            answer += f"\n\n{replies.general_related.format(product=product.display_name)}\n{bullets}"
+        base["route"]["general_concept"] = concept
+        base["route"]["general_reason"] = reason
+        resp = ChatResponse(answer=answer, answer_type="general", knowledge_bases=knowledge_bases or [],
+                            confidence=0.5, retrieved=retrieved or [], model=result.model,
+                            warnings=["general explanation (not from the documentation)"], **base)
+        resp.prompt_tokens, resp.completion_tokens = result.prompt_tokens, result.completion_tokens
+        resp.cost_usd = round(result.cost_usd(self.settings), 6)
+        return resp
+
+    @staticmethod
+    def _bullets(text: str) -> list[str]:
+        """The "- item" lines of a clarifying question (the documented topics it offers)."""
+        return [ln[2:].strip() for ln in (text or "").splitlines() if ln.startswith("- ")]
 
     @staticmethod
     def _defines(term: str, cand: Candidate) -> bool:
