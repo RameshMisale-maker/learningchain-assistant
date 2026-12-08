@@ -160,6 +160,34 @@ incomplete_hints:
   tell: '"Tell me about the features of LearningChain"'
   explain: '"Explain how certificate verification works"'
 enabled_tools: []
+# "Do you have an office in <place>?" - from https://sapphirus.in/contacts/ (keep in sync with the website). A place not
+# listed in office_locations or office_place_names gets a direct "No - ... Our offices are in ..." (no LLM call).
+office_locations:
+- Hyderabad (head office)
+- Bhopal
+- New Delhi
+- Mohali
+- Pune
+- Atlanta, USA
+office_place_names:
+- Delhi
+- HITEC City
+- Hi-tech City
+- Kondapur
+- Jubilee Enclave
+- Telangana
+- Madhya Pradesh
+- SAS Nagar
+- Punjab
+- Erandwane
+- Maharashtra
+- Peachtree Corners
+- Georgia
+- India
+- USA
+- US
+- United States
+- America
 languages:
 - en
 - hi

@@ -169,6 +169,7 @@
   <text x="638" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">approved Q&amp;A</text>
   <text x="638" y="1115" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">≥ 0.78 → verbatim</text>
   <text x="638" y="1136" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">no match → search</text>
+<text x="638" y="1157" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">office in X? → direct No</text>
   <rect x="340" y="1035" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="358" y="1068" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Hybrid search</text>
   <text x="358" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">dense 40 + BM25 40</text>

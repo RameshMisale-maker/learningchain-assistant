@@ -220,6 +220,32 @@ def has_premise(text: str) -> bool:
     return bool(PREMISE_RE.search(text or ""))
 
 
+# A yes / no question about whether a place exists ("Do we have an office in Bangalore?", "Is there a branch in
+# Chennai?", "Does the company have a presence in Dubai?"). When the sources list the real locations the honest reply is
+# a confident "No - our offices are in ..." rather than "no confirmed information" (user request, 8 Dec).
+EXISTENCE_RE = re.compile(
+    r"^\s*(do|does|did|is|are|have|has)\b.{0,60}?\b(office|offices|branch|branches|campus|centre|center|facility|"
+    r"presence|location|locations|headquarters|hq)\b.{0,40}?\b(in|at)\s+(?P<place>[^?.!,;]{2,60})", re.IGNORECASE)
+_PLACE_STOP = re.compile(r"\s+(that|which|who|where|for|to|and|or|with|handling|handles|near|so|because)\b.*$",
+                         re.IGNORECASE)
+
+
+def asks_existence(text: str) -> bool:
+    """A yes / no question about whether an office / branch / presence exists somewhere (see EXISTENCE_RE)."""
+    return bool(EXISTENCE_RE.search(text or ""))
+
+
+def existence_place(text: str) -> str:
+    """The place asked about in an existence question: "Do we have an office in Bangalore that handles support?" ->
+    "Bangalore"; "" when the message is not one."""
+    m = EXISTENCE_RE.search(text or "")
+    if not m:
+        return ""
+    place = _PLACE_STOP.sub("", m.group("place")).strip(" '\"")
+    place = re.sub(r"^(the|a|an)\s+(city\s+of\s+)?", "", place, flags=re.IGNORECASE)
+    return place[:40]
+
+
 # "How do I upload <named file type> ...?" takes for granted that the named thing is supported
 HOW_TO_RE = re.compile(r"^\s*(how\s+(do|can|should|would|could)\s+(i|we|you|one|users?)\b|how\s+to\b|steps\s+to\b|"
                        r"where\s+(do|can)\s+(i|we)\b)", re.IGNORECASE)

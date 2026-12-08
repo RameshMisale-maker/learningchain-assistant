@@ -148,6 +148,8 @@ CORRECTION_PROMPT = (
     # worked example (8 Dec): without it "What does the <company> office in <city> do?" got NONE 3 times out of 3
     "Example: QUESTION \"What does the Acme office in Paris do?\" with a SOURCE listing Acme's offices in London and "
     "Berlin -> \"Acme's offices are in London and Berlin [S1] - Paris is not among them.\"\n"
+    "For a yes / no question start with \"No - \": QUESTION \"Do you have an office in Paris?\" -> \"No - Acme's "
+    "offices are in London and Berlin [S1].\"\n"
     "A list of what exists IS the answer even though it does not name the assumption. You do not have to answer the "
     "whole QUESTION: correcting the false part (e.g. that an office exists in that city) is the whole reply, even when "
     "the SOURCES cannot answer the rest. Do not add steps, advice or anything else the SOURCES do not state.\n"
@@ -565,6 +567,13 @@ class ChatService:
             base["route"]["guest"] = not user.authenticated      # guests are offered the sign-in (ui_action)
             return ChatResponse(answer=text, answer_type="access_denied", **base)
 
+        # ---------------- "Do you have an office in <place>?" for a place with no office: a direct, confident "No" with
+        # the real office list (product config), whichever LLM is available - the correction call depended on the model
+        office_reply = self._office_answer(original) or self._office_answer(standalone)
+        if office_reply:
+            base["route"]["office_fact"] = True
+            return ChatResponse(answer=office_reply, answer_type="generated", confidence=1.0, **base)
+
         # ---------------- golden fast path
         with stage("golden_match_ms"):
             golden_best = self._best_golden(expanded, route, user.roles, qvec)
@@ -674,7 +683,8 @@ class ChatService:
             kbs_used = sorted({c.kb for c in top[:3]})
         # a question built on a wrong assumption ("Is your Chennai office open on Saturday?") is short of evidence by
         # nature - the city is in no source; it goes on to the LLM and the correction step instead of a bare decline
-        premise_question = self.llm is not None and bool(top) and convo.has_premise(original)
+        premise_question = self.llm is not None and bool(top) and (convo.has_premise(original)
+                                                                  or convo.asks_existence(original))
         if not top or (self._insufficient(expanded, top) and not premise_question):
             # an opinion / comparison / worry ("any negatives?", "any alternative", "I assume lots of problems"):
             # answer the point the user raised instead of the bare "no confirmed information" sentence
@@ -729,7 +739,8 @@ class ChatService:
                     # it from the facts the sources do state (rule 2a) instead of declining; it still declines when
                     # the sources say nothing on that point. Plain yes/no questions never trigger it.
                     assumed = self._terms_missing_from(original, refs)
-                    if convo.has_premise(original) or (assumed and convo.asks_how_to(original)):
+                    if convo.has_premise(original) or (assumed and (convo.asks_how_to(original)
+                                                                    or convo.asks_existence(original))):
                         fixed = self._correct_assumption(original, refs, assumed, llm_result)
                         if fixed:
                             warnings.append("wrong assumption corrected on retry"
@@ -1016,6 +1027,25 @@ class ChatService:
                 llm_result.completion_tokens += out.completion_tokens or 0
                 text = self._accepted_correction(out, refs)
         return text
+
+    @staticmethod
+    def _office_answer(question: str) -> str:
+        """"No - we don't have an office in Bangalore. Our offices are in Hyderabad (head office), ..." for an existence
+        question about a place that is neither an office nor one of the product's office place names; "" otherwise
+        (a known place, or the product lists no offices - then the normal pipeline answers)."""
+        product = current_product()
+        offices = list(getattr(product, "office_locations", []) or [])
+        place = convo.existence_place(question or "")
+        if not offices or not place:
+            return ""
+        known = [re.sub(r"\s*\(.*?\)", "", n).split(",")[0].strip().lower()
+                 for n in offices + list(getattr(product, "office_place_names", []) or [])]
+        low = place.lower()
+        if any(k and re.search(rf"\b{re.escape(k)}\b", low) for k in known):
+            return ""
+        shown = place if place[:1].isupper() else place.title()
+        listed = ", ".join(offices[:-1]) + " and " + offices[-1] if len(offices) > 1 else offices[0]
+        return _replies().no_office.format(place=shown, offices=listed)
 
     def _yes_to_undocumented(self, query: str, asked: str, answer: str) -> bool:
         """A yes / no question about something no indexed document mentions, answered with "Yes"."""

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08 (later) - "Do we have an office in Bangalore?" gets a confident "No"
+
+- **Office-existence questions answered from the product config.** "do we have office in bangalore?" got "I don't
+  have confirmed information": a yes / no question about something no source mentions was declined, and the
+  correction call that could say "No" depended on the model (gpt-oss-20b answered NONE when gpt-oss-120b was at its
+  daily limit). The product config now lists the offices from https://sapphirus.in/contacts/ (`office_locations`)
+  and the place names that mean "we are there" (`office_place_names`: areas, states, countries). A question
+  "Do / Does / Is there ... office / branch / presence ... in <place>?" about any other place gets an instant
+  "No - we don't have an office in Bangalore. Our offices are in Hyderabad (head office), Bhopal, New Delhi, Mohali,
+  Pune and Atlanta, USA." with no LLM call (`ChatService._office_answer`, `intent.existence_place`). Pune, India,
+  Kondapur and other known places still go through the normal search. Products without an office list are unchanged.
+- The correction prompt has a yes / no form ("No - ... [S1]") for other existence questions.
+
 ## 2026-12-08 - Fixes from the 4 Dec live test (wrong assumptions, two-part question, test token)
 
 - **More wrong-assumption wordings are corrected.** "What does the Sapphirus office in Bangalore do?" was declined:

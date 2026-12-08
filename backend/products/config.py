@@ -102,6 +102,7 @@ class Replies(_Strict):
     acknowledged: str = "Glad that helps - anything else I can help with?"
     chit_chat: str = "Thanks for sharing! Is there anything I can help you with today?"   # small talk, no question
     how_are_you: str = "I'm doing well, thanks for asking! How can I help?"
+    no_office: str = "No - we don't have an office in {place}. Our offices are in {offices}."
     human_handover: str = "Of course - our support team is happy to help you directly. You can reach them here:"
     frustration: str = ("Sorry you're having a frustrating time. What's going wrong? I'll do my best to help, or I can "
                         "connect you with our support team.")
@@ -172,6 +173,10 @@ class ProductConfig(_Strict):
     examples: list[str]
     incomplete_hints: dict[str, str] = Field(default_factory=dict)
     enabled_tools: list[str] = Field(default_factory=list)
+    # "Do you have an office in <place>?": the offices shown in the reply, and every place name that means "we are
+    # there" (cities, areas, states, countries). Any other place gets a direct "No" (empty = feature off).
+    office_locations: list[str] = Field(default_factory=list)
+    office_place_names: list[str] = Field(default_factory=list)
     languages: list[str] = Field(default_factory=lambda: ["en"])
     retrieval: Retrieval
     golden_threshold: float = Field(default=0.78, ge=0, le=1)

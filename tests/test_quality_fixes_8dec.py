@@ -126,3 +126,39 @@ def test_only_yes_no_questions_and_yes_answers_are_checked():
     assert not chat._yes_to_undocumented("Which apps exist?", "Which apps exist?", "Yes, a mobile app [S1].")
     q = "Does LearningChain have an iOS mobile app?"
     assert not chat._yes_to_undocumented(q, q, "There is a mobile app; the sources do not name iOS [S1].")
+
+
+# ------------------------------------------------------------------------------------------------ 5. office existence
+OFFICES = SimpleNamespace(office_locations=["Hyderabad (head office)", "Pune", "Atlanta, USA"],
+                          office_place_names=["Kondapur", "India", "USA"])
+
+
+@pytest.fixture()
+def offices(monkeypatch):
+    import backend.services.chat_service as cs
+    monkeypatch.setattr(cs, "current_product", lambda: OFFICES)
+    monkeypatch.setattr(cs, "_replies", lambda: SimpleNamespace(
+        no_office="No - we don't have an office in {place}. Our offices are in {offices}."))
+    return cs.ChatService
+
+
+@pytest.mark.parametrize("text, place", [("do we have office in bangalore?", "Bangalore"),
+                                         ("Is there a branch in the city of Chennai?", "Chennai"),
+                                         ("Does the company have a presence in Dubai?", "Dubai")])
+def test_no_office_there_gets_a_confident_no_with_the_office_list(offices, text, place):
+    reply = offices._office_answer(text)
+    assert reply.startswith(f"No - we don't have an office in {place}.")
+    assert "Hyderabad (head office), Pune and Atlanta, USA" in reply
+
+
+@pytest.mark.parametrize("text", ["Does it have an office in Pune?", "Do you have an office in India?",
+                                  "Is there an office in Kondapur?", "Do you have offices in Hyderabad and Pune?",
+                                  "Where are your offices?", "Do you offer blockchain services?"])
+def test_known_places_and_other_questions_use_the_normal_pipeline(offices, text):
+    assert offices._office_answer(text) == ""
+
+
+def test_the_feature_is_off_when_the_product_lists_no_offices(monkeypatch):
+    import backend.services.chat_service as cs
+    monkeypatch.setattr(cs, "current_product", lambda: SimpleNamespace(office_locations=[], office_place_names=[]))
+    assert cs.ChatService._office_answer("Do we have an office in Bangalore?") == ""
