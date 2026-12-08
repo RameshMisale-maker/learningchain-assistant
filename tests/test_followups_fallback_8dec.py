@@ -1,0 +1,61 @@
+"""8 Dec (night): subjectless follow-ups ("how many are named?"), a real word typed for a product word
+("certificate insurance modes"), and better behaviour when the LLM fails (daily limit) on a well-matched question."""
+from __future__ import annotations
+
+import pytest
+
+from backend.routing import intent as convo
+
+HISTORY = [{"role": "user", "content": "Which institutions use the product?"},
+           {"role": "assistant", "content": "Used by University A and by University B and C.", "answer_type": "generated"}]
+
+
+@pytest.mark.parametrize("text", ["how many are named?", "which one uses API integration?", "how many are there?",
+                                  "which ones are free?", "who else?"])
+def test_subjectless_question_after_an_answer_is_a_follow_up(text):
+    assert convo.is_subjectless_follow_up(text)
+    msg = convo.classify_message(text, HISTORY)
+    assert msg.intent == convo.FOLLOW_UP and msg.uses_history
+
+
+@pytest.mark.parametrize("text", ["How many universities use it?", "how many modes are there",
+                                  "Which institutions use the product, how many are named?"])
+def test_question_with_its_own_subject_is_not_subjectless(text):
+    assert not convo.is_subjectless_follow_up(text)
+
+
+def test_subjectless_question_without_history_is_a_normal_question():
+    assert convo.classify_message("how many are there?", []).intent != convo.FOLLOW_UP
+
+
+def test_phrase_fixes_correct_a_real_word_only_in_its_phrase():
+    from backend.products.context import use_product
+    from backend.routing.normalize import fuzzy_normalize
+
+    with use_product("learningchain"):
+        fixed, fixes = fuzzy_normalize("List the certificate insurance modes")
+        assert fixed == "List the certificate issuance modes"
+        assert ("certificate insurance", "certificate issuance") in fixes
+        assert fuzzy_normalize("Is my data covered by insurance?")[0] == "Is my data covered by insurance?"
+
+
+def _cand(cid, text, score=0.9):
+    from backend.retrieval.hybrid import Candidate
+    from ingestion.vector_store import StoredChunk
+
+    c = Candidate(chunk=StoredChunk(id=cid, text=text, metadata={"doc_name": "FAQ"}), kb="products")
+    c.rerank_score = score
+    return c
+
+
+def test_fallback_check_ignores_instruction_words_and_splits_hyphenated_words():
+    from backend.services.chat_service import ChatService
+
+    chat = ChatService.__new__(ChatService)
+    chat._undocumented_terms = lambda *a: []
+    top = [_cand("a", "Certificate modes: Pre-Printed, Customer Supplied, Digital issuance.")]
+    q = "List the certificate modes, and tell me how many of them involve a pre-printed template"
+    assert chat._fallback_unsafe(q, top) == "" or "template" in chat._fallback_unsafe(q, top)
+    assert "list" not in chat._fallback_unsafe(q, top) and "pre-printed" not in chat._fallback_unsafe(q, top)
+    # an undocumented topic is still declined
+    assert chat._fallback_unsafe("Does it offer an uptime SLA guarantee?", top).startswith("not in the sources")

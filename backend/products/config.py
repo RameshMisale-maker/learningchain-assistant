@@ -168,6 +168,9 @@ class ProductConfig(_Strict):
     glossary: list[GlossaryTerm]
     glossary_prompt: str = ""                              # optional verbatim glossary block for the clean-up prompt
     domain_terms: list[str] = Field(default_factory=list)
+    # real words typed in place of a product word, fixed only in this phrase (regex, case-insensitive) -> replacement:
+    # "certificate insurance modes" -> "certificate issuance modes" ("insurance" alone is a valid word)
+    phrase_fixes: dict[str, str] = Field(default_factory=dict)
     other_products: list[str] = Field(default_factory=list)    # names the normalizer should know
     topics: list[str]
     examples: list[str]

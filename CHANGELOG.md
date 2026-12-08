@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08 (night) - Follow-ups without a subject, "insurance" for "issuance", LLM-limit behaviour
+
+- **"how many are named?" / "which one uses API integration?" are follow-ups.** They contain no pronoun, so the
+  follow-up rewrite never ran and they were searched on their own. A short question that starts "how many / which
+  one(s) / which of them / who else ..." with no subject of its own is now treated as a follow-up after an answer
+  (`intent.is_subjectless_follow_up`); "How many universities use it?" names its subject and is unchanged.
+- **Real words typed for a product word are fixed in their phrase.** "certificate insurance modes" -> "certificate
+  issuance modes" (a new `phrase_fixes` list in the product config; "insurance" elsewhere is left alone).
+- **When the LLM fails (Groq daily limit) the bot no longer says "I don't have confirmed information" for questions
+  the sources clearly answer:**
+  - a two-part question whose main part has an approved answer gets that approved answer ("Which institutions use
+    LearningChain, how many are named?" -> the three named institutions);
+  - the no-LLM safety check ignores instruction words ("list", "tell", "involve", "how many") and reads hyphenated
+    words by their parts ("pre-printed"), and for a list question checks all the passages used - "List the
+    certificate issuance modes, and tell me how many involve a pre-printed template" now lists the 10 modes;
+  - a count the sources do not state ("How many universities use it?") is still declined without the LLM: the
+    extractive answer cannot tell a countable list from an undocumented number.
+- The live screenshot failures were all made while both Groq models were at their free-tier daily limit
+  (200k tokens/day each); re-check them with the LLM available after the limit resets.
+
 ## 2026-12-08 (evening) - Questions understood by their key words; unclear terms get a clarifying question
 
 - **"Sapphirus is what?" is answered like "What is Sapphirus?".** The greeting remover treated a leading product

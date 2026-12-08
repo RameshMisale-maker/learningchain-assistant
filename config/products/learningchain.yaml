@@ -42,6 +42,11 @@ glossary_prompt: '- Sapphirus (the company; misspellings: saphirus, sapphiras, s
   - Payment, Fee, Refund, Receipt, Invoice, Payment History
 
   '
+# a real word typed instead of a product word: fixed only in these phrases (regex -> replacement)
+phrase_fixes:
+  '\b(certificates?)\s+insurance\b': '\1 issuance'
+  '\binsurance\s+(modes?|process|of\s+certificates?)\b': 'issuance \1'
+  '\b(certificates?)\s+issuence\b': '\1 issuance'
 domain_terms:
 - certificate
 - certificates

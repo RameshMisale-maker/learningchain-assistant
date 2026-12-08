@@ -293,6 +293,25 @@ def is_elliptical_follow_up(text: str) -> bool:
     return bool(words) and len(words) <= 4 and (bool(_ELLIPTICAL_RE.match(text or "")) or bool(opinion_kind(text)))
 
 
+# a question that asks about "them" without saying so: "how many are named?", "which one uses API integration?",
+# "how many are there?", "who else?", "which of these is cheapest?"
+_SUBJECTLESS_RE = re.compile(
+    r"^\s*(?:and\s+|so\s+|ok(?:ay)?\s+)?(?:how\s+many|how\s+much|which\s+(?:one|ones)|which\s+of\s+(?:them|these|those)|"
+    r"who\s+else|what\s+else|any\s+others?|the\s+(?:first|second|third|last)\s+one)\b"
+    r"(?:\s+(?:are|is|were|was|do|does|did|of\s+them|there|named|listed|mentioned|in\s+total|altogether|exactly|"
+    r"uses?|has|have|supports?|needs?|involves?|requires?|[a-z]+))*\s*[?.!]*\s*$", re.IGNORECASE)
+_SUBJECT_NOUN_RE = re.compile(r"\bhow\s+(?:many|much)\s+(?!are\b|is\b|were\b|was\b|of\b|do\b|does\b|did\b|in\b|"
+                              r"named\b|listed\b|mentioned\b|there\b|exactly\b|altogether\b)[a-z]+", re.IGNORECASE)
+
+
+def is_subjectless_follow_up(text: str) -> bool:
+    """"how many are named?" / "which one uses API integration?" after an answer: the subject is the previous
+    turn. "How many universities use it?" names its subject and is a question of its own."""
+    words = _words(text)
+    return bool(words) and len(words) <= 7 and bool(_SUBJECTLESS_RE.match(text or "")) \
+        and not _SUBJECT_NOUN_RE.search(text or "")
+
+
 def is_vague_pronoun_question(text: str, history: list[dict] | None) -> bool:
     """A short question whose only subject is a pronoun with nothing to refer to ("How do I configure it?",
     "What is this?") - the topic is unknown, so ask instead of guessing."""
@@ -828,6 +847,11 @@ def classify_message(text: str, history: list[dict] | None = None, known_word: C
     # 4b. "How do I configure it?" as the first message: nothing for "it" to refer to -> ask which feature
     if is_vague_pronoun_question(t, history):
         return MessageIntent(CLARIFICATION, reply=VAGUE_PRONOUN_REPLY, reason="pronoun without a topic")
+
+    # 4c. "how many are there?" / "which one uses API integration?" right after an answer: about that answer (before
+    #     the incomplete-input rules below, which would ask to retype a question made only of function words)
+    if has_history and is_subjectless_follow_up(t):
+        return MessageIntent(FOLLOW_UP, uses_history=True, reason="question without a subject -> previous topic")
 
     # 5. a lone (misspelt) question word: "Ho", "Wht", "Hw", "Wh" - the intent is genuinely unclear, so ask for the
     #    question. The user's spelling is never mentioned or corrected in replies: multi-word messages with typos

@@ -114,6 +114,18 @@ def fuzzy_normalize(text: str, known: Callable[[str], bool] | None = None) -> tu
                 fixes += [(m.group(0), canon) for m in pattern.finditer(out)]
                 out = pattern.sub(canon, out)
 
+    # 1b. a real word typed for a product word, fixed only in its phrase ("certificate insurance" -> "issuance")
+    from backend.products import current_product
+    for pattern, repl in current_product().phrase_fixes.items():
+        try:
+            rx = re.compile(pattern, re.IGNORECASE)
+        except re.error:
+            logger.warning("bad phrase_fixes pattern in product config: %s", pattern)
+            continue
+        for m in rx.finditer(out):
+            fixes.append((m.group(0), m.expand(repl)))
+        out = rx.sub(repl, out)
+
     # 2. word by word: short forms, then fuzzy matching of unknown words against names / domain terms
     def fix_word(m: re.Match) -> str:
         w = m.group(0)

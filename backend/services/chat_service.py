@@ -117,6 +117,12 @@ YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 NEAR_DUPLICATE_CONTAINMENT = 0.8
 NEAR_DUPLICATE_MIN_TERMS = 8
 CORRECTION_RETRY_MAX_WAIT = 12.0   # seconds: retry a fallback-model correction on the primary only after a short cool-down
+# words that say what to do with the answer ("list the modes and tell me how many involve ..."), not its topic -
+# never counted as "missing from the sources"
+INSTRUCTION_WORDS = {"list", "tell", "give", "show", "explain", "describe", "name", "named", "names", "mention",
+                     "mentioned", "involve", "involves", "involved", "include", "includes", "many", "much", "count",
+                     "number", "total", "each", "both", "also", "them", "they", "those", "these", "please", "briefly",
+                     "summarise", "summarize", "compare", "difference", "between", "which", "ones"}
 # words of a "what does X mean?" question that are not its subject
 UNCLEAR_FILLER_WORDS = {"mean", "means", "meant", "meaning", "define", "definition", "exactly", "actually", "please",
                         "pls", "kindly", "tell", "about", "know", "want", "need", "understand", "explain", "term"}
@@ -828,6 +834,13 @@ class ChatService:
             # related passage would read like a "yes" - say there is no confirmed information instead
             warnings.append("question asks about undocumented term(s): " + ", ".join(undocumented_ask))
             answer, answer_type = REFUSAL_TEXT, "refusal"
+        if not answer and answer_type == "extractive" and partial_golden and GoldenMatcher.is_direct(golden_best):
+            # two-part question whose first part has an approved answer, but the LLM failed: the approved answer
+            # (it names the items, so the count can be read from it) is better than declining both parts
+            warnings.append("LLM failed: approved answer for the main part")
+            resp = self._golden_response(golden_best, golden_info, base)
+            resp.warnings = list(dict.fromkeys((resp.warnings or []) + warnings))
+            return resp
         if not answer and self.llm is not None and answer_type == "extractive":
             # the LLM is configured but failed (rate limit, outage): the checks that leave declining to the model
             # were skipped, so the extractive answer must pass them itself or decline (2 Dec eval: MS2-MS5, O11)
@@ -856,7 +869,7 @@ class ChatService:
             if kind:
                 answer = convo.opinion_reply(kind)
                 base["route"]["refusal_kind"] = kind
-        used =cited_ids(answer) or ([refs[0].sid] if answer_type != "refusal" else [])
+        used = cited_ids(answer) or ([refs[0].sid] if answer_type != "refusal" else [])
         citations = self._citations(refs, used)
         confidence = round(min(1.0, top[0].rerank_score * (0.5 + 0.5 * report.faithfulness)), 3)
         resp = ChatResponse(answer=answer, answer_type=answer_type, knowledge_bases=kbs_used, citations=citations,
@@ -1519,8 +1532,17 @@ class ChatService:
             return "undocumented term(s): " + ", ".join(unknown)
         text = " ".join(str(c.meta.get("embed_text") or c.chunk.text) for c in top[:3]).lower()
         present = {stem(w) for w in re.findall(r"[a-z0-9]+", text)}
+        # a list question ("list the certificate modes and ...") spreads its terms over all the passages it uses
+        listing = re.search(r"\b(list|all|every|modes|types|options)\b", question, re.IGNORECASE)
+        if listing:
+            present |= {stem(w) for c in top for w in
+                        re.findall(r"[a-z0-9]+", str(c.meta.get("embed_text") or c.chunk.text).lower())}
+
+        def absent(word: str) -> bool:      # "pre-printed": every part must be present
+            return any(stem(p) not in present for p in word.split("-") if p)
         missing = sorted({w.lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9-]{2,}", question)
-                          if w.lower() not in STOPWORDS and stem(w.lower()) not in present})
+                          if w.lower() not in STOPWORDS and w.lower() not in INSTRUCTION_WORDS
+                          and absent(w.lower())})
         if len(missing) >= 2:
             return "not in the sources: " + ", ".join(missing)
         return ""
