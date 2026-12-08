@@ -132,6 +132,8 @@ def test_ui_endpoint_and_openai_models(workspace):
     from fastapi.testclient import TestClient
 
     from backend.main import app
+    from backend.security.auth import bootstrap_users
+    bootstrap_users()      # TestClient(app) without "with" skips the app start-up that registers the bootstrap tokens
     client = TestClient(app)
     ui = client.get("/api/v1/ui").json()
     assert ui["product_id"] == "sapphirus" and ui["suggestions"] and "api_model_id" not in ui

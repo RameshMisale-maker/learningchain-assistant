@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-08 - Fixes from the 4 Dec live test (wrong assumptions, two-part question, test token)
+
+- **More wrong-assumption wordings are corrected.** "What does the Sapphirus office in Bangalore do?" was declined:
+  `PREMISE_RE` only knew "Which of your offices in ...". It now also recognises "the / your / <name>'s ... office
+  (branch, campus, centre, headquarters) in <place>" and "your <place> office". Plain questions ("Where is the head
+  office?", "Does Sapphirus have an office in Pune?") are unchanged. The correction prompt gained a worked example:
+  without it gpt-oss-120b answered NONE 3 times out of 3 for the "What does ... do?" wording, with it 3 of 3 correct
+  ("Sapphirus offices are in Hyderabad, Bhopal, New Delhi, Mohali, Pune and Atlanta, not Bangalore").
+- **A correction that the fallback model answered NONE is retried on the primary.** Under the free tier's per-minute
+  limit the correction went to gpt-oss-20b, which answered NONE 8 times out of 9 where gpt-oss-120b corrected 4 of 4.
+  `ChatService._correct_assumption` now waits out a primary cool-down of up to 12 s and asks once more
+  (`LLMClient.primary_wait_seconds`).
+- **Premise questions skip the low-evidence pre-decline**, so the LLM and the correction step can run; when nothing
+  relevant is retrieved at all ("Is your Chennai office open on Saturday?") the polite decline stands.
+- **Two-part questions are not answered with a one-part approved answer.** "What is LearningChain and who can use
+  it?" returned the approved "why use LearningChain" text word for word. When the question has two parts, the
+  approved question has one and the match is below 0.95, the LLM answers both parts with the approved answer as
+  context (only when an LLM is available). Now: "LearningChain is an online platform that lets educational
+  institutions issue tamper-proof, instantly verifiable certificates ... It is used by academic institutions ...".
+- **"Yes" to a question about something undocumented is declined.** "Does LearningChain have an iOS mobile app?" got
+  "Yes, LearningChain offers ... mobile app [S1]" from gpt-oss-20b: the sources name a mobile app, never iOS, and the
+  answer did not repeat "iOS", so the undocumented-term check missed it. `ChatService._yes_to_undocumented` declines
+  a "Yes" to a yes / no question that names something no document mentions; "Does it have a mobile app?" is still
+  answered. Live check: 3 of 3 declined.
+- **Evaluation: answer relevancy is scored in a second pass**, after every answer is generated. Interleaved, its 160
+  LLM calls competed with the chatbot's own calls for the free tier's 8,000 tokens per minute and pushed 166 answers
+  onto the fallback model in the 8 Dec run (MS1 answered, ML5 not corrected, latency up).
+- **Test fix:** `test_ui_endpoint_and_openai_models` registers the bootstrap tokens itself; it passed only when
+  another test had done so first ("Invalid or revoked token" when run alone).
+- New tests: `tests/test_quality_fixes_8dec.py`.
+
 ## 2026-12-04 - Precision and answer relevancy: weak-passage cutoff, fairer metrics
 
 - **Weak passages are no longer sent to the LLM.** After reranking, a passage scoring below 0.4 x the best passage's

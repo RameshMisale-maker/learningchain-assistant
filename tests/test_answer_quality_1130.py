@@ -81,7 +81,7 @@ def test_how_to_with_an_unsupported_named_thing_is_corrected(workspace, public_u
     monkeypatch.setattr(chat, "_insufficient", lambda *a, **k: False)
     monkeypatch.setattr(chat.settings, "grounding_mode", "off")
     resp = chat.answer("How do I upload OpenOffice documents to secure them?", public_user, persist=False, history=[])
-    assert len(calls) == 2 and "takes something for granted" in calls[1]
+    assert len(calls) == 2 and "assumes that something exists or is true" in calls[1]
     assert resp.answer_type == "generated" and "not OpenOffice documents" in resp.answer
 
 

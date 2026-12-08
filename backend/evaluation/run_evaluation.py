@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 ROLE_SETS = {"public": {"public"}, "employee": {"employee"}, "hr": {"employee", "hr"}, "admin": {"admin", "employee", "hr"}}
 
 
-def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
+def evaluate_row(service: ChatService, row: dict, k: int, score_relevancy: bool = True) -> dict:
     roles = ROLE_SETS.get(str(row.get("role", "employee")).strip(), {"employee"})
     user = AuthenticatedUser(username=f"eval_{row.get('role', 'employee')}", roles=roles)
     resp = service.answer(str(row["question"]), user, persist=False)
@@ -117,6 +117,9 @@ def evaluate_row(service: ChatService, row: dict, k: int) -> dict:
                                                                 emb.embed_documents([resp.answer])[0]))
             if service.llm is None:          # offline mode: the embedding score is the only relevancy measure
                 out["answer_relevancy"], out["relevancy_method"] = out["answer_relevancy_embedding"], "embedding"
+            elif not score_relevancy:        # scored in a second pass, after every answer has been generated
+                out["answer_relevancy"], out["relevancy_method"] = None, "pending"
+                out["_relevancy_answer"] = resp.answer
             else:                            # LLM failed (rate limit): left unscored, never mixed with the other method
                 generated = _llm_relevancy(service, str(row["question"]), resp.answer)
                 out["answer_relevancy"] = generated
@@ -388,11 +391,22 @@ def main(argv: list[str] | None = None) -> int:
     service = ChatService()
     results = []
     for i, row in enumerate(rows, 1):
-        res = evaluate_row(service, row, args.k)
+        # relevancy is scored after the loop: its LLM calls must not compete with the chatbot's own calls for the
+        # provider's per-minute token limit (8 Dec: interleaved, they pushed 166 answers onto the fallback model)
+        res = evaluate_row(service, row, args.k, score_relevancy=False)
         res["expected_answer"] = row.get("expected_answer", "")
         results.append(res)
         print(f"[{i:3}/{len(rows)}] {res['eval_id']:6} {res['answer_type']:20} route_ok={res['routing_correct']!s:5} "
               f"correct={_fmt(res['correctness'])}")
+    pending = [r for r in results if r.get("relevancy_method") == "pending"]
+    for i, res in enumerate(pending, 1):
+        generated = _llm_relevancy(service, str(res["question"]), res.pop("_relevancy_answer", ""))
+        res["answer_relevancy"] = generated
+        res["relevancy_method"] = "question_generation" if generated is not None else "unscored"
+        if i % 25 == 0 or i == len(pending):
+            print(f"relevancy scored {i}/{len(pending)}")
+    for res in results:
+        res.pop("_relevancy_answer", None)
     df = pd.DataFrame(results)
     summary = summarize(df)
     summary["confusion"] = confusion_summary(df)

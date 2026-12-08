@@ -207,7 +207,12 @@ def opinion_reply(kind: str) -> str:
 # question about something undocumented ("Does it support Aadhaar?") must still be declined.
 PREMISE_RE = re.compile(r"^\s*(since|because|given\s+that|now\s+that|considering)\b|"
                         r"^\s*as\s+\w+(\s+\w+)?\s+(is|are|can|does|do|has|have|will|stores|uses|supports|offers)\b|"
-                        r"\bwhich\s+(of\s+)?(your|the|its|their|\w+'s)\s+\w+\s+(in|at|on|from)\b", re.IGNORECASE)
+                        r"\bwhich\s+(of\s+)?(your|the|its|their|\w+'s)\s+\w+\s+(in|at|on|from)\b|"
+                        # "the <company> office in <city>", "your branch at <city>" (4 Dec live test)
+                        r"\b(the|your|its|their|\w+'s)\s+(\w+\s+)?(office|offices|branch|branches|campus|centre|"
+                        r"center|facility|headquarters|hq)\s+(in|at)\s+\w+|"
+                        # "your <city> office", "<company>'s <city> branch"
+                        r"\b(your|its|their|\w+'s)\s+\w+\s+(office|branch|campus|centre|center)\b", re.IGNORECASE)
 
 
 def has_premise(text: str) -> bool:

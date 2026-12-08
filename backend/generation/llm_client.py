@@ -146,6 +146,10 @@ class OpenAIClient(LLMClient):
         until = _RATE_LIMITED_UNTIL.get(self._cooldown_key(model), 0.0)
         return until > time.monotonic()
 
+    def primary_wait_seconds(self) -> float:
+        """Seconds until the primary model's rate-limit cool-down ends (0 = available now)."""
+        return max(0.0, _RATE_LIMITED_UNTIL.get(self._cooldown_key(self.model), 0.0) - time.monotonic())
+
     def _models_to_try(self) -> list[str]:
         """Primary first, then fallbacks; models still inside a rate-limit cool-down are skipped (the last model is
         always tried, so a request never fails just because every model was recently limited)."""

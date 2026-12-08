@@ -35,7 +35,7 @@ from backend.retrieval.reranker import Reranker, get_reranker, weighted_coverage
 from backend.common.english_vocab import is_common_word
 from backend.common.text_utils import STOPWORDS, content_terms, stem
 from backend.routing import intent as convo
-from backend.routing.decompose import decompose
+from backend.routing.decompose import decompose, is_multi_part
 from backend.routing.normalize import Understanding, llm_understand, reply_language, understand
 from backend.routing.router import QueryRouter, RouteDecision
 from backend.security.auth import AuthenticatedUser
@@ -116,6 +116,7 @@ YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 # context de-duplication: a chunk whose content words lie this much inside one already taken adds nothing new
 NEAR_DUPLICATE_CONTAINMENT = 0.8
 NEAR_DUPLICATE_MIN_TERMS = 8
+CORRECTION_RETRY_MAX_WAIT = 12.0   # seconds: retry a fallback-model correction on the primary only after a short cool-down
 BROAD_TOPIC_CONFIDENT = 0.8       # "tell me about <topic>": answer directly only when the best passage scores this high
 # platform / service names users often type in lower case; always treated as specific terms by the undocumented guard
 PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "windows", "linux", "whatsapp", "telegram",
@@ -137,19 +138,23 @@ RECOVERY_PROMPT = (
 CORRECTION_SYSTEM = ("You correct wrong assumptions in questions, using only the numbered SOURCES you are given. "
                      "Reply in plain text, in the language of the QUESTION.")
 CORRECTION_PROMPT = (
-    "The QUESTION takes something for granted{assumed} that the SOURCES do not mention.\n"
+    "The QUESTION assumes that something exists or is true{assumed}, but the SOURCES do not mention it.\n"
     "Step 1 - find what the SOURCES say actually exists for that same kind of thing: the office locations they list, "
     "the file formats they support, the provider they name, who controls the data, and so on.\n"
     "Step 2 - if Step 1 found it, write one or two sentences that politely correct the assumption with it and its "
     "source tag, in one of these forms:\n"
     "  \"<what the SOURCES state>, not <the assumption> [S1].\"\n"
     "  \"<the list the SOURCES give> [S1] - <the assumption> is not among them.\"\n"
+    # worked example (8 Dec): without it "What does the <company> office in <city> do?" got NONE 3 times out of 3
+    "Example: QUESTION \"What does the Acme office in Paris do?\" with a SOURCE listing Acme's offices in London and "
+    "Berlin -> \"Acme's offices are in London and Berlin [S1] - Paris is not among them.\"\n"
     "A list of what exists IS the answer even though it does not name the assumption. You do not have to answer the "
     "whole QUESTION: correcting the false part (e.g. that an office exists in that city) is the whole reply, even when "
     "the SOURCES cannot answer the rest. Do not add steps, advice or anything else the SOURCES do not state.\n"
     "Only if no SOURCE says anything about that kind of thing, reply with exactly: NONE\n\n"
     "SOURCES:\n{sources}\n\nQUESTION: {question}")
 REFUSED_ANSWER_TYPES = ("refusal", "out_of_scope", "blocked", "access_denied", "error", "restricted", "budget_exceeded")
+GOLDEN_MULTI_PART_EXACT = 0.95  # an approved match this close is answered directly even for a two-part question
 GOLDEN_COMPARISON_MIN = 0.92   # golden match score needed to answer a comparison question with an approved answer
 GOLDEN_EXTRA_ASSISTS = 2       # approved answers (>= assist threshold) added as candidates besides the best match
 SUB_QUESTION_TOP_N = 12        # candidates retrieved per sub-question of a multi-part question
@@ -576,10 +581,18 @@ class ChatService:
                            "matched_question": golden_best.matched_question, "components": golden_best.components}
         # an approved answer wins - also for "difference between X and Y" questions when the approved question is a
         # near-exact match (e.g. an official FAQ "What is the difference between <Product> and <Competitor>?")
-        if golden_best and GoldenMatcher.is_direct(golden_best) \
+        # ... but not for a two-part question that the approved question covers only half of: "What is <product> and
+        # who can use it?" matched the one-part "who can use it" answer and lost the first part (4 Dec live test). The
+        # approved answer still competes as context and the LLM answers both parts.
+        # (only with an LLM: when it is down the approved answer is still the best reply available)
+        partial_golden = self.llm is not None and bool(golden_best) and golden_best.score < GOLDEN_MULTI_PART_EXACT \
+            and is_multi_part(original) and not is_multi_part(golden_best.matched_question or "")
+        if golden_best and GoldenMatcher.is_direct(golden_best) and not partial_golden \
                 and (route.intent != "comparison" or golden_best.score >= GOLDEN_COMPARISON_MIN) \
                 and self._golden_covers(golden_query, golden_best):
             return self._golden_response(golden_best, golden_info, base)
+        if partial_golden and GoldenMatcher.is_direct(golden_best):
+            base["route"]["partial_golden"] = golden_best.qid      # approved answer covers one part only
 
         # ---------------- multi-part questions: each part is also retrieved on its own (backend/routing/decompose.py)
         sub_questions: list[str] = []
@@ -659,7 +672,10 @@ class ChatService:
                                 retrieved=retrieved_dbg, **base)
         if route.ambiguous and top:
             kbs_used = sorted({c.kb for c in top[:3]})
-        if not top or self._insufficient(expanded, top):
+        # a question built on a wrong assumption ("Is your Chennai office open on Saturday?") is short of evidence by
+        # nature - the city is in no source; it goes on to the LLM and the correction step instead of a bare decline
+        premise_question = self.llm is not None and bool(top) and convo.has_premise(original)
+        if not top or (self._insufficient(expanded, top) and not premise_question):
             # an opinion / comparison / worry ("any negatives?", "any alternative", "I assume lots of problems"):
             # answer the point the user raised instead of the bare "no confirmed information" sentence
             kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
@@ -733,6 +749,11 @@ class ChatService:
                     # the question asks about something no indexed document mentions (e.g. "iOS", "Aadhaar") and the
                     # answer repeats it: that claim cannot come from the sources -> "no confirmed information"
                     warnings.append("answer asserts undocumented term(s): " + ", ".join(undocumented))
+                    answer, answer_type = REFUSAL_TEXT, "refusal"
+                elif self._yes_to_undocumented(query, asked, answer):
+                    # "Does it have an iOS app?" -> "Yes, it offers a mobile app [S1]": the "yes" confirms the
+                    # undocumented part without naming it (gpt-oss-20b on 8 Dec), so the check above misses it
+                    warnings.append("answer says yes about undocumented term(s)")
                     answer, answer_type = REFUSAL_TEXT, "refusal"
                 uncounted = uncounted_numbers(asked, answer, refs)
                 if uncounted:
@@ -977,6 +998,36 @@ class ChatService:
             return ""
         llm_result.prompt_tokens += out.prompt_tokens or 0
         llm_result.completion_tokens += out.completion_tokens or 0
+        text = self._accepted_correction(out, refs)
+        primary = getattr(self.llm, "model", "")
+        if not text and primary and getattr(out, "model", primary) != primary:
+            # answered by the fallback model (primary rate-limited): gpt-oss-20b answered NONE 8 times out of 9 where
+            # gpt-oss-120b corrected 4 of 4 (8 Dec) - wait out a short cool-down and ask the primary once more
+            wait = self.llm.primary_wait_seconds() if hasattr(self.llm, "primary_wait_seconds") else 0.0
+            if wait <= CORRECTION_RETRY_MAX_WAIT:
+                time.sleep(wait)
+                try:
+                    with reasoning_effort("medium"):
+                        out = self.llm.complete(CORRECTION_SYSTEM, user, max_tokens=800)
+                except Exception as exc:
+                    logger.warning("assumption correction retry failed: %s", exc)
+                    return ""
+                llm_result.prompt_tokens += out.prompt_tokens or 0
+                llm_result.completion_tokens += out.completion_tokens or 0
+                text = self._accepted_correction(out, refs)
+        return text
+
+    def _yes_to_undocumented(self, query: str, asked: str, answer: str) -> bool:
+        """A yes / no question about something no indexed document mentions, answered with "Yes"."""
+        if not re.match(r"^\s*(does|do|is|are|can|could|will|would|has|have)\b", query or "", re.IGNORECASE):
+            return False
+        if not re.match(r"^\W*yes\b", strip_citations(answer or ""), re.IGNORECASE):
+            return False
+        return bool(self._undocumented_terms(asked, asked))
+
+    @staticmethod
+    def _accepted_correction(out: LLMResult, refs) -> str:
+        """The correction text when it is usable - tagged with a valid source, not NONE / a decline - else ""."""
         text = (out.text or "").strip()
         if text.startswith("{"):          # a model that still answers in the JSON reply format
             parsed = parse_reply(text)
