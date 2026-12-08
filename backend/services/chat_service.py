@@ -117,7 +117,10 @@ YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 NEAR_DUPLICATE_CONTAINMENT = 0.8
 NEAR_DUPLICATE_MIN_TERMS = 8
 CORRECTION_RETRY_MAX_WAIT = 12.0   # seconds: retry a fallback-model correction on the primary only after a short cool-down
-BROAD_TOPIC_CONFIDENT = 0.8       # "tell me about <topic>": answer directly only when the best passage scores this high
+# words of a "what does X mean?" question that are not its subject
+UNCLEAR_FILLER_WORDS = {"mean", "means", "meant", "meaning", "define", "definition", "exactly", "actually", "please",
+                        "pls", "kindly", "tell", "about", "know", "want", "need", "understand", "explain", "term"}
+BROAD_TOPIC_CONFIDENT = 0.8      # "tell me about <topic>": answer directly only when the best passage scores this high
 # platform / service names users often type in lower case; always treated as specific terms by the undocumented guard
 PLATFORM_TERMS = frozenset({"ios", "android", "iphone", "ipad", "macos", "windows", "linux", "whatsapp", "telegram",
                             "aadhaar", "upi", "paytm", "gpay", "sla", "uptime"})
@@ -449,6 +452,12 @@ class ChatService:
         # "Hi Ramesh here, how do I revoke a certificate?" -> the greeting is dropped so the question is searched on
         # its own (a purely social message is left unchanged and answered by the conversation layer)
         query = convo.strip_social(query)
+        # "<Company> is what?" / "certificate means what?" -> the usual word order, so it is understood (and matched
+        # to approved answers) exactly like "What is <Company>?"
+        reordered = convo.reorder_question(query)
+        if reordered != query and original == query:
+            original = reordered
+        query = reordered
         # card numbers, CVV, OTP, UPI PIN or passwords: warn, never process them further (no LLM, no retrieval)
         kind = sensitive_data(query)
         if kind:
@@ -693,6 +702,15 @@ class ChatService:
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="refusal", knowledge_bases=kbs_used,
                                     golden_match=golden_info, retrieved=retrieved_dbg, **base)
+            # a short question about a documented term that we could not pin down ("What does mean by
+            # certificate?"): ask what the user means, with the documented topics, rather than decline
+            if not (convo.has_premise(original) or convo.asks_existence(original)):
+                unclear = self._unclear_term_clarification(query, reranked) \
+                    or self._unclear_term_clarification(convo.strip_social(original), reranked)
+                if unclear:
+                    base["route"]["unclear_term"] = True
+                    return ChatResponse(answer=unclear, answer_type="clarification", knowledge_bases=kbs_used,
+                                        retrieved=retrieved_dbg, **base)
             return ChatResponse(answer=REFUSAL_TEXT, answer_type="refusal", knowledge_bases=kbs_used,
                                 golden_match=golden_info, retrieved=retrieved_dbg, **base)
 
@@ -1097,27 +1115,80 @@ class ChatService:
         matching documented topics the user means instead of answering one of them. "" = answer normally.
         Options: the best passage, then other re-ranked passages whose title mentions the topic."""
         topic = convo.broad_topic(query, history)
-        if not topic or not top or top[0].rerank_score >= BROAD_TOPIC_CONFIDENT:
+        if not topic or not top:
             return ""
-        stems = {stem(w) for w in re.findall(r"[a-z]{3,}", topic.lower())}
-        options: list[str] = []
+        if convo.definition_topic(query):
+            # "what does certificate mean?": a high score is not enough - the re-ranker also rates "What does the
+            # verification result mean?" highly. Answer only when a source is about that term itself (it is moved
+            # first, so the answer starts from the definition).
+            defining = next((c for c in top if ChatService._defines(topic, c)), None)
+            if defining is not None:
+                top.remove(defining)
+                top.insert(0, defining)
+                return ""
+        elif top[0].rerank_score >= BROAD_TOPIC_CONFIDENT:
+            return ""
         pool = list(top) + [c for c in (ranked or [])[:15] if c.id not in {t.id for t in top}]
+        options = ChatService._topic_options(topic, pool, first_any=not convo.definition_topic(query))
+        if len(options) < 2:
+            return ""
+        bullets = "\n".join(f"- {o[0].upper()}{o[1:]}" for o in options)
+        return f"Could you tell me which part of **{topic}** you mean? For example:\n{bullets}"
+
+    @staticmethod
+    def _defines(term: str, cand: Candidate) -> bool:
+        """The passage's title is about `term` itself ("What is a certificate?", "About <Product>"), not about
+        one detail of it ("What does the verification result mean?")."""
+        title = str(cand.meta.get("question") or cand.meta.get("section") or "").lower()
+        term_stems = {stem(w) for w in re.findall(r"[a-z]{2,}", term.lower())}
+        title_stems = {stem(w) for w in re.findall(r"[a-z]{2,}", title)
+                       if w not in STOPWORDS and w not in convo.QUESTION_WORDS and w not in UNCLEAR_FILLER_WORDS}
+        if not term_stems or not term_stems <= title_stems:
+            return False
+        extra = title_stems - term_stems
+        # "How do I know if the certificate is valid?" mentions the term but asks something else
+        return not extra or (len(extra) <= 1 and bool(re.match(r"\s*(?:what\s+(?:is|are|does)|about|define)\b", title)))
+
+    @staticmethod
+    def _topic_options(topic: str, pool: list[Candidate], first_any: bool = False, limit: int = 3) -> list[str]:
+        """Titles of documented topics (FAQ questions / sections) that mention a word of `topic` - the choices
+        offered in a clarifying question. first_any: the best passage is offered even without the word."""
+        stems = {stem(w) for w in re.findall(r"[a-z]{2,}", topic.lower())}
+        options: list[str] = []
         for i, c in enumerate(pool):
             title = str(c.meta.get("question") or c.meta.get("section") or "")
             title = re.sub(r"^(?:admin|user|verifier|faq)\s*:\s*", "", title.replace("*", ""), flags=re.I).strip()
             title = title.rstrip("?").strip()
             if title.isupper():
                 title = title.capitalize()
-            mentions = bool(stems & {stem(w) for w in re.findall(r"[a-z]{3,}", title.lower())})
-            if title and len(title) <= 90 and (i == 0 or mentions) \
+            mentions = bool(stems & {stem(w) for w in re.findall(r"[a-z]{2,}", title.lower())})
+            if title and len(title) <= 90 and ((i == 0 and first_any) or mentions) \
                     and title.lower() not in {o.lower() for o in options}:
                 options.append(title)
-            if len(options) == 3:
+            if len(options) == limit:
                 break
-        if len(options) < 2:
+        return options
+
+    @staticmethod
+    def _unclear_term_clarification(question: str, ranked: list[Candidate]) -> str:
+        """A short question about a documented term that found no confident answer ("What does mean by
+        certificate?", "certificate meaning?"): ask what the user wants to know about it, with the documented
+        topics that mention the term, instead of "I don't have confirmed information". "" when the question is long,
+        has no documented term, or one of its terms is in none of the topics (then it really is undocumented:
+        "What is the CEO's salary?" stays a decline)."""
+        words = re.findall(r"[a-z0-9']+", (question or "").lower())
+        terms = [w for w in words if len(w) >= 3 and w not in STOPWORDS and w not in convo.QUESTION_WORDS
+                 and w not in UNCLEAR_FILLER_WORDS]
+        if not terms or len(terms) > 3 or len(words) > 9:
+            return ""
+        topic = convo.definition_topic(question) or " ".join(terms)
+        options = ChatService._topic_options(topic, ranked[:20])
+        titled = {stem(w) for o in options for w in re.findall(r"[a-z]{3,}", o.lower())}
+        if len(options) < 2 or any(stem(t) not in titled for t in terms):
             return ""
         bullets = "\n".join(f"- {o[0].upper()}{o[1:]}" for o in options)
-        return f"Could you tell me which part of **{topic}** you mean? For example:\n{bullets}"
+        return (f"I want to make sure I answer the right thing about **{topic}**. Could you tell me a bit more about "
+                f"what you'd like to know? For example:\n{bullets}\n\nOr type your full question and I'll answer it.")
 
     @staticmethod
     def _known_word(word: str) -> bool:

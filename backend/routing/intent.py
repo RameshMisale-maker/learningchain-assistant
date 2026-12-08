@@ -319,7 +319,29 @@ def broad_topic(text: str, history: list[dict] | None) -> str:
     if last_assistant_answer(history or []):
         return ""                         # "what about the fees?" after an answer is a normal follow-up
     m = _BROAD_TOPIC_RE.match(text or "")
-    return m.group("topic").strip() if m else ""
+    return m.group("topic").strip() if m else definition_topic(text)
+
+
+# "what does mean by certificate?", "what is meant by a certificate", "what does certificate mean?", "meaning of
+# certificate", "define certificate", "what is a certificate?" - a one/two-word term asked for its meaning
+_TERM = r"(?:the\s+|a\s+|an\s+)?(?P<topic>[a-z][\w-]*(?:\s+[a-z][\w-]*)?)"
+_WHAT = r"(?:what|wat|wht)"
+_DEFINITION_RES = [re.compile(r"^\s*" + p + r"\s*[?.!]*\s*$", re.IGNORECASE) for p in (
+    _WHAT + r"\s+(?:does|do|is|it)\s+(?:it\s+)?(?:mean|means|meant)\s+(?:by\s+)?" + _TERM,
+    _WHAT + r"\s+(?:does|do)\s+" + _TERM + r"\s+mean",
+    r"(?:" + _WHAT + r"\s+is\s+the\s+)?meaning\s+of\s+" + _TERM,
+    r"define\s+" + _TERM,
+    _WHAT + r"\s+(?:is|are)\s+(?:a|an)\s+(?P<topic>[a-z][\w-]*)",
+)]
+
+
+def definition_topic(text: str) -> str:
+    """The term of a "what does X mean?" / "what is a X?" question ("" otherwise)."""
+    for rx in _DEFINITION_RES:
+        m = rx.match(text or "")
+        if m:
+            return m.group("topic").strip()
+    return ""
 
 
 def is_closing(text: str) -> bool:
@@ -441,7 +463,48 @@ def strip_social(text: str) -> str:
     while changed and rest:
         new = lead.sub("", rest, count=1)
         changed, rest = new != rest, new
+    removed = t[:len(t) - len(rest)]
+    # a product name on its own is the SUBJECT, not a greeting: "<Company> is what?" keeps its name ("hi <Company>
+    # bot, how do I ...?" still loses both); and something must be left that asks about a topic
+    if not _SOCIAL_RE.search(removed) or not [w for w in _words(rest) if w not in STOPWORDS and w not in QUESTION_WORDS]:
+        return t
     return rest if rest != t and len(_words(rest)) >= 2 else t
+
+
+# a question written subject-first: "<Company> is what?", "certificate means what?", "<Company> located where?"
+_SUBJECT_FIRST_RE = re.compile(
+    r"^\s*(?P<subj>[^?]{2,60}?)\s+(?:(?P<verb>is|are|was|were)\s+)?(?P<qw>what|who|where|when|why|how)"
+    r"(?:\s+(?P<tail>is|are|it\s+is))?\s*\?*\s*$", re.IGNORECASE)
+_SUBJECT_MEANS_RE = re.compile(r"^\s*(?P<subj>[^?]{2,60}?)\s+(?:means|meaning)(?:\s+what)?\s*\?*\s*$", re.IGNORECASE)
+
+
+def reorder_question(text: str) -> str:
+    """Put a subject-first question into normal order so it is understood like the usual wording:
+    "<Company> is what?" -> "What is <Company>?", "certificate means what?" / "certificate meaning?" -> "What does
+    certificate mean?". Anything else is returned unchanged."""
+    t = (text or "").strip()
+    m = _SUBJECT_MEANS_RE.match(t)
+    if m and _content_words(m.group("subj")):
+        return f"What does {m.group('subj').strip()} mean?"
+    m = _SUBJECT_FIRST_RE.match(t)
+    if not m:
+        return t
+    subj = m.group("subj").strip()
+    first = _words(subj)[0] if _words(subj) else ""
+    if first in QUESTION_WORDS or first in _ASKING_WORDS or not _content_words(subj):
+        return t                                     # already a question ("how do I do what?") or no subject
+    verb = (m.group("verb") or ("is" if m.group("tail") else "")).lower()
+    if not verb:
+        located = re.match(r"^(?P<s>.+?)\s+(?P<p>located|based|situated|headquartered|used|issued|stored)$", subj, re.I)
+        if not located:
+            return t                                 # "certificate what?" - too little to reorder safely
+        # "<Company> located where?" -> "Where is <Company> located?"
+        return f"{m.group('qw').capitalize()} is {located.group('s')} {located.group('p')}?"
+    return f"{m.group('qw').capitalize()} {verb} {subj}?"
+
+
+def _content_words(text: str) -> list[str]:
+    return [w for w in _words(text) if w not in STOPWORDS and w not in QUESTION_WORDS]
 
 
 INCOMPLETE_REPLY = "Sure - what would you like to know? Please share your full question."

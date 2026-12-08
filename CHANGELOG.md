@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08 (evening) - Questions understood by their key words; unclear terms get a clarifying question
+
+- **"Sapphirus is what?" is answered like "What is Sapphirus?".** The greeting remover treated a leading product
+  name as part of a greeting ("hi Sapphirus bot") and dropped it, leaving "is what?", which was then asked to be
+  retyped. A product name is now only removed together with a real greeting word, and only when a topic word is
+  left (`intent.strip_social`). Subject-first questions are put in the usual order before anything else runs:
+  "X is what?" -> "What is X?", "X means what?" / "X meaning?" -> "What does X mean?", "X located where?" ->
+  "Where is X located?" (`intent.reorder_question`), so they also reach the approved answers.
+- **"What does mean by certificate?" asks what the user means instead of declining.** Definition questions ("what
+  does X mean", "what is meant by X", "meaning of X", "define X", "what is a X") are now bare topic requests: when
+  no source is about the term itself (the re-ranker rated "How do I know if the certificate is valid?" 0.96 for
+  "What does certificate mean?"), the bot lists up to 3 documented topics about the term and asks which one is
+  meant; when a source defines it ("What is blockchain?") that source is put first and answered
+  (`ChatService._defines`). Any other short question about a documented term that would have been declined gets
+  the same clarifying question (`ChatService._unclear_term_clarification`); a question with a term no documented
+  topic mentions is still declined.
+
 ## 2026-12-08 (later) - "Do we have an office in Bangalore?" gets a confident "No"
 
 - **Office-existence questions answered from the product config.** "do we have office in bangalore?" got "I don't
