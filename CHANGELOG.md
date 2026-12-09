@@ -25,6 +25,11 @@
   "it", so the question was rewritten with the previous topic and declined. An all-capitals "IT" in a normal-case
   message is no longer a pronoun (`router.refers_back`, `router.without_acronyms`), and for search it is expanded to
   "IT (information technology)" (a case-sensitive `phrase_fixes` entry; skipped for messages typed all in capitals).
+- **"who is the HR of sapphirus?"** quoted a finance job posting that mentions "HR": the documents say "Human
+  Resources", so the leadership list (Madhuri Varanasi - AGM, Human Resources) was not found. Role abbreviations are
+  now expanded for search in the Sapphirus product config (HR, CEO, CTO, CSO, AGM, SVP; "HR policy" is left alone so
+  it stays an excluded topic), and the approved-answer match also tries the user's own wording, so "Who is the CEO
+  of Sapphirus?" still gets its approved answer word for word.
 - False-decline case F05 corrected: undoing a revocation is not documented, so "can I undo that?" should be declined.
 
 ## 2026-12-08 (night, 3) - Website link answered directly; "how many employees?" no longer answered with "five years"

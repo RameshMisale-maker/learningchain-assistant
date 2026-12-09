@@ -83,6 +83,12 @@ glossary_prompt: '- Sapphirus (the company; misspellings: saphirus, sapphiras, s
   '
 # a real word typed instead of a product word: fixed only in these phrases (regex -> replacement)
 phrase_fixes:
+  '\bhr\b(?!\s*\(human)(?!\s+polic)': 'HR (human resources)'
+  '\bceo\b(?!\s*\()': 'CEO (chief executive officer)'
+  '\bcto\b(?!\s*\()': 'CTO (chief technology officer)'
+  '\bcso\b(?!\s*\()': 'CSO (chief strategy officer)'
+  '\bagm\b(?!\s*\()': 'AGM (assistant general manager)'
+  '\bsvp\b(?!\s*\()': 'SVP (senior vice president)'
   '(?-i:\bIT\b)(?! \(information)': 'IT (information technology)'
   '\b(certificates?)\s+insurance\b': '\1 issuance'
   '\binsurance\s+(modes?|process|of\s+certificates?)\b': 'issuance \1'

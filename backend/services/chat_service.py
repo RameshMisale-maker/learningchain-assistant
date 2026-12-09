@@ -611,10 +611,13 @@ class ChatService:
         with stage("golden_match_ms"):
             golden_best = self._best_golden(expanded, route, user.roles, qvec)
             golden_query = expanded
-            if expanded != standalone:  # synonym expansion can hide a word-for-word match with an approved question
-                plain = self._best_golden(standalone, route, user.roles, self.embedder.embed_query(standalone))
+            # synonym expansion ("CEO (chief executive officer)", "HR (human resources)") can hide a word-for-word
+            # match with an approved question: also try the wording without it, and the user's own wording
+            as_typed = convo.strip_social(original)
+            for plain_text in dict.fromkeys(t for t in (standalone, as_typed) if t and t != expanded):
+                plain = self._best_golden(plain_text, route, user.roles, self.embedder.embed_query(plain_text))
                 if plain and (golden_best is None or plain.score > golden_best.score):
-                    golden_best, golden_query = plain, standalone
+                    golden_best, golden_query = plain, plain_text
         if golden_best and allowed_kbs is not None and golden_best.kb not in allowed_kbs:
             golden_best = None   # an approved answer from another assistant's KB must never be used here
         golden_info = None

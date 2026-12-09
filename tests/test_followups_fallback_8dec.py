@@ -112,3 +112,16 @@ def test_it_acronym_is_expanded_for_search_only_when_written_in_capitals():
         assert fuzzy_normalize("Is Acme an IT company?")[0] == "Is Acme an IT (information technology) company?"
         assert fuzzy_normalize("is it secure?")[0] == "is it secure?"
         assert fuzzy_normalize("IS IT SECURE?")[0] == "IS IT SECURE?"
+
+
+# ------------------------------------------------------------------------------------------------ role abbreviations
+def test_role_abbreviations_are_expanded_but_hr_policy_stays_excluded():
+    from backend.products.context import use_product
+    from backend.routing.normalize import fuzzy_normalize
+
+    with use_product("sapphirus"):
+        assert fuzzy_normalize("who is the HR of Acme?")[0] == "who is the HR (human resources) of Acme?"
+        assert fuzzy_normalize("who is the cto")[0] == "who is the CTO (chief technology officer)"
+        assert fuzzy_normalize("What is the HR policy?")[0] == "What is the HR policy?"     # excluded topic kept
+        assert fuzzy_normalize("Who is the CEO (chief executive officer)?")[0] == \
+            "Who is the CEO (chief executive officer)?"                                     # not expanded twice
