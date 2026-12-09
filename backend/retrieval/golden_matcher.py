@@ -50,6 +50,29 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", normalize_text(text).lower())).strip()
 
 
+# The question word says what kind of answer is wanted, but the term overlap ignores it: "WHO can use <product>?"
+# scored 0.88 against "WHY should we use <product>?" and "WHO can verify a certificate?" 0.92 against "HOW do I
+# verify a certificate?" - both returned verbatim. Different kinds (a person / a reason / a place / a time / a count)
+# lower the score; "what" / "which" / "how" are often paraphrases of each other and are not penalised.
+QUESTION_KIND_PENALTY = 0.15
+_KIND_RE = re.compile(r"\b(how\s+(?:many|much)|who|whom|whose|why|where|when|how|what|which)\b", re.IGNORECASE)
+_KINDS = {"who": "who", "whom": "who", "whose": "who", "why": "why", "where": "where", "when": "when",
+          "how many": "count", "how much": "count", "how": "how", "what": "what", "which": "what"}
+_INTERCHANGEABLE = {"how", "what"}
+
+
+def question_kind(text: str) -> str:
+    """The kind of answer the question asks for (who / why / where / when / count / how / what), or "" for a yes/no
+    or keyword question."""
+    m = _KIND_RE.search((text or "")[:60])
+    return _KINDS.get(re.sub(r"\s+", " ", m.group(1).lower()), "") if m else ""
+
+
+def kinds_conflict(a: str, b: str) -> bool:
+    ka, kb = question_kind(a), question_kind(b)
+    return bool(ka and kb and ka != kb and not {ka, kb} <= _INTERCHANGEABLE)
+
+
 class GoldenMatcher:
     def __init__(self, embedder: Embedder | None = None, indexes: KBIndexManager | None = None) -> None:
         self.embedder = embedder or get_embedder()
@@ -105,9 +128,15 @@ class GoldenMatcher:
                 jac = jaccard(q_terms, content_terms(variant))
                 fuzzy = SequenceMatcher(None, q_norm, _norm(variant)).ratio()
                 score = 0.45 * max(0.0, float(d)) + 0.30 * jac + 0.25 * fuzzy
+                # a keyword alternate ("Verify certificate") asks what the entry's main question asks
+                asked = variant if question_kind(variant) else variants[0]
+                penalty = QUESTION_KIND_PENALTY if kinds_conflict(query, asked) else 0.0
+                score -= penalty
                 if score > best_score:
                     best_score, best_variant = score, variant
                     best_parts = {"dense": round(float(d), 3), "jaccard": round(jac, 3), "fuzzy": round(fuzzy, 3)}
+                    if penalty:
+                        best_parts["question_kind_penalty"] = penalty
             keywords = content_terms(str(meta.get("keywords", "")))
             if keywords and q_terms:
                 bonus = 0.05 * (len(q_terms & keywords) / len(q_terms))

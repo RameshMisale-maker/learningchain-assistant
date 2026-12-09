@@ -175,3 +175,33 @@ def test_count_must_be_of_the_thing_asked():
     assert states_count_of("how many employees?", "Sapphirus has 200 people.")
     assert states_count_of("How many universities use it?", "More than 40 universities use it.")
     assert states_count_of("In how many ways can an admin approve?", "There are two modes.")
+
+
+# ------------------------------------------------------------------------------------------------ approved answers
+@pytest.mark.parametrize("a, b, conflict", [
+    ("who can use the product", "Why should we use the product?", True),
+    ("Who can verify a certificate?", "How do I verify a certificate?", True),
+    ("How many universities use it?", "Which universities use it?", True),
+    ("What is the process to verify?", "How do I verify?", False),     # what / how are paraphrases
+    ("Which plan is best?", "What plan is best?", False),
+    ("Does it support QR codes?", "How do QR codes work?", False),      # yes/no question: no kind
+])
+def test_question_kind_conflicts(a, b, conflict):
+    from backend.retrieval.golden_matcher import kinds_conflict
+    assert kinds_conflict(a, b) is conflict
+
+
+def test_wrong_kind_approved_answer_is_not_used_as_a_paraphrase():
+    from backend.services.chat_service import ChatService
+
+    golden = SimpleNamespace(components={"dense": 0.95, "question_kind_penalty": 0.15})
+    assert ChatService._semantic_golden_ok(golden, SimpleNamespace(id="x")) is False
+
+
+def test_general_prompt_asks_for_the_meaning_that_fits_the_product():
+    from backend.generation.prompt_builder import load_prompt
+    from backend.products.context import use_product
+
+    with use_product("learningchain"):
+        prompt = load_prompt("general_prompt.txt")
+    assert "academic or professional certificate" in prompt and "{field}" in prompt

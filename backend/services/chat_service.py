@@ -569,7 +569,8 @@ class ChatService:
         concept = self._general_concept(original, standalone)
         if route.intent == "out_of_scope":
             # "any alternative?" / "who are your competitors?": answer that point rather than the generic decline
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
+            # a concept question ('benefits of cloud computing') gets the general explanation, not the opinion reply
+            kind = "" if concept else (convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion)
             if kind and not route.reason.startswith("not in this assistant's knowledge bases"):
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="out_of_scope", **base)
@@ -680,7 +681,8 @@ class ChatService:
             # LLM mode: the approved answer becomes top-priority context instead of a verbatim reply, so the model
             # answers the question actually asked (a paraphrase match can be about a neighbouring question)
             reranked.insert(0, Candidate(chunk=golden_best.chunk, kb=golden_best.kb, rerank_score=golden_best.score))
-        if golden_best and GoldenMatcher.is_assist(golden_best):
+        if golden_best and GoldenMatcher.is_assist(golden_best) \
+                and not (golden_best.components or {}).get("question_kind_penalty"):
             for c in reranked:
                 if c.id == golden_best.chunk.id:
                     c.rerank_score = max(c.rerank_score, golden_best.score)
@@ -727,7 +729,8 @@ class ChatService:
         if not top or (self._insufficient(expanded, top) and not premise_question):
             # an opinion / comparison / worry ("any negatives?", "any alternative", "I assume lots of problems"):
             # answer the point the user raised instead of the bare "no confirmed information" sentence
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
+            # a concept question ('benefits of cloud computing') gets the general explanation, not the opinion reply
+            kind = "" if concept else (convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion)
             if kind:
                 base["route"]["refusal_kind"] = kind
                 return ChatResponse(answer=convo.opinion_reply(kind), answer_type="refusal", knowledge_bases=kbs_used,
@@ -896,7 +899,8 @@ class ChatService:
             answer_type = "refusal"
             # the model (or the undocumented-term guard) declined an opinion / comparison / worry question:
             # reply to its point, as when nothing was retrieved
-            kind = convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion
+            # a concept question ('benefits of cloud computing') gets the general explanation, not the opinion reply
+            kind = "" if concept else (convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion)
             if kind:
                 answer = convo.opinion_reply(kind)
                 base["route"]["refusal_kind"] = kind
@@ -1214,10 +1218,11 @@ class ChatService:
         from backend.routing.router import names_alternation
 
         product = current_product()
+        field = product.description or product.covers_text("and")     # the meaning that fits ("certificate")
         try:
             result = self.llm.complete("You explain general technology concepts briefly and neutrally.",
                                        load_prompt("general_prompt.txt").format(
-                                           concept=concept, question=question, field=product.covers_text("and")),
+                                           concept=concept, question=question, field=field),
                                        max_tokens=500, temperature=0.2)
         except Exception as exc:
             logger.warning("general answer failed (%s)", exc)
@@ -1408,6 +1413,8 @@ class ChatService:
         close enough AND the re-ranker's own top source is that same approved Q&A / the same FAQ entry."""
         if golden_best is None or ce_top is None:
             return False
+        if (golden_best.components or {}).get("question_kind_penalty"):
+            return False                   # "WHO can use it?" vs the approved "WHY use it?" - a different question
         dense = float((golden_best.components or {}).get("dense", 0.0))
         if dense >= SEMANTIC_GOLDEN_STRONG:
             return True

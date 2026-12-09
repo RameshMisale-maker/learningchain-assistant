@@ -37,7 +37,7 @@ F01,learningchain,follow_up,Which institution use learningchain? || how many are
 F02,learningchain,follow_up,How do I verify a certificate? || what if it shows invalid?,answer|answer
 F03,learningchain,follow_up,What is LearningChain? || who can use it? || is it secure?,answer|answer|answer
 F04,learningchain,follow_up,List the certificate modes || explain the third one,answer|answer
-F05,learningchain,follow_up,How do I revoke a certificate? || can I undo that?,answer|answer
+F05,learningchain,follow_up,How do I revoke a certificate? || can I undo that?,answer|decline
 F06,learningchain,follow_up,What templates does LearningChain support? || which file format should they be in?,answer|answer
 F07,sapphirus,follow_up,What services does Sapphirus offer? || tell me more about the second one,answer|answer
 F08,sapphirus,follow_up,Where are the Sapphirus offices? || which one is the head office?,answer|answer

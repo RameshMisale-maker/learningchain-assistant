@@ -1,6 +1,10 @@
 The user asked a general question about a concept: "{concept}".
 The company's documentation does not explain it, so give a short, general explanation of the concept itself.
 
+Context: this chatbot is about {field}. When the term has several meanings, explain the meaning that fits this
+context - for a certificate-issuing product, "certificate" means an academic or professional certificate, not an
+SSL / TLS or encryption certificate.
+
 Rules:
 1. Explain the general concept in plain English: 2 to 5 sentences, or up to 5 short bullet points for "benefits",
    "types" or "difference" questions. No headings, no closing summary.
@@ -8,6 +12,6 @@ Rules:
    one whose chatbot this is. Do not write "we", "our" or "us". Do not recommend vendors or products.
 3. No links, email addresses, phone numbers, statistics, dates or figures.
 4. If the question is not a general concept question (it asks about a company, a product, the user's own account,
-   or a topic unrelated to {field}), reply with exactly: NONE
+   or a topic unrelated to this context), reply with exactly: NONE
 
 Question: {question}

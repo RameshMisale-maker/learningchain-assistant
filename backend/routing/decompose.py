@@ -17,10 +17,11 @@ MAX_SUB_QUESTIONS = 3
 _QUESTION_CUE = re.compile(
     r"\b(what|how|where|who|whom|which|when|why|can|could|does|do|did|is|are|was|were|will|would|should|shall|may)\b",
     re.IGNORECASE)
-# clause boundaries: "?", ";", " and " / ", and " / " also ", or a comma directly followed by a question word
+# clause boundaries: "?", ";", " and " / ", and " / " also ", or a comma directly followed by a question word - also
+# when the space after the comma is missing ("... use <product>,and how many are named?")
 _SPLIT = re.compile(
-    r"\?|;|,?\s+\b(?:and|also|plus)\b\s+|,\s+(?=(?:what|how|where|who|which|when|why|can|could|does|do|is|are|will|"
-    r"would|should)\b)", re.IGNORECASE)
+    r"\?|;|(?:,\s*|\s+)\b(?:and|also|plus)\b\s+|,\s*(?=(?:what|how|where|who|which|when|why|can|could|does|do|is|are|"
+    r"will|would|should)\b)", re.IGNORECASE)
 _MIN_WORDS = 3
 
 

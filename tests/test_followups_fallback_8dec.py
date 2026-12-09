@@ -80,3 +80,13 @@ def test_count_of_named_items_is_allowed(q, listed):
     ref = SourceRef(sid="S1", candidate=cand, metadata={})
     bad = uncounted_numbers(q, "Three universities are named: A, B and C [S1].", [ref])
     assert (bad == []) is listed           # a total the sources never state is still rejected
+
+
+@pytest.mark.parametrize("q", ["Which institutions use the product,and how many are named?",
+                               "Which institutions use the product,how many are named?",
+                               "Which institutions use the product, and how many are named?"])
+def test_two_part_question_without_a_space_after_the_comma(q):
+    from backend.routing.decompose import heuristic_split, is_multi_part
+
+    assert is_multi_part(q)
+    assert heuristic_split(q) == ["Which institutions use the product?", "How many are named?"]

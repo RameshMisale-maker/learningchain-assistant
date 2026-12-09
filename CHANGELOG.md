@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-09 - Clean evaluation runs; fixes from reading the answers
+
+- **Evaluations (9 Dec, fresh Groq quota).** False-decline evaluation (valid, 0% no-LLM turns): false declines 3.3%
+  (target < 5%), false answers 0%. Full evaluation: the Groq daily limit ran out mid-run (25 extractive answers, 69
+  relevancy scores missing), so only the LLM-independent numbers are valid - recall@5 0.969, MRR 0.904,
+  precision_sent 0.808, faithfulness 0.998, hallucination 0, out-of-scope declines 22/22, answer decision F1 0.994.
+  Answer relevancy (0.756 on 114 scored) and correctness / latency are not valid for this run.
+- **Wrong approved answer for a different question word.** "Who can use LearningChain?" got the approved "Why
+  should we use LearningChain?" (0.88) and "Who can verify a certificate?" the approved "How do I verify a
+  certificate?" (0.92): the match ignored the question word. A conflicting question word (who / why / where / when /
+  how many; what / which / how are interchangeable) now lowers the approved-answer score by 0.15, and such a match is
+  neither used as a paraphrase nor boosted in re-ranking - the model answers from the right source (LC-013, the user
+  roles). A keyword alternate ("Verify certificate") is compared through the entry's main question.
+- **General answers use the product's meaning of a term.** "What does certificate mean?" was explained as an
+  SSL / encryption certificate; the general-answer prompt now gets the product description and asks for the meaning
+  that fits it (an academic or professional certificate).
+- **"What are the benefits of cloud computing?"** got the opinion reply ("benefits"); a concept question now gets the
+  general explanation first.
+- **"Which institutions use learningchain,and how many are named?"** (no space after the comma) was not seen as a
+  two-part question, so the approved answer for the main part was not used when the LLM was rate-limited. The clause
+  split now also accepts ",and" / ",how" without a space (`decompose._SPLIT`).
+- False-decline case F05 corrected: undoing a revocation is not documented, so "can I undo that?" should be declined.
+
 ## 2026-12-08 (night, 3) - Website link answered directly; "how many employees?" no longer answered with "five years"
 
 - **"give me the sapphirus website link"** got the terms-of-use passage "Links to Third-Party Websites". A request

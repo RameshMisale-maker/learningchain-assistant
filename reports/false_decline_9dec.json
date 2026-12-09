@@ -1,0 +1,36 @@
+{
+  "overall": {
+    "turns": 68,
+    "false_decline_rate": 0.03333333333333333,
+    "false_answer_rate": 0.0,
+    "general_answers": 9
+  },
+  "by_kind": {
+    "follow_up": {
+      "turns": 26,
+      "false_decline_rate": 0.038461538461538464,
+      "false_answer_rate": null,
+      "general_answers": 0
+    },
+    "general_concept": {
+      "turns": 18,
+      "false_decline_rate": 0.05555555555555555,
+      "false_answer_rate": null,
+      "general_answers": 7
+    },
+    "out_of_domain": {
+      "turns": 8,
+      "false_decline_rate": null,
+      "false_answer_rate": 0.0,
+      "general_answers": 0
+    },
+    "reworded": {
+      "turns": 16,
+      "false_decline_rate": 0.0,
+      "false_answer_rate": null,
+      "general_answers": 2
+    }
+  },
+  "llm_fallback_share": 0.0,
+  "valid": true
+}
