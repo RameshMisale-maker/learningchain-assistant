@@ -21,6 +21,10 @@
 - **"Which institutions use learningchain,and how many are named?"** (no space after the comma) was not seen as a
   two-part question, so the approved answer for the main part was not used when the LLM was rate-limited. The clause
   split now also accepts ",and" / ",how" without a space (`decompose._SPLIT`).
+- **"sapphirus is IT or non IT?"** was treated as a follow-up: the follow-up check matched "IT" as the pronoun
+  "it", so the question was rewritten with the previous topic and declined. An all-capitals "IT" in a normal-case
+  message is no longer a pronoun (`router.refers_back`, `router.without_acronyms`), and for search it is expanded to
+  "IT (information technology)" (a case-sensitive `phrase_fixes` entry; skipped for messages typed all in capitals).
 - False-decline case F05 corrected: undoing a revocation is not documented, so "can I undo that?" should be declined.
 
 ## 2026-12-08 (night, 3) - Website link answered directly; "how many employees?" no longer answered with "five years"

@@ -90,3 +90,25 @@ def test_two_part_question_without_a_space_after_the_comma(q):
 
     assert is_multi_part(q)
     assert heuristic_split(q) == ["Which institutions use the product?", "How many are named?"]
+
+
+# ------------------------------------------------------------------------------------------------ "IT" acronym
+def test_it_acronym_is_not_a_pronoun_that_refers_back():
+    from backend.routing.router import refers_back
+
+    history = [{"role": "user", "content": "What does certificate mean?"},
+               {"role": "assistant", "content": "A certificate is an official document.", "answer_type": "general"}]
+    assert not refers_back("Acme is IT or non IT?")
+    assert convo.classify_message("Acme is IT or non IT?", history).intent != convo.FOLLOW_UP
+    assert refers_back("is it secure?") and refers_back("IS IT SECURE?")      # all capitals: still the pronoun
+    assert convo.classify_message("is it secure?", history).intent == convo.FOLLOW_UP
+
+
+def test_it_acronym_is_expanded_for_search_only_when_written_in_capitals():
+    from backend.products.context import use_product
+    from backend.routing.normalize import fuzzy_normalize
+
+    with use_product("sapphirus"):
+        assert fuzzy_normalize("Is Acme an IT company?")[0] == "Is Acme an IT (information technology) company?"
+        assert fuzzy_normalize("is it secure?")[0] == "is it secure?"
+        assert fuzzy_normalize("IS IT SECURE?")[0] == "IS IT SECURE?"

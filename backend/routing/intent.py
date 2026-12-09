@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from backend.common.text_utils import STOPWORDS
-from backend.routing.router import FOLLOW_UP_RE, greeting_re, names_alternation
+from backend.routing.router import FOLLOW_UP_RE, greeting_re, names_alternation, refers_back, without_acronyms
 
 logger = logging.getLogger(__name__)
 
@@ -318,7 +318,7 @@ def is_vague_pronoun_question(text: str, history: list[dict] | None) -> bool:
     if last_assistant_answer(history or []):
         return False                      # "it" can refer to the previous answer: a normal follow-up
     words = _words(text)
-    if not words or len(words) > 7 or not _PRONOUN_RE.search(text or ""):
+    if not words or len(words) > 7 or not _PRONOUN_RE.search(without_acronyms(text)):
         return False
     content = [w for w in words if w not in STOPWORDS and w not in QUESTION_WORDS and w not in _PRONOUNS
                and w not in {"i", "do", "does", "can", "how", "please", "pls"}]
@@ -943,7 +943,7 @@ def classify_message(text: str, history: list[dict] | None = None, known_word: C
         return MessageIntent(OUT_OF_SCOPE, reason="unrelated request")
 
     # 9. short message referring back to the conversation: "What about its features?", "And them?"
-    if has_history and len(words) <= 8 and FOLLOW_UP_RE.search(t):
+    if has_history and len(words) <= 8 and refers_back(t):
         return MessageIntent(FOLLOW_UP, uses_history=True, reason="reference to the previous turn")
     # ... or one with no subject of its own: "any alternative?", "any negatives", "why?" -> about the previous topic
     if has_history and is_elliptical_follow_up(t):

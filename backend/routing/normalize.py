@@ -116,7 +116,10 @@ def fuzzy_normalize(text: str, known: Callable[[str], bool] | None = None) -> tu
 
     # 1b. a real word typed for a product word, fixed only in its phrase ("certificate insurance" -> "issuance")
     from backend.products import current_product
+    shouting = out.upper() == out          # all capitals: "IS IT SECURE?" - capitals say nothing about acronyms
     for pattern, repl in current_product().phrase_fixes.items():
+        if shouting and "(?-i:" in pattern:
+            continue
         try:
             rx = re.compile(pattern, re.IGNORECASE)
         except re.error:

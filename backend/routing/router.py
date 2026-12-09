@@ -61,6 +61,20 @@ FOLLOW_UP_RE = re.compile(r"^\s*(and|also|what\s+about|how\s+about|and\s+what\s+
                           r"\b(it|its|it's|they|them|their|this|that|those|these|the\s+same)\b", re.IGNORECASE)
 
 
+def without_acronyms(text: str) -> str:
+    """The text with an all-capitals "IT" (information technology) removed, for the pronoun checks only:
+    "<Company> is IT or non IT?" has no "it" that refers back. A message typed all in capitals is left unchanged."""
+    t = text or ""
+    if t.upper() == t:
+        return t
+    return re.sub(r"\bIT\b", " ", t)
+
+
+def refers_back(text: str) -> bool:
+    """The message points back to the conversation ("what about it?", "and for students?")."""
+    return bool(FOLLOW_UP_RE.search(without_acronyms(text)))
+
+
 @dataclass
 class RouteDecision:
     intent: str
@@ -135,7 +149,7 @@ class QueryRouter:
         if not prev_user:
             return query, [], False
         words = tokenize(query)
-        if not force and (len(words) > 6 or not FOLLOW_UP_RE.search(query)):
+        if not force and (len(words) > 6 or not refers_back(query)):
             return query, [], False
         if self.llm is not None:
             try:
