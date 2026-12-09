@@ -1,0 +1,4 @@
+,actual_company,actual_products,actual_refuse
+expected_company,20,0,0
+expected_products,1,138,2
+expected_refuse,0,0,22
