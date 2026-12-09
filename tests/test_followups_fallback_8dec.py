@@ -125,3 +125,23 @@ def test_role_abbreviations_are_expanded_but_hr_policy_stays_excluded():
         assert fuzzy_normalize("What is the HR policy?")[0] == "What is the HR policy?"     # excluded topic kept
         assert fuzzy_normalize("Who is the CEO (chief executive officer)?")[0] == \
             "Who is the CEO (chief executive officer)?"                                     # not expanded twice
+
+
+# ------------------------------------------------------------------------------------------------ implied subject
+def test_question_without_a_company_is_reranked_with_the_company_named():
+    from types import SimpleNamespace
+    from backend.products.context import use_product
+    from backend.services.chat_service import ChatService
+
+    svc = ChatService.__new__(ChatService)
+    svc.settings = SimpleNamespace(min_rerank_score=0.15)
+    route = SimpleNamespace(entities=[], intent="kb_query")
+    weak, strong = [SimpleNamespace(rerank_score=0.02)], [SimpleNamespace(rerank_score=0.9)]
+    with use_product("sapphirus"):
+        from backend.products import current_product
+        company = current_product().display_name
+        assert svc._with_implied_subject("who is the HR?", route, weak) == f"who is the HR of {company}?"
+        assert svc._with_implied_subject("who is the HR?", route, strong) == ""            # already found
+        assert svc._with_implied_subject(f"who is the HR of {company}?", route, weak) == ""  # company named
+        assert svc._with_implied_subject("who is the HR?", SimpleNamespace(entities=["X"], intent="kb_query"),
+                                         weak) == ""

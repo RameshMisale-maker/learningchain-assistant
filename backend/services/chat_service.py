@@ -674,6 +674,14 @@ class ChatService:
                     present.add(m.chunk.id)
         with stage("rerank_ms"):
             reranked = self.reranker.rerank(expanded, candidates) if candidates else []
+            implied = self._with_implied_subject(expanded, route, reranked)
+            if implied:
+                # "who is the HR?" names nobody: in this assistant it means the company's HR, and the re-ranker
+                # scores the leadership list near 0 until the company is named
+                again = self.reranker.rerank(implied, candidates)
+                if again and again[0].rerank_score >= s.min_rerank_score:
+                    reranked = again
+                    base["route"]["implied_subject"] = implied
         if route.entities and route.intent != "comparison":
             self._apply_entity_focus(reranked, route.entities)
         # paraphrased question: the approved answer means the same and the re-ranker independently ranks it first
@@ -1518,6 +1526,21 @@ class ChatService:
             have.add(best.id)
             pages.add(page(best))
         return out
+
+    def _with_implied_subject(self, query: str, route: RouteDecision, reranked: list[Candidate]) -> str:
+        """The question with the company named ("who is the HR?" -> "who is the HR of <Company>?") when it names
+        no product, company or entity and nothing scored above the re-rank threshold; "" otherwise."""
+        from backend.routing.router import names_alternation
+
+        if route.entities or route.intent == "comparison" or not query.strip():
+            return ""
+        if reranked and reranked[0].rerank_score >= self.settings.min_rerank_score:
+            return ""
+        names = "|".join(n for n in names_alternation().split("|") if n)
+        if names and re.search(rf"\b(?:{names})\b", query, re.IGNORECASE):
+            return ""
+        company = current_product().display_name
+        return f"{query.rstrip(' ?')} of {company}?" if company else ""
 
     def _retrieve(self, query: str, route: RouteDecision, roles: set[str], qvec, top_n: int = 25,
                   variants: list[str] | None = None) -> list[Candidate]:

@@ -30,6 +30,11 @@
   now expanded for search in the Sapphirus product config (HR, CEO, CTO, CSO, AGM, SVP; "HR policy" is left alone so
   it stays an excluded topic), and the approved-answer match also tries the user's own wording, so "Who is the CEO
   of Sapphirus?" still gets its approved answer word for word.
+- **"who is the HR?"** (company not named) was declined: the re-ranker scored the leadership list 0.02, against
+  0.99 for "who is the HR of Sapphirus?". When a question names no product, company or entity and nothing clears
+  the re-rank threshold, it is re-ranked once more with the company named (`ChatService._with_implied_subject`);
+  "who is the head of HR" works the same way. Out-of-scope questions ("who is the president of India?") are not
+  affected - they never reach re-ranking.
 - False-decline case F05 corrected: undoing a revocation is not documented, so "can I undo that?" should be declined.
 
 ## 2026-12-08 (night, 3) - Website link answered directly; "how many employees?" no longer answered with "five years"
