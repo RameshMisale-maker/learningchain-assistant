@@ -25,7 +25,7 @@ knowledge_bases:
     default_document_roles: [public, employee, hr, admin]
     source_dirs: [knowledge_bases/acme]
     golden_files: [datasets/acme_golden_dataset.csv]     # optional approved Q&A
-    chunking: {strategy: parent_child, chunk_size: 1800, chunk_overlap: 0, child_size: 400, child_overlap: 80}
+    chunking: {strategy: structure_recursive, chunk_size: 900, chunk_overlap: 150}   # structure-aware (recommended)
     routing: {keywords: [acme, widget, calibrate], examples: ["How do I calibrate an Acme widget?"]}
 ```
 

@@ -59,6 +59,7 @@ def workspace(tmp_path_factory):
         "WEBHOOK_SECRET": "test-webhook-secret",
         # tests assume the shipped defaults; a developer's .env may switch these on (tests turn them on themselves)
         "METRICS_ENABLED": "false", "TOKEN_BUDGET_ENABLED": "false", "GOLDEN_WARMUP": "false",
+        "LLM_FAILOVER_ENABLED": "false", "TRACE_DIR": str(base / "logs" / "traces"),
     }
     old = {k: os.environ.get(k) for k in env}
     os.environ.update(env)

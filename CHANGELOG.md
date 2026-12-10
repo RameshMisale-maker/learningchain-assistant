@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-10 - Chunking evaluation; structure-aware chunking live; query traces; Gemini judge
+
+- **Query traces.** Every question writes one JSONL line to `logs/traces/` (TRACE_ENABLED, TRACE_DIR): original question,
+  every rewrite (normalised, standalone, expanded, implied subject), the 25 best re-ranked chunks with id, score and rank
+  (full text for the chunks the LLM reads), the full answer prompt and the final answer (`backend/observability/tracing.py`).
+  A tracing error never breaks a reply; traces are not committed.
+- **Chunking test set.** 88 questions (`datasets/evaluation_dataset/chunking_golden.csv`): 10 real failing questions,
+  single fact, multi-hop, list / table, different wording and 11 unanswerable; evidence stored as source file + exact text
+  (checked against the files), so it does not depend on chunk ids.
+- **Chunking evaluation** (`scripts/chunking_eval.py`): 17 strategies (fixed 256 / 512 / 1024 tokens with 0 / 15% overlap,
+  recursive, sentence windows, structure-aware with and without headers, semantic, parent-child, sentence-window retrieval,
+  contextual) each in its own index, everything else identical; Hit@k, Recall@k, MRR, nDCG@10, context precision and
+  tokens, dense / BM25 / hybrid / re-rank lifts, paired-bootstrap noise test, duplicate check, and a resumable generation
+  + judge step. Results in `reports/chunking_eval/`.
+- **Structure-aware chunking is live for both knowledge bases** (`structure_recursive`, ~900 characters, 150 overlap,
+  document + heading path in the searched text), replacing parent-child for LearningChain: Recall@5 0.825 vs 0.810, the
+  same Hit@5 (0.895) and 30% fewer context tokens (344 vs 491). Hybrid search (bge-small + BM25) and the cross-encoder
+  re-ranker are unchanged. Both indexes were rebuilt.
+- **End-to-end evaluation with a Gemini Flash judge** (`scripts/e2e_eval.py`, GEMINI_API_KEY): the live chatbot answers
+  all 88 questions; a Flash model grades faithfulness, answer correctness, answer relevance and hallucination (8 answers
+  per request - the free tier allows 20 requests per model per day). PDF report: `scripts/build_eval_pdf.py` ->
+  `reports/Chunking_RAG_Evaluation.pdf`.
+- **LLM failover enabled** (`LLM_FAILOVER_ENABLED=true` in `.env`): with an Anthropic key but no credit, the chatbot used
+  only Claude and fell back to no-LLM answers; it now tries Claude, then Groq.
+
 ## 2026-12-09 - Clean evaluation runs; fixes from reading the answers
 
 - **Evaluations (9 Dec, fresh Groq quota).** False-decline evaluation (valid, 0% no-LLM turns): false declines 3.3%

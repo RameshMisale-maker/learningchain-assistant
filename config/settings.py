@@ -51,6 +51,10 @@ class Settings:
     base_dir: Path = BASE_DIR
     data_dir: Path = field(default_factory=lambda: _resolve(_env("DATA_DIR", "data")))
     logs_dir: Path = field(default_factory=lambda: _resolve(_env("LOGS_DIR", "logs")))
+    # one JSONL line per question: rewrites, re-ranked chunks (id, score, rank), LLM prompt, final answer
+    # (backend/observability/tracing.py)
+    trace_enabled: bool = field(default_factory=lambda: _env_bool("TRACE_ENABLED", True))
+    trace_dir: Path = field(default_factory=lambda: _resolve(_env("TRACE_DIR", "logs/traces")))
     kb_config_path: Path = field(default_factory=lambda: _resolve(_env("KB_CONFIG_PATH", "config/knowledge_bases.yaml")))
     prompts_dir: Path = field(default_factory=lambda: _resolve(_env("PROMPTS_DIR", "prompts")))
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", ""))

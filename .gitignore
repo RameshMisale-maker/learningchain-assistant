@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 data/
 logs/*.log*
+logs/traces/
 reports/evaluation_results.csv
 .pytest_cache/
 

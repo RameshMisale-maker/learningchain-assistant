@@ -25,6 +25,7 @@ from backend.generation.grounding import (REFUSAL_TEXT, GroundingReport, cited_i
                                           COUNT_CLAIM_RE, strip_citations)
 from backend.generation.failover import AllProvidersDown, reset_dense_flag
 from backend.generation.structured import parse_reply
+from backend.observability import tracing
 from backend.services import response_cache, token_budget
 from backend.generation.llm_client import LLMClient, LLMRefusal, LLMResult, get_llm, reasoning_effort
 from backend.generation.prompt_builder import SourceRef, build_answer_prompt, format_sources, select_context
@@ -274,7 +275,23 @@ class ChatService:
         channel/assistant : labels for the performance metrics (dashboard filters).
         product            : the product (config/products/<id>.yaml) this request belongs to; its replies, glossary and
                              prompts are used for the whole request. Default: the default product.
+        Every call writes one trace line (backend/observability/tracing.py, TRACE_ENABLED).
         """
+        with use_product(product):
+            token = tracing.begin(redact_sensitive(question), product=current_product().product_id,
+                                  session_id=session_id or "", channel=channel)
+            response = None
+            try:
+                response = self._answer_request(question, user, session_id, persist, ip_address, history,
+                                                allowed_kbs, channel, assistant, record_metrics, product)
+                return response
+            finally:
+                tracing.finish(token, response, self.settings)
+
+    def _answer_request(self, question: str, user: AuthenticatedUser, session_id: str | None, persist: bool,
+                        ip_address: str, history: list[dict] | None, allowed_kbs: list[str] | None, channel: str,
+                        assistant: str, record_metrics: bool | None, product) -> ChatResponse:
+        """answer() without the trace (see there)."""
         with use_product(product):
             reset_dense_flag()
             response_cache.clear_pending()
@@ -682,6 +699,7 @@ class ChatService:
                 if again and again[0].rerank_score >= s.min_rerank_score:
                     reranked = again
                     base["route"]["implied_subject"] = implied
+                    tracing.note(implied_subject=implied)
         if route.entities and route.intent != "comparison":
             self._apply_entity_focus(reranked, route.entities)
         # paraphrased question: the approved answer means the same and the re-ranker independently ranks it first
@@ -708,6 +726,8 @@ class ChatService:
             with stage("rerank_ms"):
                 top = self._ensure_sub_question_coverage(top, reranked, sub_pools)
         top_ids = {t.id for t in top}
+        tracing.note(standalone=standalone, expanded=expanded, variants=variants)
+        tracing.set_ranking(reranked, [t.id for t in top])
         retrieved_dbg = [{"id": c.id, "kb": c.kb, "score": round(c.rerank_score, 3), "doc_name": c.meta.get("doc_name"),
                           "source_file": c.meta.get("source_file"), "section": c.meta.get("section"),
                           "qid": c.meta.get("qid", ""), "product_name": c.meta.get("product_name", ""),
@@ -788,6 +808,7 @@ class ChatService:
                     system, user_prompt = build_answer_prompt(
                         standalone, refs, history, comparison, route.entities, original=original,
                         language=reply_language(original, understanding.language if understanding else None))
+                tracing.add_prompt(system, user_prompt)
                 llm_result = self.llm.complete(system, user_prompt, json_mode=s.structured_reply,
                                                max_tokens=max(s.llm_max_tokens_steps, s.llm_max_tokens)
                                                if steps_question else None)

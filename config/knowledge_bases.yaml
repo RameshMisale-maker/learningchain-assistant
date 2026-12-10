@@ -36,7 +36,10 @@ knowledge_bases:
       alternates: "Alternate Questions"
       roles: "Access Roles"
       status: "Status"
-    chunking: {chunk_size: 900, chunk_overlap: 150}
+    # structure-aware chunking: the heading tree, long sections split paragraph > line > sentence, ~900 chars with
+    # 150 overlap; the document + heading path is added to the searched text. Chosen by the chunking evaluation
+    # (scripts/chunking_eval.py, reports/chunking_eval/): Recall@5 0.825 vs 0.810, 30% fewer context tokens
+    chunking: {strategy: structure_recursive, chunk_size: 900, chunk_overlap: 150}
     entity_fields: []
     routing:
       keywords: [sapphirus, company, about us, services, service, offer, offering, contact, support, office, headquarters,
@@ -80,7 +83,10 @@ knowledge_bases:
       alternates: "Alternate Questions"
       roles: "Access Roles"
       status: "Status"
-    chunking: {strategy: parent_child, chunk_size: 1800, chunk_overlap: 0, child_size: 400, child_overlap: 80}   # children (400) are searched; parents (1800, heading-aware) go to the LLM
+    # structure-aware chunking: the heading tree, long sections split paragraph > line > sentence, ~900 chars with
+    # 150 overlap; the document + heading path is added to the searched text. Chosen by the chunking evaluation
+    # (scripts/chunking_eval.py, reports/chunking_eval/): Recall@5 0.825 vs 0.810, 30% fewer context tokens
+    chunking: {strategy: structure_recursive, chunk_size: 900, chunk_overlap: 150}
     entity_fields: []        # set to catalogue columns (e.g. [product_name, product_code]) when a catalogue CSV is added
     routing:
       keywords: [product, products, platform, platforms, feature, features, specification, specifications, specs,
