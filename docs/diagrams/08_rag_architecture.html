@@ -220,6 +220,7 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
   <text x="358" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">dense 40 + BM25 40</text>
   <text x="358" y="1115" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">relative score fusion</text>
   <text x="358" y="1136" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">multi-query (RAG-Fusion)</text>
+<text x="358" y="1157" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">+ planner agent: doc-word queries</text>
   <rect x="60" y="1035" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="78" y="1068" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Rerank</text>
   <text x="78" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">cross-encoder MiniLM</text>
@@ -238,6 +239,8 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
   <text x="78" y="1278" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Context</text>
   <text x="78" y="1304" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">best sections (whole article)</text>
   <text x="78" y="1325" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">dedupe · 9,000 chars</text>
+<text x="78" y="1346" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">vague + weak / split evidence</text>
+<text x="78" y="1367" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">→ clarifier asks 1 question</text>
   <rect x="340" y="1245" width="530" height="150" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
   <text x="358" y="1278" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">LLM failover chain</text>
   <text x="358" y="1304" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">Claude Opus 5.5 (if key) → Groq</text>
@@ -248,7 +251,7 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
   <text x="826.7" y="1248" fill="#072b4b" font-size="11" font-weight="700" text-anchor="middle">NEW · P5</text>
   <rect x="900" y="1245" width="250" height="150" rx="12" fill="#0a4a80" stroke="#48aaee" stroke-width="2.5"/>
   <text x="918" y="1278" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Grounding</text>
-  <text x="918" y="1304" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">claims vs sources</text>
+  <text x="918" y="1304" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">verifier agent: facts vs sources</text>
   <text x="918" y="1325" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">unknown name / acronym → decline</text>
   <text x="918" y="1346" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">citations · URLs checked</text>
 <text x="918" y="1367" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">LLM down → approved answer</text>

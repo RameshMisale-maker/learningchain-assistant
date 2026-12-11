@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-11 - Decision agents: planner, clarifier, verifier
+
+- **Planner agent** (`backend/agents/planner.py`, `PLANNER_AGENT`): one LLM call before retrieval writes up to 2 search
+  queries in the documentation's words and decides whether the question is vague (it could mean two documented things),
+  drafting one follow-up question with options.
+- **Clarifier agent** (`backend/agents/clarifier.py`, `CLARIFIER_AGENT`): a vague question with weak or split evidence
+  gets that follow-up question instead of a guess; a vague question that would be declined gets it instead of the
+  decline. Guard declines (undocumented term, count, verifier) are kept.
+- **Verifier agent** (`backend/agents/verifier.py`, `VERIFIER_AGENT`, `VERIFIER_SCOPE`): one LLM call after generation
+  checks every number, limit, name, link and rule against the sources (also a fact taken from a different document,
+  the PR40 case); unsupported sentences are removed, an unsupported answer is declined.
+- Each agent is switched by its own setting, never raises, and is recorded in `route` and the query trace. Tests:
+  `tests/test_agents.py`. Diagram 08 and `docs/architecture.md` updated.
+
 ## 2026-12-11 - Final end-to-end evaluation; production model assessment; quotation
 
 - **End-to-end evaluation complete (88 questions, live chatbot, judge gemini-3.5-flash-lite):** answer correctness 0.835,

@@ -293,6 +293,15 @@ class Settings:
     message_type_llm: bool = field(default_factory=lambda: _env_bool("MESSAGE_TYPE_LLM", True))
     # one recovery step before declining: a rewritten search, then one more answer attempt (declines only)
     recovery_on_decline: bool = field(default_factory=lambda: _env_bool("RECOVERY_ON_DECLINE", True))
+    # decision agents (backend/agents): a query planner before retrieval, a clarifier that asks one follow-up
+    # question instead of guessing or declining on a vague question, and an answer verifier after generation
+    planner_agent: bool = field(default_factory=lambda: _env_bool("PLANNER_AGENT", True))
+    clarifier_agent: bool = field(default_factory=lambda: _env_bool("CLARIFIER_AGENT", True))
+    verifier_agent: bool = field(default_factory=lambda: _env_bool("VERIFIER_AGENT", True))
+    # facts: verify only answers that state checkable facts (numbers, limits, links, rules); all: every answer
+    verifier_scope: str = field(default_factory=lambda: _env("VERIFIER_SCOPE", "facts").lower())
+    # pre-generation clarification when the best re-ranked passage scores below this and the question is vague
+    clarify_max_score: float = field(default_factory=lambda: _env_float("CLARIFY_MAX_SCORE", 0.3))
     chat_history_messages: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_MESSAGES", 100))
     chat_history_recent_turns: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_RECENT_TURNS", 4))
     chat_history_max_chars: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_MAX_CHARS", 8000))

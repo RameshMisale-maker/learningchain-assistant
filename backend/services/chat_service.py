@@ -15,6 +15,7 @@ import time
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
+from backend import agents
 from backend.common.timing import Timings, request_timings, stage
 from backend.db import repository
 from backend.generation.extractive import extractive_answer
@@ -419,7 +420,7 @@ class ChatService:
             return False
         if resp.route.get("refusal_kind") or resp.route.get("intent") in ("out_of_scope", "greeting", "clarify"):
             return False
-        deliberate = ("undocumented term", "count the sources do not", "llm_refusal", "llm_unavailable")
+        deliberate = ("undocumented term", "count the sources do not", "llm_refusal", "llm_unavailable", "verifier:")
         if any(d in w for w in resp.warnings for d in deliberate):
             return False
         # a declined yes/no question about a capability ("Does it support Aadhaar-based verification?") or a count
@@ -656,6 +657,16 @@ class ChatService:
         if partial_golden and GoldenMatcher.is_direct(golden_best):
             base["route"]["partial_golden"] = golden_best.qid      # approved answer covers one part only
 
+        # ---------------- query planner agent (backend/agents/planner.py): search queries in the documentation's
+        # words + "is the question vague?" (one LLM call; not on the recovery pass, whose query is already a rewrite)
+        plan: agents.QueryPlan | None = None
+        if s.planner_agent and self.llm is not None and not recovery_of:
+            with stage("planner_ms"):
+                plan = agents.plan_query(self.llm, standalone, history)
+            if plan.ok:
+                base["route"]["plan"] = plan.to_dict()
+                tracing.note(plan=plan.to_dict())
+
         # ---------------- multi-part questions: each part is also retrieved on its own (backend/routing/decompose.py)
         sub_questions: list[str] = []
         planned = list(dict.fromkeys(extra_queries + (understanding.search_queries if understanding else [])))
@@ -676,6 +687,9 @@ class ChatService:
         variants = [standalone] if standalone != expanded else []
         if understanding and len(understanding.search_queries) <= 1:
             variants += [self.router.expand(q) for q in understanding.search_queries]
+        if plan and plan.search_queries:
+            variants += [self.router.expand(q) for q in plan.search_queries]
+        variants = [v for v in dict.fromkeys(variants) if v != expanded]
         with stage("retrieval_ms"):
             candidates = self._retrieve(expanded, route, user.roles, qvec, variants=variants)
             sub_pools = self._retrieve_sub_questions(sub_questions, route, user.roles, candidates)
@@ -748,6 +762,15 @@ class ChatService:
                     return general
             return ChatResponse(answer=clarify, answer_type="clarification", knowledge_bases=kbs_used,
                                 retrieved=retrieved_dbg, **base)
+        # clarifier agent (backend/agents/clarifier.py): a vague question with weak or split evidence gets one
+        # follow-up question instead of an answer about whichever subject happened to rank first
+        ask = agents.clarification_for(plan, top=top, stage="pre", min_score=s.clarify_max_score) \
+            if s.clarifier_agent else ""
+        if ask:
+            base["route"]["clarifier"] = "pre"
+            tracing.note(clarifier="pre")
+            return ChatResponse(answer=ask, answer_type="clarification", knowledge_bases=kbs_used,
+                                retrieved=retrieved_dbg, **base)
         if route.ambiguous and (not top or top[0].rerank_score < AMBIGUOUS_MIN_SCORE or self._insufficient(expanded, top)):
             return ChatResponse(answer=route.clarification, answer_type="clarification", knowledge_bases=kbs_used,
                                 retrieved=retrieved_dbg, **base)
@@ -781,6 +804,12 @@ class ChatService:
             if unclear:
                 base["route"]["unclear_term"] = True
                 return ChatResponse(answer=unclear, answer_type="clarification", knowledge_bases=kbs_used,
+                                    retrieved=retrieved_dbg, **base)
+            ask = agents.clarification_for(plan, stage="decline") if s.clarifier_agent else ""
+            if ask:
+                base["route"]["clarifier"] = "decline"
+                tracing.note(clarifier="decline")
+                return ChatResponse(answer=ask, answer_type="clarification", knowledge_bases=kbs_used,
                                     retrieved=retrieved_dbg, **base)
             return ChatResponse(answer=REFUSAL_TEXT, answer_type="refusal", knowledge_bases=kbs_used,
                                 golden_match=golden_info, retrieved=retrieved_dbg, **base)
@@ -878,6 +907,26 @@ class ChatService:
                     warnings.append("Generated answer failed grounding check; extractive fallback used")
                     answer = extractive_answer(expanded, refs, comparison, route.entities) + UNVERIFIED_NOTE
                     answer_type = "extractive_fallback"
+                # answer verifier agent (backend/agents/verifier.py): every number, limit, name, link and rule of
+                # the draft is checked against the sources - also a fact that belongs to a different document
+                if s.verifier_agent and answer_type == "generated" and not is_refusal(answer) \
+                        and agents.needs_verification(answer, s.verifier_scope):
+                    with stage("verifier_ms"):
+                        verdict = agents.verify_answer(self.llm, original, answer, refs)
+                    if verdict.ok:
+                        base["route"]["verifier"] = {"verdict": verdict.verdict,
+                                                     "unsupported": verdict.unsupported[:5]}
+                        tracing.note(verifier=verdict.to_dict())
+                        checked = agents.apply_verification(answer, verdict)
+                        if checked and checked != answer:
+                            warnings.append(f"verifier removed {len(verdict.unsupported)} unsupported claim(s)")
+                            answer = checked
+                            report = lexical_grounding(answer, refs, standalone, s.grounding_min_support)
+                        elif not checked:
+                            warnings.append("verifier: answer not supported by the sources; declined")
+                            answer, answer_type = REFUSAL_TEXT, "refusal"
+                        elif verdict.verdict != "supported":
+                            warnings.append("verifier flagged claim(s) it could not locate in the answer")
             except LLMRefusal as exc:
                 logger.warning("LLM declined to answer (%s)", exc)
                 warnings.append("llm_refusal")
@@ -933,9 +982,17 @@ class ChatService:
             # reply to its point, as when nothing was retrieved
             # a concept question ('benefits of cloud computing') gets the general explanation, not the opinion reply
             kind = "" if concept else (convo.opinion_kind(original) or convo.opinion_kind(standalone) or llm_opinion)
+            ask = agents.clarification_for(plan, stage="decline", warnings=warnings) \
+                if s.clarifier_agent and not kind else ""
             if kind:
                 answer = convo.opinion_reply(kind)
                 base["route"]["refusal_kind"] = kind
+            elif ask:
+                base["route"]["clarifier"] = "decline"
+                tracing.note(clarifier="decline")
+                return ChatResponse(answer=ask, answer_type="clarification", knowledge_bases=kbs_used,
+                                    retrieved=retrieved_dbg, warnings=warnings,
+                                    model=llm_result.model if llm_result else "extractive", **base)
             elif concept and llm_result is not None:
                 # the documentation was searched and the model found no answer in it: a general explanation
                 general = self._general_response(original, concept, base, knowledge_bases=kbs_used,

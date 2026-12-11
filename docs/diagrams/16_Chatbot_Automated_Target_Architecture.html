@@ -330,9 +330,10 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="1150" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#robot" x="1198.0" y="680" width="44" height="44"/>
 <text x="1220.0" y="742" text-anchor="middle" class="t" font-size="13.5">AI Super Agent</text>
-<text x="1220.0" y="759" text-anchor="middle" class="s">guard · grounding</text>
-<text x="1220.0" y="774" text-anchor="middle" class="s">fallback declines gaps</text>
-<text x="1220.0" y="789" text-anchor="middle" class="s">capabilities · handover</text>
+<text x="1220.0" y="759" text-anchor="middle" class="s">planner · clarifier</text>
+<text x="1220.0" y="774" text-anchor="middle" class="s">verifier · grounding</text>
+<text x="1220.0" y="789" text-anchor="middle" class="s">guard · handover</text>
+<text x="1220.0" y="804" text-anchor="middle" class="s">safe declines</text>
 <circle cx="1166" cy="684" r="11" fill="#13294b"/><text x="1166" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">20</text>
 <rect x="1310" y="668" width="140" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#search" x="1358.0" y="680" width="44" height="44"/>
@@ -350,7 +351,7 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="30" y="900" width="1550" height="268" rx="10" class="red" stroke-dasharray="8 6"/>
 <text x="805.0" y="891" text-anchor="middle" class="h"></text>
 <circle cx="48" cy="900" r="11" fill="#13294b"/><text x="48" y="904" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">22</text>
-<text x="66" y="895" class="h">PERFORMANCE · EVALUATION 4 DEC 2026 · 183 QUESTIONS THROUGH THE LIVE PIPELINE · GROQ GPT-OSS-120B · NOTES COMPARE WITH 3 DEC</text>
+<text x="66" y="895" class="h">PERFORMANCE · RETRIEVAL: 4 DEC, 183 QUESTIONS · ANSWERS: 11 DEC, 88 QUESTIONS, LLM JUDGE (GEMINI FLASH-LITE) · GROQ GPT-OSS-120B</text>
 <text x="48" y="928" class="t" font-size="14">Retrieval · does it find the right source?</text>
 <text x="826" y="928" class="t" font-size="14">Generation · is the answer right, grounded and fast?</text>
 <line x1="808" y1="914" x2="808" y2="1156" stroke="#e9eef5" stroke-width="2"/>
@@ -396,34 +397,34 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <text x="630" y="1122" class="s" font-size="11.2">3 Dec: 1.00</text>
 <rect x="826" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="826" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.845</text>
+<text x="844" y="978" font-size="26" font-weight="800" fill="#13294b">0.835</text>
 <text x="844" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Correctness</text>
-<text x="844" y="1018" class="s" font-size="11.2">3 Dec: 0.84 · word-matched</text>
+<text x="844" y="1018" class="s" font-size="11.2">LLM judge (4 Dec: 0.845)</text>
 <rect x="1014" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1014" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.997</text>
+<text x="1032" y="978" font-size="26" font-weight="800" fill="#13294b">0.972</text>
 <text x="1032" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Faithfulness</text>
 <text x="1032" y="1018" class="s" font-size="11.2">claims backed by sources</text>
 <rect x="1202" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="1202" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="1220" y="978" font-size="26" font-weight="800" fill="#13294b">0</text>
+<rect x="1202" y="942" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="1220" y="978" font-size="26" font-weight="800" fill="#13294b">3.4%</text>
 <text x="1220" y="1000" font-size="12.5" font-weight="700" fill="#13294b">Hallucinations</text>
-<text x="1220" y="1018" class="s" font-size="11.2">unsupported claims found</text>
+<text x="1220" y="1018" class="s" font-size="11.2">3 of 88 · verifier now checks</text>
 <rect x="1390" y="942" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1390" y="942" width="6" height="92" rx="3" fill="#2f9e44"/>
 <text x="1408" y="978" font-size="26" font-weight="800" fill="#13294b">46/46</text>
 <text x="1408" y="1000" font-size="12.5" font-weight="700" fill="#13294b">New Q&amp;A exact</text>
 <text x="1408" y="1018" class="s" font-size="11.2">approved answer verbatim</text>
 <rect x="826" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="826" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="844" y="1082" font-size="26" font-weight="800" fill="#13294b">22/22</text>
-<text x="844" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Declines when it should</text>
-<text x="844" y="1122" class="s" font-size="11.2">0 wrong declines (3 Dec: 3)</text>
+<rect x="826" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
+<text x="844" y="1082" font-size="26" font-weight="800" fill="#13294b">72.7%</text>
+<text x="844" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Correct declines</text>
+<text x="844" y="1122" class="s" font-size="11.2">unanswerable · 11.8% wrong</text>
 <rect x="1014" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1014" y="1046" width="6" height="92" rx="3" fill="#2f9e44"/>
-<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.83</text>
+<text x="1032" y="1082" font-size="26" font-weight="800" fill="#13294b">0.955</text>
 <text x="1032" y="1104" font-size="12.5" font-weight="700" fill="#13294b">Answer relevancy</text>
-<text x="1032" y="1122" class="s" font-size="11.2">new method · provisional</text>
+<text x="1032" y="1122" class="s" font-size="11.2">LLM judge (Gemini)</text>
 <rect x="1202" y="1046" width="178" height="92" rx="10" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
 <rect x="1202" y="1046" width="6" height="92" rx="3" fill="#f08c00"/>
 <text x="1220" y="1082" font-size="26" font-weight="800" fill="#13294b">0.54 s</text>
@@ -443,8 +444,8 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <rect x="878" y="1191" width="6" height="16" rx="2" fill="#f08c00"/><text x="890" y="1203" class="s">being improved</text>
 <text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
 <rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
-<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 4 Dec:</text>
-<text x="146" y="1239" class="s">passages below 0.4 × the best score not sent to the LLM (21) · “What can you help me with?” lists the topics and “talk to a human” gives the support contacts (20) · precision measured on the passages sent (10) · answer relevancy by the RAGAS method (22)</text>
+<text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 10-11 Dec:</text>
+<text x="172" y="1239" class="s">structure-aware chunking (19) · query traces in logs/traces (15) · planner, clarifier and verifier agents around the answer (20) · end-to-end evaluation with an LLM judge, 88 questions (22)</text>
 <text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>

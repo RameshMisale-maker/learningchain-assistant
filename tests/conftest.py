@@ -60,6 +60,8 @@ def workspace(tmp_path_factory):
         # tests assume the shipped defaults; a developer's .env may switch these on (tests turn them on themselves)
         "METRICS_ENABLED": "false", "TOKEN_BUDGET_ENABLED": "false", "GOLDEN_WARMUP": "false",
         "LLM_FAILOVER_ENABLED": "false", "TRACE_DIR": str(base / "logs" / "traces"),
+        # decision agents make extra LLM calls the fake models of older tests do not expect (test_agents turns them on)
+        "PLANNER_AGENT": "false", "CLARIFIER_AGENT": "false", "VERIFIER_AGENT": "false",
     }
     old = {k: os.environ.get(k) for k in env}
     os.environ.update(env)
