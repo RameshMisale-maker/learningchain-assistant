@@ -301,6 +301,10 @@ class Settings:
     # facts: verify only answers that state checkable facts (numbers, limits, links, rules); all: every answer
     verifier_scope: str = field(default_factory=lambda: _env("VERIFIER_SCOPE", "facts").lower())
     # pre-generation clarification when the best re-ranked passage scores below this and the question is vague
+    # domain agents (backend/agents/domain.py): instead of declining, the knowledge-base agent answers with what the
+    # documents do say (names for a "how many" question), the general agent answers general questions, or a
+    # follow-up question is asked
+    domain_agents: bool = field(default_factory=lambda: _env_bool("DOMAIN_AGENTS", True))
     clarify_max_score: float = field(default_factory=lambda: _env_float("CLARIFY_MAX_SCORE", 0.3))
     chat_history_messages: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_MESSAGES", 100))
     chat_history_recent_turns: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_RECENT_TURNS", 4))

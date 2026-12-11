@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-11 (later) - Domain agents: no declines for related questions
+
+- **Knowledge-base agents** (one per knowledge base: product help, company) and a **general agent**
+  (`backend/agents/domain.py`, `DOMAIN_AGENTS`) act when a reply would still be a decline after the recovery search.
+  Every word of the message is checked against each knowledge base's keywords; one related word is enough.
+- **"How many ...?" is no longer declined:** when the documents state no total, the reply lists the names they give
+  ("The exact number of universities using LearningChain isn't published, but our documentation names these: ...");
+  a reply with a made-up total is still rejected.
+- **Undocumented points** get what the documents do say ("Our documentation doesn't mention an iOS app. It does
+  describe ..."), verified against the sources; nothing related -> a follow-up question.
+- **General questions and normal conversation** get a short general answer, labelled as not from the documentation;
+  live data (weather, scores) keeps the out-of-scope reply. Unclear messages get a follow-up question listing the areas.
+- Tests: `tests/test_domain_agents.py`.
+
 ## 2026-12-11 - Decision agents: planner, clarifier, verifier
 
 - **Planner agent** (`backend/agents/planner.py`, `PLANNER_AGENT`): one LLM call before retrieval writes up to 2 search

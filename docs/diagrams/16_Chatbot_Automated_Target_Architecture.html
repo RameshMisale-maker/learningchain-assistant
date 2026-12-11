@@ -39,7 +39,7 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 </style>
 </head>
 <body>
-<svg viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: four data entry points and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 4 Dec evaluation.">
+<svg viewBox="0 0 1600 1290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Target automated chatbot architecture with measured performance: five data entry points (including a database connector) and triggers start one automation pipeline (prepare, index build, quality gate, release) that publishes a versioned index the live chatbot hot-swaps; review queue, monitoring and alerts handle exceptions; retrieval and generation metrics from the 4 Dec evaluation.">
 <defs>
   <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c5aa0"/></marker>
   <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
@@ -171,35 +171,43 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <text x="30" y="44" font-size="27" font-weight="800" fill="#13294b">Sapphirus Chatbot – Automated Architecture, Technology &amp; Performance</text>
 <text x="32" y="68" class="s" font-size="13.5">Target design · data pushed or published is cleaned, indexed, tested and live by itself · technology under each component · measured performance at the bottom · numbers 1-22 are explained below the diagram with an example</text>
 <rect x="30" y="104" width="870" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
-<text x="465.0" y="95" text-anchor="middle" class="h">DATA IN · FOUR WAYS, ONE PIPELINE</text>
-<rect x="48" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
-<use href="#code" x="122.0" y="128" width="48" height="48"/>
-<text x="146.0" y="194" text-anchor="middle" class="t" font-size="13.5">Git Push</text>
-<text x="146.0" y="211" text-anchor="middle" class="s">Azure DevOps · GitHub</text>
-<text x="146.0" y="226" text-anchor="middle" class="s">datasets/inbox/&lt;product&gt;/</text>
-<text x="146.0" y="241" text-anchor="middle" class="s">CSV · XLSX · PDF · DOCX · MD</text>
-<circle cx="64" cy="132" r="11" fill="#13294b"/><text x="64" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1</text>
-<rect x="262" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
-<use href="#folder" x="336.0" y="128" width="48" height="48"/>
-<text x="360.0" y="194" text-anchor="middle" class="t" font-size="13.5">Drop Folder</text>
-<text x="360.0" y="211" text-anchor="middle" class="s">SharePoint / Azure Blob</text>
-<text x="360.0" y="226" text-anchor="middle" class="s">Event Grid: file added</text>
-<text x="360.0" y="241" text-anchor="middle" class="s">for people who don't use git</text>
-<circle cx="278" cy="132" r="11" fill="#13294b"/><text x="278" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2</text>
-<rect x="476" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
-<use href="#shield" x="550.0" y="128" width="48" height="48"/>
-<text x="574.0" y="194" text-anchor="middle" class="t" font-size="13.5">Admin Upload</text>
-<text x="574.0" y="211" text-anchor="middle" class="s">FastAPI · admin.html</text>
-<text x="574.0" y="226" text-anchor="middle" class="s">roles per file</text>
-<text x="574.0" y="241" text-anchor="middle" class="s">validated, queued (HTTP 202)</text>
-<circle cx="492" cy="132" r="11" fill="#13294b"/><text x="492" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3</text>
-<rect x="690" y="116" width="196" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
-<use href="#globe" x="764.0" y="128" width="48" height="48"/>
-<text x="788.0" y="194" text-anchor="middle" class="t" font-size="13.5">Websites &amp; Help Centre</text>
-<text x="788.0" y="211" text-anchor="middle" class="s">trafilatura + BeautifulSoup</text>
-<text x="788.0" y="226" text-anchor="middle" class="s">Zendesk API · sitemaps</text>
-<text x="788.0" y="241" text-anchor="middle" class="s">Firecrawl (optional)</text>
-<circle cx="706" cy="132" r="11" fill="#13294b"/><text x="706" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4</text>
+<text x="465.0" y="95" text-anchor="middle" class="h">DATA IN · FIVE WAYS, ONE PIPELINE</text>
+<rect x="42" y="116" width="158" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#code" x="97.0" y="128" width="48" height="48"/>
+<text x="121.0" y="194" text-anchor="middle" class="t" font-size="12.5">Git Push</text>
+<text x="121.0" y="211" text-anchor="middle" class="s" font-size="10.4">Azure DevOps · GitHub</text>
+<text x="121.0" y="226" text-anchor="middle" class="s" font-size="10.4">datasets/inbox/&lt;product&gt;/</text>
+<text x="121.0" y="241" text-anchor="middle" class="s" font-size="10.4">CSV · XLSX · PDF · DOCX · MD</text>
+<circle cx="58" cy="132" r="11" fill="#13294b"/><text x="58" y="135.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">1</text>
+<rect x="212" y="116" width="158" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#folder" x="267.0" y="128" width="48" height="48"/>
+<text x="291.0" y="194" text-anchor="middle" class="t" font-size="12.5">Drop Folder</text>
+<text x="291.0" y="211" text-anchor="middle" class="s" font-size="10.4">SharePoint / Azure Blob</text>
+<text x="291.0" y="226" text-anchor="middle" class="s" font-size="10.4">Event Grid: file added</text>
+<text x="291.0" y="241" text-anchor="middle" class="s" font-size="10.4">for non-git users</text>
+<circle cx="228" cy="132" r="11" fill="#13294b"/><text x="228" y="135.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2</text>
+<rect x="382" y="116" width="158" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#shield" x="437.0" y="128" width="48" height="48"/>
+<text x="461.0" y="194" text-anchor="middle" class="t" font-size="12.5">Admin Upload</text>
+<text x="461.0" y="211" text-anchor="middle" class="s" font-size="10.4">FastAPI · admin.html</text>
+<text x="461.0" y="226" text-anchor="middle" class="s" font-size="10.4">roles per file</text>
+<text x="461.0" y="241" text-anchor="middle" class="s" font-size="10.4">validated · queued (202)</text>
+<circle cx="398" cy="132" r="11" fill="#13294b"/><text x="398" y="135.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3</text>
+<rect x="552" y="116" width="158" height="136" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
+<use href="#globe" x="607.0" y="128" width="48" height="48"/>
+<text x="631.0" y="194" text-anchor="middle" class="t" font-size="12.5">Web &amp; Help Centre</text>
+<text x="631.0" y="211" text-anchor="middle" class="s" font-size="10.4">trafilatura + BeautifulSoup</text>
+<text x="631.0" y="226" text-anchor="middle" class="s" font-size="10.4">Zendesk API · sitemaps</text>
+<text x="631.0" y="241" text-anchor="middle" class="s" font-size="10.4">Firecrawl (optional)</text>
+<circle cx="568" cy="132" r="11" fill="#13294b"/><text x="568" y="135.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">4</text>
+<rect x="722" y="116" width="158" height="136" rx="12" fill="#ffffff" stroke="#2c5aa0" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#sh)"/>
+<use href="#db" x="777.0" y="128" width="48" height="48"/>
+<text x="801.0" y="194" text-anchor="middle" class="t" font-size="12.5">Database Connector</text>
+<text x="801.0" y="211" text-anchor="middle" class="s" font-size="10.4">SQL Server · PostgreSQL</text>
+<text x="801.0" y="226" text-anchor="middle" class="s" font-size="10.4">MySQL · read-only views</text>
+<text x="801.0" y="241" text-anchor="middle" class="s" font-size="10.4">only changed rows (CDC)</text>
+<circle cx="738" cy="132" r="11" fill="#2c5aa0"/><text x="738" y="135.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">4b</text>
+<rect x="840" y="122" width="34" height="15" rx="3" fill="#2c5aa0"/><text x="857" y="133" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">NEW</text>
 <rect x="940" y="104" width="260" height="160" rx="8" class="red" stroke-dasharray="8 6"/>
 <text x="1070.0" y="95" text-anchor="middle" class="h">TRIGGERS</text>
 <circle cx="958" cy="122" r="11" fill="#13294b"/><text x="958" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5</text>
@@ -445,33 +453,40 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <text x="1000" y="1203" class="s">Normal path: push → live in ~10-20 min · daily 02:00 IST · weekly rebuild Sunday 03:00 IST</text>
 <rect x="30" y="1220" width="1550" height="30" rx="6" fill="#f1f3f5" stroke="#d5dde8"/>
 <text x="44" y="1239" class="s" font-weight="700" fill="#13294b">Changed 10-11 Dec:</text>
-<text x="172" y="1239" class="s">structure-aware chunking (19) · query traces in logs/traces (15) · planner, clarifier and verifier agents around the answer (20) · end-to-end evaluation with an LLM judge, 88 questions (22)</text>
+<text x="172" y="1239" class="s">structure-aware chunking (19) · query traces in logs/traces (15) · planner, clarifier, verifier + LearningChain, company and general agents (20) · end-to-end evaluation with an LLM judge, 88 questions (22)</text>
 <text x="44" y="1260" class="s" font-weight="700" fill="#13294b">Already in the code (switch on):</text>
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
-<text x="930" y="1260" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
+<text x="930" y="1260" class="s">pipeline · database connector · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
 <!-- decision agents (20): planner, clarifier, verifier -->
 <rect x="1466" y="650" width="128" height="236" rx="10" fill="#f3f7fc" stroke="#2c5aa0" stroke-width="1.6" stroke-dasharray="6 4"/>
-<text x="1530.0" y="667" text-anchor="middle" font-size="12" font-weight="800" fill="#2c5aa0" letter-spacing=".4">DECISION AGENTS</text>
-<text x="1530.0" y="680" text-anchor="middle" font-size="10.5" fill="#4a5872">called by agent 20</text>
-<rect x="1473" y="688" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="1473" y="688" width="5" height="62" rx="2.5" fill="#2f6fde"/>
-<text x="1532.0" y="704" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Planner Agent</text>
-<text x="1532.0" y="718" text-anchor="middle" font-size="10" font-style="italic" fill="#2f6fde">before search</text>
-<text x="1532.0" y="731" text-anchor="middle" font-size="10.3" fill="#4a5872">rewrites into doc words</text>
-<text x="1532.0" y="744" text-anchor="middle" font-size="10.3" fill="#4a5872">flags vague questions</text>
-<rect x="1473" y="752" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="1473" y="752" width="5" height="62" rx="2.5" fill="#f08c00"/>
-<text x="1532.0" y="768" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Clarifier Agent</text>
-<text x="1532.0" y="782" text-anchor="middle" font-size="10" font-style="italic" fill="#f08c00">vague + weak evidence</text>
-<text x="1532.0" y="795" text-anchor="middle" font-size="10.3" fill="#4a5872">asks 1 follow-up</text>
-<text x="1532.0" y="808" text-anchor="middle" font-size="10.3" fill="#4a5872">instead of guessing</text>
-<rect x="1473" y="816" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
-<rect x="1473" y="816" width="5" height="62" rx="2.5" fill="#2f9e44"/>
-<text x="1532.0" y="832" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Verifier Agent</text>
-<text x="1532.0" y="846" text-anchor="middle" font-size="10" font-style="italic" fill="#2f9e44">after the answer</text>
-<text x="1532.0" y="859" text-anchor="middle" font-size="10.3" fill="#4a5872">checks facts vs sources</text>
-<text x="1532.0" y="872" text-anchor="middle" font-size="10.3" fill="#4a5872">removes unsupported</text>
+<text x="1530.0" y="666" text-anchor="middle" font-size="12" font-weight="800" fill="#2c5aa0" letter-spacing=".4">AGENTS</text>
+<text x="1530.0" y="678" text-anchor="middle" font-size="10" fill="#4a5872">called by agent 20</text>
+<rect x="1472" y="683" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="683" width="4" height="29" rx="2" fill="#2f6fde"/>
+<text x="1532.0" y="695.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">Planner Agent</text>
+<text x="1532.0" y="707" text-anchor="middle" font-size="9.2" fill="#4a5872">before search · doc words</text>
+<rect x="1472" y="714" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="714" width="4" height="29" rx="2" fill="#f08c00"/>
+<text x="1532.0" y="726.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">Clarifier Agent</text>
+<text x="1532.0" y="738" text-anchor="middle" font-size="9.2" fill="#4a5872">vague → 1 follow-up</text>
+<rect x="1472" y="745" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="745" width="4" height="29" rx="2" fill="#2f9e44"/>
+<text x="1532.0" y="757.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">Verifier Agent</text>
+<text x="1532.0" y="769" text-anchor="middle" font-size="9.2" fill="#4a5872">facts vs sources</text>
+<text x="1530.0" y="782" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2c5aa0" letter-spacing=".3">DOMAIN AGENTS</text>
+<rect x="1472" y="785" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="785" width="4" height="29" rx="2" fill="#7048e8"/>
+<text x="1532.0" y="797.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">LearningChain Agent</text>
+<text x="1532.0" y="809" text-anchor="middle" font-size="9.2" fill="#4a5872">product · names for counts</text>
+<rect x="1472" y="816" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="816" width="4" height="29" rx="2" fill="#0c8599"/>
+<text x="1532.0" y="828.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">Company Agent</text>
+<text x="1532.0" y="840" text-anchor="middle" font-size="9.2" fill="#4a5872">Sapphirus · people · offices</text>
+<rect x="1472" y="847" width="116" height="29" rx="6" fill="#ffffff" stroke="#d5dde8" stroke-width="1.1"/>
+<rect x="1472" y="847" width="4" height="29" rx="2" fill="#868e96"/>
+<text x="1532.0" y="859.5" text-anchor="middle" font-size="11" font-weight="700" fill="#13294b">General Agent</text>
+<text x="1532.0" y="871" text-anchor="middle" font-size="9.2" fill="#4a5872">general Q&amp;A · chat</text>
 <path d="M1220 818 V848 H1462" class="flow" stroke-dasharray="5 4" marker-end="url(#a)"/>
 <text x="1300" y="843" text-anchor="middle" font-size="11" fill="#2c5aa0">calls</text>
 </svg>
@@ -484,6 +499,7 @@ exist in the code and are switched off). Boxes 17-21 are the live chatbot as it 
 <div class="card"><div class="num">2</div><h3>Drop Folder</h3><p>A shared folder for people who do not use git. Adding a file raises an event that starts the same run.</p><p class="tech"><b>Technology:</b> SharePoint or Azure Blob · Event Grid</p><p class="ex"><b>Example:</b> Support drops “Reports_FAQ.xlsx” into the LearningChain folder; within a minute the pipeline picks it up.</p></div>
 <div class="card"><div class="num">3</div><h3>Admin Upload</h3><p>Upload a file on the admin page, choose who may see it, and it is validated and queued.</p><p class="tech"><b>Technology:</b> FastAPI · admin.html · role sidecar files</p><p class="ex"><b>Example:</b> An admin uploads an HR policy PDF marked “employee”; public users never get answers from it.</p></div>
 <div class="card"><div class="num">4</div><h3>Websites &amp; Help Centre</h3><p>Web pages and help-centre articles are crawled on a schedule; only changed pages are re-indexed.</p><p class="tech"><b>Technology:</b> trafilatura + BeautifulSoup · Zendesk API · sitemaps · Firecrawl (optional)</p><p class="ex"><b>Example:</b> A help-centre article on revoking certificates is edited; the nightly crawl notices the change and re-indexes that one page.</p></div>
+<div class="card"><div class="num">4b</div><h3>Database Connector (new door, to build)</h3><p>Data that lives in a business database (SQL Server, Azure SQL, PostgreSQL, MySQL) is pulled on the schedule through a <b>read-only</b> account and SQL views that the data owner approves - personal or sensitive columns are left out in the view. Each row (or a group of rows, e.g. one product with its plans) becomes a text document with column names as labels; only rows changed since the last run are re-indexed (an <i>updated_at</i> watermark, or change data capture), and deleted rows are removed from the index. From there it follows the same path as every other door: Prepare Agent, Index Builder, Quality Gate, Release.</p><p class="tech"><b>Technology:</b> SQLAlchemy + pyodbc (SQL Server) / psycopg (PostgreSQL) / PyMySQL · pandas · connection string in Azure Key Vault / pipeline variable group · watermark table · optional Debezium or Azure Data Factory for CDC</p><p class="ex"><b>Example:</b> The verification fee is changed in the PostgreSQL pricing table; the 02:00 run reads only that changed row, rebuilds its document, and after the quality gate the chatbot answers with the new fee.</p></div>
 <div class="card"><div class="num">5</div><h3>Triggers</h3><p>Decide when a run starts: on push, on a file event, daily at 02:00 IST, and a weekly full rebuild.</p><p class="tech"><b>Technology:</b> Azure Pipelines schedules · signed HMAC webhooks · Event Grid</p><p class="ex"><b>Example:</b> A file pushed at 15:10 is live by about 15:30; anything else is collected by the 02:00 run.</p></div>
 <div class="card"><div class="num">6</div><h3>AI Control Plane</h3><p>All behaviour is configuration: knowledge bases, golden files, thresholds, prompts, secrets.</p><p class="tech"><b>Technology:</b> YAML · .env · Pydantic settings · Azure DevOps variable group</p><p class="ex"><b>Example:</b> The new Q&amp;A file went live by adding one line to golden_files in config/knowledge_bases.yaml - no code change.</p></div>
 <div class="card"><div class="num">7</div><h3>Developers &amp; Repos</h3><p>Code and data live in git; the same push that changes code or data is the trigger.</p><p class="tech"><b>Technology:</b> Python 3.12 · VS Code · GitHub learningchain-assistant · Azure DevOps AI-ML-Studio</p><p class="ex"><b>Example:</b> Today's fixes are pushed to GitHub main and the Azure DevOps ramesh branch.</p></div>

@@ -110,6 +110,8 @@ def _greeting(t: str, r, first: bool, wellbeing: bool = False, courtesy: bool = 
         return r.greeting_again_timed.format(hello=hello)
     return r.greeting_again
 AMBIGUOUS_MIN_SCORE = 0.35
+# domain agents: passages below this re-rank score are not given to the knowledge-base agent
+DOMAIN_MIN_SCORE = 0.05
 LLM_CONFIDENT_RERANK = 0.5        # with an LLM, skip the lexical pre-refusal when the top passage scores this high
 # extractive fallback after an LLM failure: a question asking for a year needs a year in the quoted passage
 YEAR_QUESTION_RE = re.compile(r"\b(which|what) year\b|\bwhen (was|were|did)\b.*\b(founded|established|started|"
@@ -394,6 +396,16 @@ class ChatService:
         """One answer, plus one recovery step when it would be a plain decline: the question is rewritten for search
         (RECOVERY_PROMPT) and answered once more; the decline stands when that finds nothing either. Normal answers,
         opinion replies and deliberate declines (undocumented terms, counted totals) never take the extra step."""
+        resp = self._answer_with_recovery(question, user, session_id, history, allowed_kbs, timings)
+        # domain agents (backend/agents/domain.py): a decline that is left after the recovery search is replaced by
+        # what the documents do say, the names for a "how many" question, a general answer or a follow-up question
+        if self.settings.domain_agents and self.llm is not None and self._domain_agent_applies(resp):
+            with stage("domain_agent_ms"):
+                resp = self._domain_agent_answer(resp, question, user, history, allowed_kbs)
+        return resp
+
+    def _answer_with_recovery(self, question: str, user: AuthenticatedUser, session_id: str, history: list[dict],
+                              allowed_kbs: list[str] | None = None, timings: Timings | None = None) -> ChatResponse:
         first = self._answer_once(question, user, session_id, history, allowed_kbs, timings)
         if not self._should_recover(first, question):
             return first
@@ -414,6 +426,183 @@ class ChatService:
         first.prompt_tokens, first.completion_tokens = second.prompt_tokens, second.completion_tokens
         first.route["recovery"] = f"second search found nothing: {rewritten}"
         return first
+
+    # ================================================================== domain agents
+    # reasons a decline must stay a decline: a deliberate exclusion or another assistant's knowledge base
+    _DOMAIN_KEEP_REASONS = ("excluded topic", "not in this assistant's knowledge bases")
+
+    def _domain_agent_applies(self, resp: ChatResponse) -> bool:
+        if resp.answer_type not in ("refusal", "out_of_scope") or resp.route.get("refusal_kind"):
+            return False
+        if str(resp.route.get("reason") or "").startswith(self._DOMAIN_KEEP_REASONS):
+            return False
+        return "llm_unavailable" not in resp.warnings
+
+    def _domain_agent_answer(self, resp: ChatResponse, question: str, user: AuthenticatedUser, history: list[dict],
+                             allowed_kbs: list[str] | None) -> ChatResponse:
+        """The decline `resp` replaced by a domain agent's answer; `resp` itself when no agent can do better."""
+        from backend.generation.prompt_builder import format_history
+
+        kb_cfgs = {kb: cfg for kb, cfg in self.router.kb_cfgs().items()
+                   if route_allows(kb, user.roles) and (allowed_kbs is None or kb in allowed_kbs)}
+        if not kb_cfgs:
+            return resp
+        standalone = str(resp.route.get("rewritten_query") or question)
+        normalized = str(resp.route.get("normalized_query") or "")
+        # every word of the user's line (and its rewrite) is checked against each knowledge base's vocabulary
+        decision = agents.detect_domain([question, standalone, normalized],
+                                        agents.kb_vocabulary(kb_cfgs, current_product()))
+        if decision.domain == agents.UNCLEAR and resp.route.get("intent") in ("kb_query", "comparison") \
+                and resp.route.get("knowledge_bases"):
+            kbs = [k for k in resp.route["knowledge_bases"] if k in kb_cfgs]
+            if kbs:
+                decision = agents.DomainDecision(domain=kbs[0], kbs=kbs, method="route")
+        if decision.domain == agents.UNCLEAR:
+            decision = agents.classify_domain(self.llm, standalone, kb_cfgs,
+                                              format_history(history, 2) if history else "(none)")
+        info = decision.to_dict()
+        tracing.note(domain_agent=info)
+        if decision.domain in kb_cfgs:
+            out = self._kb_agent_answer(resp, question, standalone, decision, user)
+            if out is None and resp.answer_type == "out_of_scope":
+                # one shared word ("weather in <office city>") but nothing in the documents, and the router found
+                # the question unrelated: a general answer, or the polite out-of-scope reply (live data)
+                out = self._general_agent_answer(resp, question)
+                if out is None:
+                    info["action"] = "kept out-of-scope reply"
+                    resp.route = dict(resp.route) | {"domain_agent": info}
+                    return resp
+        elif decision.domain == agents.GENERAL:
+            out = self._general_agent_answer(resp, question)
+        else:
+            out = None
+        if out is None:
+            # nothing usable: ask, then decide on the next turn (never for a deliberate out-of-scope reply)
+            if decision.domain == agents.GENERAL:
+                return resp
+            names = {kb: kb_cfgs[kb] for kb in (decision.kbs or list(kb_cfgs))}
+            if decision.domain in kb_cfgs:
+                display = kb_cfgs[decision.domain].get("display_name", decision.domain)
+                text = (f"I couldn't find that exact point in the {display} documents. Could you tell me a bit more "
+                        f"about what you're looking for, so I can search for the right thing? You can also "
+                        f"{current_product().support_contact}.")
+            else:
+                text = agents.domain_follow_up(names if decision.domain == agents.UNCLEAR else kb_cfgs,
+                                               decision.follow_up)
+            out = replace(resp, answer=text, answer_type="clarification", citations=[], confidence=0.3)
+            info["action"] = "follow_up"
+        out.route = dict(out.route) | {"domain_agent": info | {"action": info.get("action") or out.route.get(
+            "domain_action", "")}}
+        out.warnings = list(dict.fromkeys(list(resp.warnings) + list(out.warnings)
+                                          + [f"domain agent ({decision.domain}): {info.get('action') or 'answered'}"]))
+        return out
+
+    def _domain_passages(self, query: str, kbs: list[str], user: AuthenticatedUser, k: int = 6,
+                         extra_queries: list[str] | None = None) -> list[SourceRef]:
+        """The best passages for `query` and its rewrites (the planner's queries in the documents' words: "boss" ->
+        "CEO / leadership") in the given knowledge bases; each passage keeps its best score over the phrasings."""
+        best: dict[str, Candidate] = {}
+        for phrasing in dict.fromkeys([query] + [q for q in (extra_queries or []) if q]):
+            expanded = self.router.expand(phrasing)
+            qvec = self.embedder.embed_query(expanded)
+            candidates: list[Candidate] = []
+            for kb in kbs:
+                candidates += self.retriever.retrieve(expanded, kb, user.roles, top_n=30, query_vector=qvec)
+            for c in (self.reranker.rerank(phrasing, candidates) if candidates else []):
+                if c.id not in best or c.rerank_score > best[c.id].rerank_score:
+                    best[c.id] = c
+        ranked = sorted(best.values(), key=lambda c: c.rerank_score, reverse=True)
+        top = self._distinct_top([c for c in ranked if c.rerank_score >= DOMAIN_MIN_SCORE], k)
+        return select_context(top, self.settings.max_context_chars) if top else []
+
+    def _kb_agent_answer(self, resp: ChatResponse, question: str, standalone: str, decision,
+                         user: AuthenticatedUser) -> "ChatResponse | None":
+        """Knowledge-base agent: the names for a "how many" question without a stated total, otherwise what the
+        documents do say about the question. Checked by the verifier; None when the documents have nothing."""
+        from backend.generation.prompt_builder import load_prompt
+
+        kbs = [kb for kb in decision.kbs if kb] or [decision.domain]
+        plan = resp.route.get("plan") or {}
+        rewrites = list(plan.get("search_queries") or []) + list(resp.route.get("search_queries") or [])
+        if question.strip().lower() != standalone.strip().lower():
+            rewrites.append(question)
+        refs = self._domain_passages(standalone, kbs, user, extra_queries=rewrites[:3])
+        if not refs:
+            return None
+        allowed_urls = {str(r.metadata.get("source_url") or "") for r in refs}
+        # the names-only reply is for a plain "how many X?"; a two-part question gets the related-information reply,
+        # which answers the other part too (and still lists names instead of a total)
+        counting = bool(COUNT_QUESTION_RE.search(f"{question} {standalone}")) and not is_multi_part(question)
+        attempts = (["count_prompt.txt"] if counting else []) + ["related_prompt.txt"]
+        for prompt_name in attempts:
+            try:
+                result = self.llm.complete("You answer support questions only from the SOURCES.",
+                                           load_prompt(prompt_name).format(question=standalone,
+                                                                           sources=format_sources(refs)),
+                                           max_tokens=600, temperature=0.0)
+            except Exception as exc:
+                logger.warning("domain agent call failed (%s)", exc)
+                return None
+            text = (result.text or "").strip()
+            if not text or text.upper().startswith("NONE"):
+                continue
+            # bare source ids ("- Pune - S2", "S1, S3") -> [S2] / [S1][S3]
+            text = normalize_citations(text)
+            sids = {r.sid for r in refs}
+            text = re.sub(r"(?<![\w\[])(S\d+)(?![\w\]])(?!\s+(?:bucket|class|series|model)\b)",
+                          lambda m: f"[{m.group(1)}]" if m.group(1) in sids else m.group(1), text)
+            text = re.sub(r"(\[S\d+\])\s*,\s*(?=\[S\d+\])", r"\1", text)
+            text = re.sub(r"\s+[–—-]\s+((?:\[S\d+\])+)", r" \1", text)
+            text = remove_unknown_urls(remove_invalid_citations(normalize_citations(text), {r.sid for r in refs}),
+                                       allowed_urls)
+            if counting and uncounted_numbers(f"{question} {standalone}", text, refs):
+                logger.info("domain agent answer still states a made-up total; trying the next prompt")
+                continue
+            if self.settings.verifier_agent and agents.needs_verification(text, self.settings.verifier_scope):
+                verdict = agents.verify_answer(self.llm, standalone, text, refs)
+                text = agents.apply_verification(text, verdict) if verdict.ok else text
+                if not text:
+                    continue
+            action = "count_names" if prompt_name == "count_prompt.txt" else "related_info"
+            used = cited_ids(text) or [refs[0].sid]
+            out = replace(resp, answer=text, answer_type="generated", citations=self._citations(refs, used),
+                          knowledge_bases=sorted({r.candidate.kb for r in refs}), confidence=0.6,
+                          model=result.model, warnings=[f"domain agent: {action}"])
+            out.route = dict(resp.route) | {"domain_action": action}
+            out.prompt_tokens = resp.prompt_tokens + result.prompt_tokens
+            out.completion_tokens = resp.completion_tokens + result.completion_tokens
+            return out
+        return None
+
+    def _general_agent_answer(self, resp: ChatResponse, question: str) -> "ChatResponse | None":
+        """General agent: a short, labelled general-knowledge answer or normal conversation; None for live data,
+        unsafe requests, or a reply that talks about a company or product."""
+        from backend.generation.prompt_builder import load_prompt
+        from backend.routing.router import names_alternation
+
+        try:
+            result = self.llm.complete("You are a friendly, careful general assistant.",
+                                       load_prompt("general_agent_prompt.txt").format(question=question),
+                                       max_tokens=400, temperature=0.3)
+        except Exception as exc:
+            logger.warning("general agent failed (%s)", exc)
+            return None
+        text = strip_citations(result.text or "").strip()
+        names = "|".join(n for n in names_alternation().split("|") if n)
+        if (not text or text.upper().startswith(("NONE", "LIVE")) or len(text) > 1500
+                or (names and re.search(rf"\b(?:{names})\b", text, re.IGNORECASE))
+                or re.search(r"\b(?:we|our|ours|us)\b", text, re.IGNORECASE)
+                or re.search(r"https?://|www\.|@[a-z0-9-]+\.|\+?\d[\d\s-]{8,}\d", text, re.IGNORECASE)):
+            logger.info("general agent reply not used for %r", question)
+            return None
+        product = current_product()
+        text += "\n\n" + product.replies.general_note.format(company=product.company_short or product.company)
+        out = replace(resp, answer=text, answer_type="general", citations=[], confidence=0.5, model=result.model,
+                      warnings=["general answer (not from the documentation)"])
+        out.route = dict(resp.route) | {"domain_action": "general"}
+        out.prompt_tokens = resp.prompt_tokens + result.prompt_tokens
+        out.completion_tokens = resp.completion_tokens + result.completion_tokens
+        return out
 
     def _should_recover(self, resp: ChatResponse, question: str = "") -> bool:
         if not (self.settings.recovery_on_decline and self.llm is not None) or resp.answer_type != "refusal":
