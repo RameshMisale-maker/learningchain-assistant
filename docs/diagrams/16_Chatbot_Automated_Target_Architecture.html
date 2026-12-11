@@ -450,6 +450,30 @@ table.m tr { break-inside: avoid; page-break-inside: avoid; }
 <text x="250" y="1260" class="s">index versions &amp; gate · review queue · nightly eval · alerts · metrics · webhooks · crawler</text>
 <text x="868" y="1260" class="s" font-weight="700" fill="#13294b">To build:</text>
 <text x="930" y="1260" class="s">pipeline · Q&amp;A importer · gate runner · snapshot + hot-swap · smoke test · drop folder</text>
+<!-- decision agents (20): planner, clarifier, verifier -->
+<rect x="1466" y="650" width="128" height="236" rx="10" fill="#f3f7fc" stroke="#2c5aa0" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1530.0" y="667" text-anchor="middle" font-size="12" font-weight="800" fill="#2c5aa0" letter-spacing=".4">DECISION AGENTS</text>
+<text x="1530.0" y="680" text-anchor="middle" font-size="10.5" fill="#4a5872">called by agent 20</text>
+<rect x="1473" y="688" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1473" y="688" width="5" height="62" rx="2.5" fill="#2f6fde"/>
+<text x="1532.0" y="704" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Planner Agent</text>
+<text x="1532.0" y="718" text-anchor="middle" font-size="10" font-style="italic" fill="#2f6fde">before search</text>
+<text x="1532.0" y="731" text-anchor="middle" font-size="10.3" fill="#4a5872">rewrites into doc words</text>
+<text x="1532.0" y="744" text-anchor="middle" font-size="10.3" fill="#4a5872">flags vague questions</text>
+<rect x="1473" y="752" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1473" y="752" width="5" height="62" rx="2.5" fill="#f08c00"/>
+<text x="1532.0" y="768" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Clarifier Agent</text>
+<text x="1532.0" y="782" text-anchor="middle" font-size="10" font-style="italic" fill="#f08c00">vague + weak evidence</text>
+<text x="1532.0" y="795" text-anchor="middle" font-size="10.3" fill="#4a5872">asks 1 follow-up</text>
+<text x="1532.0" y="808" text-anchor="middle" font-size="10.3" fill="#4a5872">instead of guessing</text>
+<rect x="1473" y="816" width="114" height="62" rx="8" fill="#ffffff" stroke="#d5dde8" stroke-width="1.2"/>
+<rect x="1473" y="816" width="5" height="62" rx="2.5" fill="#2f9e44"/>
+<text x="1532.0" y="832" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Verifier Agent</text>
+<text x="1532.0" y="846" text-anchor="middle" font-size="10" font-style="italic" fill="#2f9e44">after the answer</text>
+<text x="1532.0" y="859" text-anchor="middle" font-size="10.3" fill="#4a5872">checks facts vs sources</text>
+<text x="1532.0" y="872" text-anchor="middle" font-size="10.3" fill="#4a5872">removes unsupported</text>
+<path d="M1220 818 V848 H1462" class="flow" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="1300" y="843" text-anchor="middle" font-size="11" fill="#2c5aa0">calls</text>
 </svg>
 <section class="explain">
 <h2>What each box does - with an example</h2>
