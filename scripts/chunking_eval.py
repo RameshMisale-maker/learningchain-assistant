@@ -92,10 +92,12 @@ def load_corpus() -> list[Doc]:
 
 
 def load_golden_units() -> list[Unit]:
+    from ingestion.pipeline import INACTIVE_GOLDEN_STATUSES
+
     units = []
     for rel in GOLDEN_FILES:
         for i, r in enumerate(csv.DictReader(open(ROOT / rel, encoding="utf-8"))):
-            if (r.get("Status") or "active").strip().lower() not in ("active", ""):
+            if (r.get("Status") or "").strip().lower() in INACTIVE_GOLDEN_STATUSES:   # same rule as ingestion
                 continue
             text = f"Q: {r.get('Question', '')}\nA: {r.get('Approved Answer', '')}"
             units.append(Unit(f"golden:{rel}:{i}", rel, text, text, f"golden:{rel}:{i}", "golden"))

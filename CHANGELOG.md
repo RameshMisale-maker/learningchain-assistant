@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-11 - Final end-to-end evaluation; production model assessment; quotation
+
+- **End-to-end evaluation complete (88 questions, live chatbot, judge gemini-3.5-flash-lite):** answer correctness 0.835,
+  faithfulness 0.972, relevance 0.955, hallucination 3.4%, correct declines on unanswerable questions 72.7%; the run is
+  valid (no answer made while the LLM was unavailable). 13 LearningChain answers had to wait for the Groq free daily
+  limit to reset. Hand review: 13 of 15 judge verdicts agreed; one real hallucination (PR40, gpt-oss-20b fallback) and
+  two test-set flaws (CO36, CO37) are noted in the report. Report: `reports/Chunking_RAG_Evaluation.pdf`.
+- **Retrieval with all 188 approved answers in the index:** new structure-aware chunking 0.750 vs previous 0.754
+  Recall@5 (within noise). `scripts/chunking_eval.py` now applies the ingestion rule for inactive approved answers
+  (it had skipped 35 rows marked "Approved").
+- **Production model assessment** (`production_model_assessment/`): LLM, embedding, reranker, vector database and API
+  provider inventory with official prices of 10 Dec 2026, monthly cost for 10k-1M requests in USD and INR, scorecard,
+  recommended combinations, Excel cost calculator, and a quotation document (Word + PDF) with a full catalogue annex
+  (322 LLM entries, 52 embedding models, 18 rerankers, 48 vector databases, Ollama models).
+
 ## 2026-12-10 - Chunking evaluation; structure-aware chunking live; query traces; Gemini judge
 
 - **Query traces.** Every question writes one JSONL line to `logs/traces/` (TRACE_ENABLED, TRACE_DIR): original question,

@@ -1,0 +1,18 @@
+[
+ {
+  "id": "CO36",
+  "note": "Test-set flaw: 'Do you have an office in Chennai?' was marked unanswerable, but the chatbot correctly answered 'No' and listed the real offices from its office list. The judge counted the office names as unsupported because they came from the office list, not retrieved passages."
+ },
+ {
+  "id": "CO37",
+  "note": "Test-set flaw: 'How much does LearningChain cost?' is covered by an approved answer (pricing shared on request), so the chatbot's answer is correct, not a failure to decline."
+ },
+ {
+  "id": "PR40",
+  "note": "Real hallucination (gpt-oss-20b, used while gpt-oss-120b was rate-limited): it stated a 5 MB limit for certificate PDFs; the documents give 5 MB only for the back-page PDF. Fix: tighten the prompt for limits / numbers and avoid the 20b fallback with a paid Groq plan."
+ },
+ {
+  "id": "Models",
+  "note": "62 answers were written by the LLM: gpt-oss-120b when available, gpt-oss-20b when 120b hit Groq's free per-minute limit (most LearningChain answers on 11 Dec). Numbers mix both models."
+ }
+]

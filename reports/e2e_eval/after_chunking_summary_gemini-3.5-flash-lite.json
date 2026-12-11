@@ -1,0 +1,64 @@
+{
+  "questions": 88,
+  "judges": {
+    "gemini-3.5-flash-lite": 88
+  },
+  "answer_correctness": 0.835,
+  "faithfulness": 0.972,
+  "answer_relevance": 0.955,
+  "hallucination_rate": 0.034,
+  "correct_abstention": 0.727,
+  "false_abstention": 0.118,
+  "retrieval_context_hit": 0.632,
+  "retrieval_context_recall": 0.556,
+  "retrieval_context_precision": 0.236,
+  "retrieval_mrr": 0.487,
+  "llm_answers": 62,
+  "approved_answers": 7,
+  "no_llm_fallback_answers": 0,
+  "rubric_overrides": 4,
+  "valid": true,
+  "models": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b"
+  ],
+  "latency_p50_ms": 10898,
+  "by_category": {
+    "list_table": {
+      "n": 18,
+      "answer_correctness": 0.944,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.972,
+      "hallucination_rate": 0.0
+    },
+    "multi_hop": {
+      "n": 15,
+      "answer_correctness": 0.767,
+      "faithfulness": 0.967,
+      "answer_relevance": 0.967,
+      "hallucination_rate": 0.067
+    },
+    "paraphrase": {
+      "n": 18,
+      "answer_correctness": 0.667,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.889,
+      "hallucination_rate": 0.0
+    },
+    "single_fact": {
+      "n": 26,
+      "answer_correctness": 0.962,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "unanswerable": {
+      "n": 11,
+      "answer_correctness": 0.727,
+      "faithfulness": 0.818,
+      "answer_relevance": 0.909,
+      "hallucination_rate": 0.182
+    }
+  },
+  "pending_llm_unavailable": []
+}

@@ -151,7 +151,7 @@ and abstention.</p>""")
         h.append("<h3>With approved Q&amp;A rows also in the index</h3>")
         h.append(table(["Strategy", "R@5 (documents)", "Hit@5", "MRR"], g, "small"))
         h.append("<p class='note'>Approved answers take some of the 5 slots, so document recall drops for every strategy; "
-                 "the order is unchanged.</p>")
+                 "the new and previous setups swap places at the top, but the difference is within noise.</p>")
 
     # ---- end-to-end
     h.append(f"<h2>3. End-to-end after the change (live chatbot, judge {esc(judge)})</h2>")
@@ -187,6 +187,12 @@ and abstention.</p>""")
             h.append("<p class='note'>Generation failures (evidence given, answer still wrong): " + "; ".join(
                 f"{esc(r['id'])} &ldquo;{esc(r['question'])}&rdquo; - the model declined" for r in fails)
                 + ". Both are over-cautious declines, not invented facts.</p>")
+
+    notes_path = EE / "result_notes.json"
+    if notes_path.exists():
+        h.append("<h3>Notes from reviewing the results by hand</h3><ul>")
+        h.extend(f"<li><b>{esc(n['id'])}:</b> {esc(n['note'])}</li>" for n in json.loads(notes_path.read_text(encoding="utf-8")))
+        h.append("</ul>")
 
     # ---- failure breakdown
     fb = []

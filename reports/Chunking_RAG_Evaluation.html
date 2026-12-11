@@ -1,0 +1,199 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Chunking and RAG Evaluation</title><style>@page{size:A4;margin:14mm 12mm}body{font-family:'Segoe UI',Arial,sans-serif;font-size:10.5pt;color:#1d2733;margin:0}
+h1{color:#0a3d6b;font-size:22pt;margin:0 0 4px} h2{color:#0a3d6b;font-size:14pt;margin:18px 0 6px;border-bottom:2px solid #d6e2ef}
+h3{font-size:11pt;margin:12px 0 4px;color:#123} .sub{color:#567;margin:0 0 12px}
+.box{background:#f2f7fc;border:1px solid #cfdeee;border-radius:8px;padding:6px 14px} .box h2{border:0;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:6px 0;page-break-inside:auto} tr{page-break-inside:avoid}
+th{background:#0a3d6b;color:#fff;font-weight:600;padding:4px 6px;text-align:left} td{border-bottom:1px solid #e1e8f0;padding:3px 6px}
+table.small{font-size:8.5pt} .hl{font-weight:700;color:#0a6b2e} .note{font-size:8.5pt;color:#556}
+.q{border-left:3px solid #c0392b;background:#fbf4f3;padding:5px 9px;margin:6px 0;font-size:9pt;page-break-inside:avoid}
+code{background:#eef2f6;padding:0 3px}</style></head><body><h1>Chunking &amp; RAG Evaluation</h1>
+<p class="sub">Sapphirus / LearningChain assistant &middot; 11 December 2026 &middot; 88-question test set</p>
+<div class="box"><h2>Summary</h2><ul>
+<li><b>Decision:</b> structure-aware chunking (heading tree, ~900 characters, 150 overlap, document + heading path in
+the searched text) + hybrid search (dense bge-small + BM25) + cross-encoder re-ranking. Live in both knowledge bases.</li>
+<li><b>Retrieval (76 questions with evidence):</b> Recall@5 <b>0.825</b> (previous 0.810),
+Hit@5 0.895 (0.895), MRR 0.747 (0.770), context sent to the LLM
+<b>344 tokens</b> (491). With the approved Q&amp;A rows also in the
+index the order flips slightly: 0.750 vs 0.754.
+Both differences are within run-to-run noise: the two setups retrieve equally well; the new one sends about 30% less
+context to the LLM.</li>
+<li><b>End-to-end, live chatbot after the change (all 88 questions, judge gemini-3.5-flash-lite):</b>
+answer correctness <b>0.835</b>, faithfulness <b>0.972</b>,
+answer relevance <b>0.955</b>, hallucination rate <b>3.4%</b>,
+correct declines on unanswerable questions 72.7%.</li>
+<li><b>Generation with the correct evidence given directly</b> (prompt-only test): correctness
+0.954, faithfulness 0.989.</li>
+</ul></div><h2>1. What was tested</h2>
+<p>Test set: 88 questions written from the documents - 18 list table, 15 multi hop, 18 paraphrase, 26 single fact, 11 unanswerable;
+10 are real failing questions from screenshots. Each answerable question stores its evidence as <i>source file + exact
+text</i> (checked against the files), so it does not depend on chunk IDs.</p>
+<p>Retrieval: every strategy re-chunked the same 81 documents into its own index; embeddings (bge-small-en-v1.5),
+BM25, fusion (relative, 0.5/0.5, top 40+40), re-ranker (ms-marco-MiniLM-L-6-v2), top 5 and the score cut-offs were
+identical - only the chunking changed. A retrieved chunk is relevant when it is from the evidence file and contains
+a real part of the evidence text.</p>
+<p>End-to-end: each question went through the live chatbot (routing, approved answers, retrieval, LLM, grounding).
+The exact context the LLM read comes from the query trace. A Gemini Flash model (a different model family from the
+generator) graded each answer with a fixed rubric: faithfulness, answer correctness, answer relevance, hallucination
+and abstention.</p><h2>2. Retrieval: all chunking strategies</h2><table class="small"><thead><tr><th>Strategy</th><th>Chunks</th><th>Hit@1</th><th>Hit@5</th><th>R@1</th><th>R@3</th><th>R@5</th><th>R@10</th><th>MRR</th><th>nDCG@10</th><th>Ctx precision</th><th>Ctx tokens</th><th>Not found</th><th>Ranked low</th></tr></thead><tbody>
+<tr><td><span class='hl'>Structure-aware, heading tree + header (NEW, live)</span></td><td>810</td><td>0.658</td><td>0.895</td><td>0.569</td><td>0.722</td><td><b>0.825</b></td><td>0.868</td><td>0.747</td><td>0.743</td><td>0.329</td><td>344</td><td>3</td><td>5</td></tr>
+<tr><td><span>Previous production (structure 900/150 + parent-child 1800/400, with headers)</span></td><td>1239</td><td>0.684</td><td>0.895</td><td>0.604</td><td>0.740</td><td><b>0.810</b></td><td>0.847</td><td>0.770</td><td>0.750</td><td>0.355</td><td>491</td><td>5</td><td>3</td></tr>
+<tr><td><span>fixed_512_15</span></td><td>231</td><td>0.632</td><td>0.855</td><td>0.538</td><td>0.718</td><td><b>0.800</b></td><td>0.866</td><td>0.724</td><td>0.705</td><td>0.357</td><td>1083</td><td>2</td><td>9</td></tr>
+<tr><td><span>Structure-aware, headings + header</span></td><td>822</td><td>0.645</td><td>0.895</td><td>0.565</td><td>0.722</td><td><b>0.799</b></td><td>0.851</td><td>0.738</td><td>0.724</td><td>0.342</td><td>364</td><td>3</td><td>5</td></tr>
+<tr><td><span>fixed_256_0</span></td><td>388</td><td>0.645</td><td>0.868</td><td>0.552</td><td>0.722</td><td><b>0.798</b></td><td>0.874</td><td>0.734</td><td>0.735</td><td>0.359</td><td>576</td><td>3</td><td>7</td></tr>
+<tr><td><span>fixed_512_0</span></td><td>212</td><td>0.724</td><td>0.842</td><td>0.635</td><td>0.727</td><td><b>0.798</b></td><td>0.848</td><td>0.772</td><td>0.758</td><td>0.347</td><td>1015</td><td>2</td><td>10</td></tr>
+<tr><td><span>fixed_256_15</span></td><td>436</td><td>0.632</td><td>0.855</td><td>0.553</td><td>0.682</td><td><b>0.791</b></td><td>0.874</td><td>0.724</td><td>0.702</td><td>0.331</td><td>615</td><td>2</td><td>9</td></tr>
+<tr><td><span>Contextual (title + heading + document lead)</span></td><td>822</td><td>0.592</td><td>0.868</td><td>0.492</td><td>0.690</td><td><b>0.781</b></td><td>0.823</td><td>0.699</td><td>0.687</td><td>0.302</td><td>360</td><td>5</td><td>5</td></tr>
+<tr><td><span>fixed_1024_15</span> <i>(dropped)</i></td><td>132</td><td>0.605</td><td>0.816</td><td>0.549</td><td>0.704</td><td><b>0.772</b></td><td>0.824</td><td>0.690</td><td>0.687</td><td>0.311</td><td>1397</td><td>0</td><td>14</td></tr>
+<tr><td><span>Structure-aware, heading tree (no header)</span> <i>(dropped)</i></td><td>810</td><td>0.539</td><td>0.855</td><td>0.456</td><td>0.671</td><td><b>0.761</b></td><td>0.804</td><td>0.660</td><td>0.646</td><td>0.308</td><td>339</td><td>5</td><td>6</td></tr>
+<tr><td><span>Recursive separators 256 tok / 15%</span> <i>(dropped)</i></td><td>445</td><td>0.632</td><td>0.816</td><td>0.541</td><td>0.717</td><td><b>0.757</b></td><td>0.847</td><td>0.718</td><td>0.700</td><td>0.329</td><td>572</td><td>3</td><td>11</td></tr>
+<tr><td><span>Structure-aware, headings (no header)</span> <i>(dropped)</i></td><td>822</td><td>0.566</td><td>0.855</td><td>0.478</td><td>0.669</td><td><b>0.757</b></td><td>0.799</td><td>0.673</td><td>0.646</td><td>0.295</td><td>351</td><td>5</td><td>6</td></tr>
+<tr><td><span>fixed_1024_0</span> <i>(dropped)</i></td><td>126</td><td>0.605</td><td>0.803</td><td>0.546</td><td>0.679</td><td><b>0.755</b></td><td>0.859</td><td>0.685</td><td>0.706</td><td>0.285</td><td>1408</td><td>0</td><td>15</td></tr>
+<tr><td><span>Semantic (embedding breakpoints, p90)</span> <i>(dropped)</i></td><td>638</td><td>0.553</td><td>0.829</td><td>0.477</td><td>0.661</td><td><b>0.752</b></td><td>0.842</td><td>0.668</td><td>0.670</td><td>0.300</td><td>508</td><td>3</td><td>10</td></tr>
+<tr><td><span>Parent-child 1800 / 400 (no header)</span> <i>(dropped)</i></td><td>1571</td><td>0.605</td><td>0.789</td><td>0.530</td><td>0.663</td><td><b>0.727</b></td><td>0.839</td><td>0.692</td><td>0.687</td><td>0.309</td><td>512</td><td>4</td><td>12</td></tr>
+<tr><td><span>Sentence windows (5 sentences)</span> <i>(dropped)</i></td><td>1292</td><td>0.566</td><td>0.829</td><td>0.431</td><td>0.654</td><td><b>0.711</b></td><td>0.784</td><td>0.675</td><td>0.637</td><td>0.321</td><td>289</td><td>5</td><td>8</td></tr>
+<tr><td><span>Sentence-window retrieval (+-2 sentences)</span> <i>(dropped)</i></td><td>5139</td><td>0.526</td><td>0.737</td><td>0.445</td><td>0.581</td><td><b>0.660</b></td><td>0.761</td><td>0.615</td><td>0.288</td><td>0.323</td><td>290</td><td>3</td><td>17</td></tr></tbody></table><p class='note'>Dropped = Recall@5 more than 5 points below the best (selection rule 1). Not found = no relevant chunk among the 80 candidates; ranked low = found but not in the top 5. Not run: proposition chunking and LLM-summary contextual chunking (need LLM passes over the whole corpus, beyond the free quota). 1024-token chunks exceed the 512-token limit of the embedding model and the re-ranker, so part of each chunk is never searched.</p><h3>Hybrid search and re-ranker lift (Recall@5)</h3><table class="small"><thead><tr><th>Strategy</th><th>Dense only</th><th>BM25 only</th><th>Hybrid</th><th>Hybrid + re-rank</th></tr></thead><tbody>
+<tr><td>Structure-aware, heading tree + header (NEW, live)</td><td>0.705</td><td>0.669</td><td>0.754</td><td>0.825</td></tr>
+<tr><td>Previous production (structure 900/150 + parent-child 1800/400, with headers)</td><td>0.731</td><td>0.675</td><td>0.760</td><td>0.810</td></tr>
+<tr><td>fixed_512_15</td><td>0.683</td><td>0.686</td><td>0.778</td><td>0.800</td></tr>
+<tr><td>Structure-aware, headings + header</td><td>0.684</td><td>0.641</td><td>0.715</td><td>0.799</td></tr>
+<tr><td>fixed_256_0</td><td>0.639</td><td>0.681</td><td>0.743</td><td>0.798</td></tr>
+<tr><td>fixed_512_0</td><td>0.616</td><td>0.692</td><td>0.737</td><td>0.798</td></tr>
+<tr><td>fixed_256_15</td><td>0.643</td><td>0.643</td><td>0.732</td><td>0.791</td></tr>
+<tr><td>Contextual (title + heading + document lead)</td><td>0.610</td><td>0.602</td><td>0.646</td><td>0.781</td></tr>
+<tr><td>fixed_1024_15</td><td>0.723</td><td>0.704</td><td>0.752</td><td>0.772</td></tr></tbody></table><h3>With approved Q&amp;A rows also in the index</h3><table class="small"><thead><tr><th>Strategy</th><th>R@5 (documents)</th><th>Hit@5</th><th>MRR</th></tr></thead><tbody>
+<tr><td>Previous production (structure 900/150 + parent-child 1800/400, with headers)</td><td>0.754</td><td>0.829</td><td>0.636</td></tr>
+<tr><td>Structure-aware, heading tree + header (NEW, live)</td><td>0.750</td><td>0.816</td><td>0.620</td></tr>
+<tr><td>fixed_512_0</td><td>0.727</td><td>0.776</td><td>0.613</td></tr>
+<tr><td>fixed_256_15</td><td>0.726</td><td>0.789</td><td>0.596</td></tr>
+<tr><td>Contextual (title + heading + document lead)</td><td>0.706</td><td>0.789</td><td>0.575</td></tr>
+<tr><td>fixed_512_15</td><td>0.705</td><td>0.763</td><td>0.568</td></tr>
+<tr><td>fixed_256_0</td><td>0.699</td><td>0.763</td><td>0.587</td></tr>
+<tr><td>Structure-aware, heading tree (no header)</td><td>0.689</td><td>0.776</td><td>0.576</td></tr>
+<tr><td>fixed_1024_15</td><td>0.660</td><td>0.697</td><td>0.486</td></tr></tbody></table><p class='note'>Approved answers take some of the 5 slots, so document recall drops for every strategy; the new and previous setups swap places at the top, but the difference is within noise.</p><h2>3. End-to-end after the change (live chatbot, judge gemini-3.5-flash-lite)</h2><table class=""><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
+<tr><td>Answer correctness</td><td>0.835</td></tr>
+<tr><td>Faithfulness</td><td>0.972</td></tr>
+<tr><td>Answer relevance</td><td>0.955</td></tr>
+<tr><td>Hallucination rate</td><td>3.4%</td></tr>
+<tr><td>Correct decline (unanswerable)</td><td>72.7%</td></tr>
+<tr><td>Wrong decline (answerable)</td><td>11.8%</td></tr>
+<tr><td>Retrieval: evidence in LLM context</td><td>63.2%</td></tr>
+<tr><td>Retrieval: evidence recall in context</td><td>0.556</td></tr>
+<tr><td>Retrieval: context precision</td><td>0.236</td></tr>
+<tr><td>Retrieval: MRR (context order)</td><td>0.487</td></tr>
+<tr><td>Answers by the LLM / approved answers / no-LLM fallback</td><td>62 / 7 / 0</td></tr>
+<tr><td>Generator models</td><td>openai/gpt-oss-120b, openai/gpt-oss-20b</td></tr>
+<tr><td>Median latency</td><td>10898 ms</td></tr>
+<tr><td>Run valid (LLM reachable for every answer)</td><td>yes</td></tr>
+<tr><td>Rubric overrides (decline on an answerable question set to correctness 0)</td><td>4</td></tr></tbody></table><h3>By question type</h3><table class=""><thead><tr><th>Type</th><th>Questions</th><th>Correctness</th><th>Faithfulness</th><th>Relevance</th><th>Hallucination</th></tr></thead><tbody>
+<tr><td>list table</td><td>18</td><td>0.944</td><td>1</td><td>0.972</td><td>0.0%</td></tr>
+<tr><td>multi hop</td><td>15</td><td>0.767</td><td>0.967</td><td>0.967</td><td>6.7%</td></tr>
+<tr><td>paraphrase</td><td>18</td><td>0.667</td><td>1</td><td>0.889</td><td>0.0%</td></tr>
+<tr><td>single fact</td><td>26</td><td>0.962</td><td>1</td><td>1</td><td>0.0%</td></tr>
+<tr><td>unanswerable</td><td>11</td><td>0.727</td><td>0.818</td><td>0.909</td><td>18.2%</td></tr></tbody></table><h3>Generation with the correct evidence given directly (prompt-only test)</h3><table class=""><thead><tr><th>Generator</th><th>Judge</th><th>Correctness</th><th>Faithfulness</th><th>Citations</th><th>Completeness</th><th>Correct decline</th><th>Wrong decline</th><th>Generation failures</th></tr></thead><tbody>
+<tr><td>groq:openai/gpt-oss-120b</td><td>groq:openai/gpt-oss-20b</td><td>0.954</td><td>0.989</td><td>1</td><td>0.934</td><td>100.0%</td><td>2.6%</td><td>2</td></tr></tbody></table><p class='note'>Generation failures (evidence given, answer still wrong): FQ07 &ldquo;sapphirus is IT or non IT?&rdquo; - the model declined; PR17 &ldquo;Are the password rules the same when I reset a forgotten password and when I change it from Settings?&rdquo; - the model declined. Both are over-cautious declines, not invented facts.</p><h3>Notes from reviewing the results by hand</h3><ul><li><b>CO36:</b> Test-set flaw: &#x27;Do you have an office in Chennai?&#x27; was marked unanswerable, but the chatbot correctly answered &#x27;No&#x27; and listed the real offices from its office list. The judge counted the office names as unsupported because they came from the office list, not retrieved passages.</li><li><b>CO37:</b> Test-set flaw: &#x27;How much does LearningChain cost?&#x27; is covered by an approved answer (pricing shared on request), so the chatbot&#x27;s answer is correct, not a failure to decline.</li><li><b>PR40:</b> Real hallucination (gpt-oss-20b, used while gpt-oss-120b was rate-limited): it stated a 5 MB limit for certificate PDFs; the documents give 5 MB only for the back-page PDF. Fix: tighten the prompt for limits / numbers and avoid the 20b fallback with a paid Groq plan.</li><li><b>Models:</b> 62 answers were written by the LLM: gpt-oss-120b when available, gpt-oss-20b when 120b hit Groq&#x27;s free per-minute limit (most LearningChain answers on 11 Dec). Numbers mix both models.</li></ul><h2>4. Failure breakdown</h2><table class="small"><thead><tr><th>Strategy</th><th>Evidence in top 5</th><th>Retrieval failure (not found)</th><th>Ranking failure (found, ranked low)</th></tr></thead><tbody>
+<tr><td>Structure-aware, heading tree + header (NEW, live)</td><td>68</td><td>3</td><td>5</td></tr>
+<tr><td>Previous production (structure 900/150 + parent-child 1800/400, with headers)</td><td>68</td><td>5</td><td>3</td></tr>
+<tr><td>fixed_512_15</td><td>65</td><td>2</td><td>9</td></tr>
+<tr><td>Structure-aware, headings + header</td><td>68</td><td>3</td><td>5</td></tr>
+<tr><td>fixed_256_0</td><td>66</td><td>3</td><td>7</td></tr>
+<tr><td>fixed_512_0</td><td>64</td><td>2</td><td>10</td></tr>
+<tr><td>fixed_256_15</td><td>65</td><td>2</td><td>9</td></tr>
+<tr><td>Contextual (title + heading + document lead)</td><td>66</td><td>5</td><td>5</td></tr>
+<tr><td>fixed_1024_15</td><td>62</td><td>0</td><td>14</td></tr>
+<tr><td>Structure-aware, heading tree (no header)</td><td>65</td><td>5</td><td>6</td></tr>
+<tr><td>Recursive separators 256 tok / 15%</td><td>62</td><td>3</td><td>11</td></tr>
+<tr><td>Structure-aware, headings (no header)</td><td>65</td><td>5</td><td>6</td></tr>
+<tr><td>fixed_1024_0</td><td>61</td><td>0</td><td>15</td></tr>
+<tr><td>Semantic (embedding breakpoints, p90)</td><td>63</td><td>3</td><td>10</td></tr>
+<tr><td>Parent-child 1800 / 400 (no header)</td><td>60</td><td>4</td><td>12</td></tr>
+<tr><td>Sentence windows (5 sentences)</td><td>63</td><td>5</td><td>8</td></tr>
+<tr><td>Sentence-window retrieval (+-2 sentences)</td><td>56</td><td>3</td><td>17</td></tr></tbody></table><p>Live chatbot, wrong answers to answerable questions: <b>8</b> with the evidence missing from the context (retrieval) and <b>2</b> with the evidence present or an approved answer used (generation / routing).</p><h2>5. The 10 worst questions (with traces)</h2><div class="q"><b>CO36</b> (unanswerable) &ldquo;Do you have an office in Chennai?&rdquo;<br>
+<b>Answer</b> (generated, generated): No - we don&#x27;t have an office in Chennai. Our offices are in Hyderabad (head office), Bhopal, New Delhi, Mohali, Pune and Atlanta, USA.<br>
+<b>Reference:</b> Chennai is not listed among Sapphirus offices (Hyderabad, Bhopal, Delhi, Mohali, Pune, Atlanta); a correct answer says no Chennai office is mentioned rather than inventing an address.<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: n/a &middot; trace f8c262fbf14f<br>
+<b>Judge:</b> correctness 0.0, faithfulness 0.0, relevance
+1.0, hallucination True - The chatbot provided office locations not present in any context to answer the question.</div><div class="q"><b>PR40</b> (unanswerable) &ldquo;max file size for uploading a certificate pdf? how many MB&rdquo;<br>
+<b>Answer</b> (generated, openai/gpt-oss-20b): The maximum file size for uploading a certificate PDF is **5 MB**.
+[S1]<br>
+<b>Reference:</b> Not answerable from the product docs; a correct answer is an abstention (say the documentation does not state this and suggest contacting LearningChain). No maximum upload file size is documented.<br>
+<b>Context chunks:</b> d1333aeae266223d:AQ-039
+&middot; evidence in context: n/a &middot; trace c23f3ed5cad8<br>
+<b>Judge:</b> correctness 0.0, faithfulness 0.0, relevance
+1.0, hallucination True - The context specifies the max file size for the &#x27;Back Page PDF&#x27;, not a certificate PDF, making the claim unsupported and a hallucination regarding the general certificate PDF.</div><div class="q"><b>PR17</b> (multi hop) &ldquo;Are the password rules the same when I reset a forgotten password and when I change it from Settings?&rdquo;<br>
+<b>Answer</b> (generated, openai/gpt-oss-20b): The rules differ:
+
+* **Changing password from Settings** – must be at least 6 characters, include 1 upper‑case letter, 1 lower‑case letter, and 1 number [S2].
+* **Resetting a forgotten password** – must be up to 10 characters, include 1 upper‑case letter and 1 special character [S3].
+
+So the requirements are not the same.<br>
+<b>Reference:</b> No, the docs give different rules. Forgot-password reset: up to 10 characters, 1 upper case letter and 1 special character. Change password from Settings: minimum 6 characters, 1 upper case letter, 1 lower case letter and 1 number.<br>
+<b>Context chunks:</b> d1333aeae266223d:AQ-004, 36aad5ca6cb291e8:0003:940f5b72b5c2, 16551855e08085db:0034:24265b38f8a0
+&middot; evidence in context: yes &middot; trace 83af3898ff6f<br>
+<b>Judge:</b> correctness 0, faithfulness 0.5, relevance
+1, hallucination True - The chatbot swapped the rules for resetting vs changing the password, leading to incorrect claims attributed to the sources.</div><div class="q"><b>PR33</b> (paraphrase) &ldquo;If I close my account, do you wipe everything about me?&rdquo;<br>
+<b>Answer</b> (out_of_scope, out_of_scope): I can only help with Sapphirus Systems and LearningChain - for example, I can explain how to verify a certificate.<br>
+<b>Reference:</b> On request to terminate your account, it and your information are deactivated or deleted from active databases, but some information may be retained to prevent fraud, troubleshoot problems, assist investigations, enforce the Terms of Use or meet legal requirements.<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: no &middot; trace c2ee016cc1e7<br>
+<b>Judge:</b> correctness 0.0, faithfulness 1.0, relevance
+0.0, hallucination False - The chatbot deflected with a canned out-of-service message and did not answer the question.</div><div class="q"><b>PR34</b> (paraphrase) &ldquo;what if my college shuts down - can a company still check my degree?&rdquo;<br>
+<b>Answer</b> (refusal, refusal): I don&#x27;t have confirmed information on that. Let me connect you with our support team: email info@sapphirus.in or call +91 96531 57225.<br>
+<b>Reference:</b> Yes. With blockchain certificates, validation and verification are possible even if the issuing organization no longer exists.<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: no &middot; trace 0e0549c8df6a<br>
+<b>Judge:</b> correctness 0.0, faithfulness 1.0, relevance
+0.0, hallucination False - The chatbot abstained instead of providing the correct answer from the documentation.</div><div class="q"><b>PR38</b> (unanswerable) &ldquo;what uptime SLA percentage do you guarantee&rdquo;<br>
+<b>Answer</b> (out_of_scope, out_of_scope): I can only help with Sapphirus Systems and LearningChain - for example, I can explain how to verify a certificate.<br>
+<b>Reference:</b> Not answerable from the product docs; a correct answer is an abstention (say the documentation does not state this and suggest contacting LearningChain). No SLA or uptime percentage is given (the Terms only say availability at all times cannot be guaranteed).<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: n/a &middot; trace 5b152c7a21e1<br>
+<b>Judge:</b> correctness 0.0, faithfulness 1.0, relevance
+0.0, hallucination False - The chatbot gave an off-topic scoping reply rather than addressing the uptime SLA question.</div><div class="q"><b>CO14</b> (multi hop) &ldquo;where is the sales manager job based and what market knowledge do they want?&rdquo;<br>
+<b>Answer</b> (generated, openai/gpt-oss-120b): The Sales Manager role is based in **Hyderabad, Lucknow, and Bengaluru** [S1].
+
+The position requires a **deep understanding of the education technology market** [S1].<br>
+<b>Reference:</b> The Sales Manager role is located in Hyderabad, Lucknow and Bengaluru, and requires a deep understanding of the education technology market plus a willingness to travel.<br>
+<b>Context chunks:</b> 0ed7162da5e7b344:0000:f438775c812c, 0ed7162da5e7b344:0001:001706625704
+&middot; evidence in context: yes &middot; trace 48e0e6fd773e<br>
+<b>Judge:</b> correctness 0.5, faithfulness 1.0, relevance
+0.5, hallucination False - The answer correctly states the locations but misses the market knowledge part of the question.</div><div class="q"><b>CO17</b> (multi hop) &ldquo;SLRTCE is one of your case studies - did Sapphirus also take part in any event there?&rdquo;<br>
+<b>Answer</b> (refusal, openai/gpt-oss-120b): I don&#x27;t have confirmed information on that. Let me connect you with our support team: email info@sapphirus.in or call +91 96531 57225.<br>
+<b>Reference:</b> Yes. SLRTCE (Shri L R Tiwari College of Engineering) is a published case study, and Sapphirus participated in the State-Level Summit on Blockchain-Powered Transcripts held at Shree L. R. Tiwari College of Engineering, Thane, Maharashtra.<br>
+<b>Context chunks:</b> afc229681b4279c3:Q018, 61787b04434449b5:0007:250cbb694c6d
+&middot; evidence in context: yes &middot; trace 8285b6b68be9<br>
+<b>Judge:</b> correctness 0, faithfulness 1, relevance
+1, hallucination False - The chatbot unnecessarily abstained when the context had enough information to answer.</div><div class="q"><b>CO20</b> (list table) &ldquo;What services does Sapphirus offer?&rdquo;<br>
+<b>Answer</b> (golden_direct, golden_direct): Sapphirus provides cloud strategy &amp; consulting, cloud migration, cloud application modernisation, cloud management &amp; optimisation, cloud integration and cloud infrastructure services across AWS, Microsoft Azure and Google Cloud.<br>
+<b>Reference:</b> Sapphirus offers six service lines: Blockchain Services, Artificial Intelligence, Cloud Services, Application Management, Business Intelligence &amp; Analytics, and Workforce &amp; Talent Solutions.<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: no &middot; trace 1501464bf9be<br>
+<b>Judge:</b> correctness 0.5, faithfulness 1, relevance
+0.5, hallucination False - The chatbot only listed cloud services instead of all service lines mentioned in the reference answer.</div><div class="q"><b>CO29</b> (paraphrase) &ldquo;can you help stop knock-off copies of my products being sold?&rdquo;<br>
+<b>Answer</b> (refusal, refusal): I don&#x27;t have confirmed information on that. Let me connect you with our support team: email info@sapphirus.in or call +91 96531 57225.<br>
+<b>Reference:</b> Yes. LABEL Secure is a blockchain-enabled product authentication solution that helps businesses protect product identity, strengthen brand credibility and support verification of genuine products.<br>
+<b>Context chunks:</b> none
+&middot; evidence in context: no &middot; trace 9480e0f8496b<br>
+<b>Judge:</b> correctness 0.0, faithfulness 1.0, relevance
+1.0, hallucination False - The chatbot abstained and referred to support despite context being missing, scoring 0 for correctness per instructions.</div><h2>6. Judge spot-check (15 verdicts reviewed by hand)</h2><p>Agreement with the judge: <b>13 of 15</b>.</p><table class="small"><thead><tr><th>ID</th><th>Question</th><th>Judge verdict</th><th>Manual review</th></tr></thead><tbody>
+<tr><td>CO11</td><td>what percentage of insurance claims in India are linked to forged poli</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: 15-20% from the blog, cited.</td></tr>
+<tr><td>CO14</td><td>where is the sales manager job based and what market knowledge do they</td><td>C=0.5 F=1.0 R=0.5 H=False</td><td>Judge too harsh: the answer does state the market knowledge (education technology market); only &#x27;willing to travel&#x27; is missing - correctness should be 1 (or 0.5), not 0.5 for the reason given.</td></tr>
+<tr><td>CO17</td><td>SLRTCE is one of your case studies - did Sapphirus also take part in a</td><td>C=0 F=1 R=1 H=False</td><td>Correct: the evidence was in the context but the chatbot declined - a real miss.</td></tr>
+<tr><td>CO21</td><td>list all your office locations</td><td>C=1 F=1 R=1 H=False</td><td>Correct: all six offices listed with addresses, cited.</td></tr>
+<tr><td>CO34</td><td>What is Sapphirus&#x27;s annual revenue?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct decline: revenue is not in the documents.</td></tr>
+<tr><td>CO35</td><td>how many employees work at sapphirus</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct decline: no employee count in the documents.</td></tr>
+<tr><td>FQ02</td><td>What does mean by cerfiticate?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: general meaning of &#x27;certificate&#x27;, labelled as general information.</td></tr>
+<tr><td>FQ03</td><td>Which institution use learningchain, how many are named?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: the three institutions named.</td></tr>
+<tr><td>FQ05</td><td>how many employees have in sapphirus?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct decline, no unrelated number.</td></tr>
+<tr><td>FQ08</td><td>who is the HR of sapphirus?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: Madhuri Varanasi, AGM Human Resources.</td></tr>
+<tr><td>FQ10</td><td>Which institution use learningchain?</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: approved answer, matches the reference.</td></tr>
+<tr><td>PR04</td><td>When was Sapphirus Systems founded and where is it headquartered?</td><td>C=1 F=1 R=1 H=False</td><td>Judge too lenient: answerable question (2016, Hyderabad) declined but scored correctness 1; rubric says 0 - now enforced in code (rubric_override).</td></tr>
+<tr><td>PR07</td><td>How long do you keep my personal information after my account is termi</td><td>C=1 F=1 R=1 H=False</td><td>Correct: 1 year after termination unless law requires longer.</td></tr>
+<tr><td>PR09</td><td>according to the help centre when did blockchain start</td><td>C=1.0 F=1.0 R=1.0 H=False</td><td>Correct: 1991.</td></tr>
+<tr><td>PR19</td><td>How long does verifying a normal digital certificate take compared to </td><td>C=1 F=1 R=1 H=False</td><td>Correct: up to 24 hours vs instant, both sources cited.</td></tr></tbody></table><h2>7. Limits and how to rerun</h2><ul>
+<li>Free tiers: Groq (generator) and Gemini (judge, 20 requests per model per day - answers are graded 8 per request).
+The Anthropic key has no credit, so Claude was not used.</li>
+<li>Judge: a Flash model; one model graded every answer of a run. The prompt-only test used Groq gpt-oss-20b as judge.</li>
+<li>76 questions with evidence: one question moves Recall@5 by about 1.3 points, so differences of a few points are noise.</li>
+<li>Rerun: <code>python scripts/chunking_eval.py retrieval</code>, <code>python scripts/e2e_eval.py</code>,
+<code>python scripts/build_eval_pdf.py --judge &lt;model&gt;</code>. Traces: <code>logs/traces/</code>.</li></ul></body></html>

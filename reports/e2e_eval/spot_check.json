@@ -1,0 +1,107 @@
+[
+ {
+  "id": "CO11",
+  "question": "what percentage of insurance claims in India are linked to forged policies?",
+  "agree": true,
+  "review": "Correct: 15-20% from the blog, cited.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "CO14",
+  "question": "where is the sales manager job based and what market knowledge do they want?",
+  "agree": false,
+  "review": "Judge too harsh: the answer does state the market knowledge (education technology market); only 'willing to travel' is missing - correctness should be 1 (or 0.5), not 0.5 for the reason given.",
+  "judge": "C=0.5 F=1.0 R=0.5 H=False"
+ },
+ {
+  "id": "CO17",
+  "question": "SLRTCE is one of your case studies - did Sapphirus also take part in any event there?",
+  "agree": true,
+  "review": "Correct: the evidence was in the context but the chatbot declined - a real miss.",
+  "judge": "C=0 F=1 R=1 H=False"
+ },
+ {
+  "id": "CO21",
+  "question": "list all your office locations",
+  "agree": true,
+  "review": "Correct: all six offices listed with addresses, cited.",
+  "judge": "C=1 F=1 R=1 H=False"
+ },
+ {
+  "id": "CO34",
+  "question": "What is Sapphirus's annual revenue?",
+  "agree": true,
+  "review": "Correct decline: revenue is not in the documents.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "CO35",
+  "question": "how many employees work at sapphirus",
+  "agree": true,
+  "review": "Correct decline: no employee count in the documents.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "FQ02",
+  "question": "What does mean by cerfiticate?",
+  "agree": true,
+  "review": "Correct: general meaning of 'certificate', labelled as general information.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "FQ03",
+  "question": "Which institution use learningchain, how many are named?",
+  "agree": true,
+  "review": "Correct: the three institutions named.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "FQ05",
+  "question": "how many employees have in sapphirus?",
+  "agree": true,
+  "review": "Correct decline, no unrelated number.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "FQ08",
+  "question": "who is the HR of sapphirus?",
+  "agree": true,
+  "review": "Correct: Madhuri Varanasi, AGM Human Resources.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "FQ10",
+  "question": "Which institution use learningchain?",
+  "agree": true,
+  "review": "Correct: approved answer, matches the reference.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "PR04",
+  "question": "When was Sapphirus Systems founded and where is it headquartered?",
+  "agree": false,
+  "review": "Judge too lenient: answerable question (2016, Hyderabad) declined but scored correctness 1; rubric says 0 - now enforced in code (rubric_override).",
+  "judge": "C=1 F=1 R=1 H=False"
+ },
+ {
+  "id": "PR07",
+  "question": "How long do you keep my personal information after my account is terminated?",
+  "agree": true,
+  "review": "Correct: 1 year after termination unless law requires longer.",
+  "judge": "C=1 F=1 R=1 H=False"
+ },
+ {
+  "id": "PR09",
+  "question": "according to the help centre when did blockchain start",
+  "agree": true,
+  "review": "Correct: 1991.",
+  "judge": "C=1.0 F=1.0 R=1.0 H=False"
+ },
+ {
+  "id": "PR19",
+  "question": "How long does verifying a normal digital certificate take compared to a blockchain one?",
+  "agree": true,
+  "review": "Correct: up to 24 hours vs instant, both sources cited.",
+  "judge": "C=1 F=1 R=1 H=False"
+ }
+]
