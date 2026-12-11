@@ -279,8 +279,8 @@ class Settings:
     # quota (e.g. Groq's tokens per day) is protected by counting tokens. Over budget: no AI call for that request -
     # approved answers still work, anything else gets a clear "limit reached" reply. 0 = no limit for that scope.
     token_budget_enabled: bool = field(default_factory=lambda: _env_bool("TOKEN_BUDGET_ENABLED", False))
-    token_budget_user_tokens: int = field(default_factory=lambda: _env_int("TOKEN_BUDGET_USER_TOKENS", 40000))
-    token_budget_product_tokens: int = field(default_factory=lambda: _env_int("TOKEN_BUDGET_PRODUCT_TOKENS", 150000))
+    token_budget_user_tokens: int = field(default_factory=lambda: _env_int("TOKEN_BUDGET_USER_TOKENS", 200000))
+    token_budget_product_tokens: int = field(default_factory=lambda: _env_int("TOKEN_BUDGET_PRODUCT_TOKENS", 1000000))
     # per-product overrides, e.g. "learningchain=120000,sapphirus=60000"
     token_budget_product_limits: str = field(default_factory=lambda: _env("TOKEN_BUDGET_PRODUCT_LIMITS", ""))
     token_budget_window_hours: float = field(default_factory=lambda: _env_float("TOKEN_BUDGET_WINDOW_HOURS", 24))

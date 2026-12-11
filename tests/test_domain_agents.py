@@ -186,3 +186,12 @@ def test_off_switch_keeps_the_decline(workspace, public_user, monkeypatch):
     resp = ChatService(llm=llm).answer("Does LearningChain have an iOS app?", public_user, persist=False,
                                        allowed_kbs=ALL_KBS)
     assert "related" not in llm.calls and resp.route.get("domain_agent") is None
+
+
+def test_without_a_model_a_related_decline_becomes_a_follow_up(domain_on, public_user):
+    from backend.services.chat_service import ChatService
+
+    resp = ChatService(llm=None).answer("Does LearningChain have an iOS app?", public_user, persist=False,
+                                        allowed_kbs=ALL_KBS)
+    assert resp.answer_type == "clarification" and "tell me a bit" in resp.answer, (resp.answer_type, resp.answer)
+    assert resp.route["domain_agent"]["action"] == "follow_up (no model)"

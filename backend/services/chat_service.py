@@ -326,7 +326,10 @@ class ChatService:
                                             message_id=None, answer_type="error", warnings=["internal_error"])
             if not budget.allowed:
                 response.route["token_budget"] = budget.to_dict()
-                if response.answer_type in ("extractive", "extractive_fallback"):
+                # a decline here is caused by the missing AI model (the agents and the model are off for this
+                # request), not by the documents: say the limit is reached instead of "no confirmed information"
+                if response.answer_type in ("extractive", "extractive_fallback", "refusal") \
+                        and not response.route.get("refusal_kind"):
                     # this question needed the AI model: say the limit is reached instead of quoting raw passages
                     response.answer = token_budget.budget_reply(budget, current_product().support_contact)
                     response.answer_type, response.citations = token_budget.BUDGET_ANSWER_TYPE, []
@@ -399,10 +402,31 @@ class ChatService:
         resp = self._answer_with_recovery(question, user, session_id, history, allowed_kbs, timings)
         # domain agents (backend/agents/domain.py): a decline that is left after the recovery search is replaced by
         # what the documents do say, the names for a "how many" question, a general answer or a follow-up question
-        if self.settings.domain_agents and self.llm is not None and self._domain_agent_applies(resp):
-            with stage("domain_agent_ms"):
-                resp = self._domain_agent_answer(resp, question, user, history, allowed_kbs)
+        if self.settings.domain_agents and self._domain_agent_applies(resp):
+            if self.llm is not None:
+                with stage("domain_agent_ms"):
+                    resp = self._domain_agent_answer(resp, question, user, history, allowed_kbs)
+            elif not token_budget.llm_suspended():
+                # no AI model configured: a related question gets a follow-up question, not a decline (over the
+                # token budget the caller gives the "limit reached" reply instead)
+                resp = self._domain_follow_up_without_llm(resp, question, user, allowed_kbs)
         return resp
+
+    def _domain_follow_up_without_llm(self, resp: ChatResponse, question: str, user: AuthenticatedUser,
+                                      allowed_kbs: list[str] | None) -> ChatResponse:
+        kb_cfgs = {kb: cfg for kb, cfg in self.router.kb_cfgs().items()
+                   if route_allows(kb, user.roles) and (allowed_kbs is None or kb in allowed_kbs)}
+        decision = agents.detect_domain([question, str(resp.route.get("rewritten_query") or "")],
+                                        agents.kb_vocabulary(kb_cfgs, current_product()))
+        if decision.domain not in kb_cfgs or resp.answer_type != "refusal":
+            return resp
+        display = kb_cfgs[decision.domain].get("display_name", decision.domain)
+        text = (f"I couldn't find a confirmed answer to that in the {display} documents. Could you tell me a bit "
+                f"more about what you're looking for, so I can search for the right thing? You can also "
+                f"{current_product().support_contact}.")
+        out = replace(resp, answer=text, answer_type="clarification", citations=[], confidence=0.3)
+        out.route = dict(resp.route) | {"domain_agent": decision.to_dict() | {"action": "follow_up (no model)"}}
+        return out
 
     def _answer_with_recovery(self, question: str, user: AuthenticatedUser, session_id: str, history: list[dict],
                               allowed_kbs: list[str] | None = None, timings: Timings | None = None) -> ChatResponse:

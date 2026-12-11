@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 (night) - Token budget raised; no plain decline when the model is off
+
+- **Token budget** defaults raised to 200,000 per user and 1,000,000 per product per 24 h (the agents use 2-3x more
+  tokens per question; 40,000 ran out after about 8-10 questions and switched the model and the agents off).
+- **Over the budget**, a question that would be declined gets the "limit reached" reply instead of "I don't have
+  confirmed information" (the decline came from the missing model, not from the documents).
+- **No AI model configured:** a related question gets a follow-up question instead of a decline.
+
 ## 2026-12-11 (evening) - Only LearningChain and company questions; general agent removed
 
 - **General agent removed.** Questions about neither knowledge base ("What is the capital of France?") get
