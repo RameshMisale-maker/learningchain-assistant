@@ -10,6 +10,15 @@ from backend.generation.llm_client import LLMClient, LLMResult
 from backend.routing import intent as convo
 
 
+@pytest.fixture(autouse=True)
+def _general_answers_on(monkeypatch):
+    """The labelled general explanations are off by default since 11 Dec (GENERAL_ANSWERS); these tests switch
+    them on."""
+    from config.settings import get_settings
+
+    monkeypatch.setattr(get_settings(), "general_answers", True)
+
+
 @pytest.mark.parametrize("q, concept", [
     ("What is a smart contract?", "smart contract"),
     ("How does blockchain work?", "blockchain"),

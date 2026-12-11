@@ -11,7 +11,7 @@ ALL_KBS = ["products", "company"]
 
 
 class DomainLLM:
-    """Scripted model: the answer prompt, the count / related / general agent prompts and the domain classifier."""
+    """Scripted model: the answer prompt, the count / related prompts and the domain classifier."""
 
     def __init__(self, answer=REFUSAL_TEXT, count="NONE", related="NONE", general="NONE", domain="unclear",
                  follow_up=""):
@@ -131,26 +131,37 @@ def test_documents_with_nothing_related_ask_a_follow_up(domain_on, public_user):
     assert resp.route["domain_agent"]["action"] == "follow_up"
 
 
-def test_general_question_gets_the_general_agent(domain_on, public_user):
+def test_general_question_gets_the_out_of_scope_reply(domain_on, public_user):
     from backend.services.chat_service import ChatService
+    from config.settings import get_settings
 
     llm = DomainLLM(domain="general", general="Paris is the capital of France.")
     resp = ChatService(llm=llm).answer("What is the capital of France?", public_user, persist=False,
                                        allowed_kbs=ALL_KBS)
-    if resp.route.get("domain_agent") is None:
-        pytest.skip(f"not declined by the pipeline here: {resp.answer_type}")
-    assert resp.answer_type == "general" and resp.answer.startswith("Paris")
-    assert "not from" in resp.answer                       # labelled as general information
+    assert resp.answer_type == "out_of_scope" and resp.answer == get_settings().out_of_scope_text
+    assert "Paris" not in resp.answer and "general" not in llm.calls
 
 
-def test_live_data_keeps_the_out_of_scope_reply(domain_on, public_user):
+@pytest.mark.parametrize("q", ["What is machine learning?", "What is cloud computing?", "What is a smart contract?"])
+def test_general_definition_questions_are_out_of_scope(domain_on, public_user, q):
+    from backend.services.chat_service import ChatService
+    from config.settings import get_settings
+
+    llm = DomainLLM(answer="Machine learning is ... [S1]")
+    resp = ChatService(llm=llm).answer(q, public_user, persist=False, allowed_kbs=ALL_KBS)
+    assert resp.answer_type == "out_of_scope" and resp.answer == get_settings().out_of_scope_text, resp.answer
+    assert "answer" not in llm.calls
+    assert resp.route["reason"].startswith("general question outside the documentation")
+
+
+@pytest.mark.parametrize("q", ["What is a blockchain certificate?", "What is a QR code?",
+                               "Does Sapphirus provide machine learning services?"])
+def test_product_terms_and_company_questions_are_still_answered(domain_on, public_user, q):
     from backend.services.chat_service import ChatService
 
-    llm = DomainLLM(domain="general", general="LIVE")
-    resp = ChatService(llm=llm).answer("What is the cricket score right now?", public_user, persist=False,
-                                       allowed_kbs=ALL_KBS)
-    assert resp.answer_type in ("out_of_scope", "refusal", "clarification"), resp.answer_type
-    assert "general" not in llm.calls or resp.answer_type != "general"
+    resp = ChatService(llm=DomainLLM(answer="Answer from the documents [S1].")).answer(
+        q, public_user, persist=False, allowed_kbs=ALL_KBS)
+    assert not str(resp.route.get("reason") or "").startswith("general question outside"), resp.route
 
 
 def test_unclear_message_asks_which_area(domain_on, public_user):

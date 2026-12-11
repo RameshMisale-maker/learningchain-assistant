@@ -58,7 +58,7 @@ def test_real_questions_mentioning_frustration_are_answered(chat, public_user):
 def test_off_topic_is_one_sentence_with_one_suggestion(chat, public_user):
     resp = ask(chat, public_user, "Tell me a joke.")
     assert resp.answer_type == "out_of_scope"
-    assert resp.answer.startswith("I can only help with Sapphirus Systems and LearningChain")
+    assert resp.answer.startswith("I can only answer questions about LearningChain and Sapphirus Systems")
     assert resp.answer.count(". ") == 0 and "for example" in resp.answer
 
 

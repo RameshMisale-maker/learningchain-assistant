@@ -90,6 +90,7 @@ general_concepts:
 - saas
 domain_terms:
 - certificate
+- qr
 - certificates
 - issue
 - issuing
@@ -321,7 +322,7 @@ ui:
   api_model_id: sapphirus-assistant
   api_model_name: LearningChain Assistant
 replies:
-  out_of_scope: I can only help with LearningChain - for example, I can explain how to verify a certificate.
+  out_of_scope: I can only answer questions about LearningChain - for example, I can explain how to verify a certificate.
   no_confirmed_information: 'I don''t have confirmed information on that. Let me connect you with our support team: email
     info@sapphirus.in or call +91 96531 57225.'
   blocked: I can only help with your own account and LearningChain questions.

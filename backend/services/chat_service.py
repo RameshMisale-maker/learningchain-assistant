@@ -429,7 +429,8 @@ class ChatService:
 
     # ================================================================== domain agents
     # reasons a decline must stay a decline: a deliberate exclusion or another assistant's knowledge base
-    _DOMAIN_KEEP_REASONS = ("excluded topic", "not in this assistant's knowledge bases")
+    _DOMAIN_KEEP_REASONS = ("excluded topic", "not in this assistant's knowledge bases",
+                            "general question outside the documentation")
 
     def _domain_agent_applies(self, resp: ChatResponse) -> bool:
         if resp.answer_type not in ("refusal", "out_of_scope") or resp.route.get("refusal_kind"):
@@ -466,20 +467,20 @@ class ChatService:
             out = self._kb_agent_answer(resp, question, standalone, decision, user)
             if out is None and resp.answer_type == "out_of_scope":
                 # one shared word ("weather in <office city>") but nothing in the documents, and the router found
-                # the question unrelated: a general answer, or the polite out-of-scope reply (live data)
-                out = self._general_agent_answer(resp, question)
-                if out is None:
-                    info["action"] = "kept out-of-scope reply"
-                    resp.route = dict(resp.route) | {"domain_agent": info}
-                    return resp
+                # the question unrelated: the "I can only answer questions about ..." reply stays
+                info["action"] = "kept out-of-scope reply"
+                resp.route = dict(resp.route) | {"domain_agent": info}
+                return resp
         elif decision.domain == agents.GENERAL:
-            out = self._general_agent_answer(resp, question)
+            # about neither knowledge base ("What is the capital of France?"): never answered from general knowledge
+            info["action"] = "outside the knowledge bases"
+            out = replace(resp, answer=self.settings.out_of_scope_text, answer_type="out_of_scope", citations=[])
+            out.route = dict(resp.route) | {"domain_agent": info}
+            return out
         else:
             out = None
         if out is None:
-            # nothing usable: ask, then decide on the next turn (never for a deliberate out-of-scope reply)
-            if decision.domain == agents.GENERAL:
-                return resp
+            # nothing usable: ask, then decide on the next turn
             names = {kb: kb_cfgs[kb] for kb in (decision.kbs or list(kb_cfgs))}
             if decision.domain in kb_cfgs:
                 display = kb_cfgs[decision.domain].get("display_name", decision.domain)
@@ -573,36 +574,6 @@ class ChatService:
             out.completion_tokens = resp.completion_tokens + result.completion_tokens
             return out
         return None
-
-    def _general_agent_answer(self, resp: ChatResponse, question: str) -> "ChatResponse | None":
-        """General agent: a short, labelled general-knowledge answer or normal conversation; None for live data,
-        unsafe requests, or a reply that talks about a company or product."""
-        from backend.generation.prompt_builder import load_prompt
-        from backend.routing.router import names_alternation
-
-        try:
-            result = self.llm.complete("You are a friendly, careful general assistant.",
-                                       load_prompt("general_agent_prompt.txt").format(question=question),
-                                       max_tokens=400, temperature=0.3)
-        except Exception as exc:
-            logger.warning("general agent failed (%s)", exc)
-            return None
-        text = strip_citations(result.text or "").strip()
-        names = "|".join(n for n in names_alternation().split("|") if n)
-        if (not text or text.upper().startswith(("NONE", "LIVE")) or len(text) > 1500
-                or (names and re.search(rf"\b(?:{names})\b", text, re.IGNORECASE))
-                or re.search(r"\b(?:we|our|ours|us)\b", text, re.IGNORECASE)
-                or re.search(r"https?://|www\.|@[a-z0-9-]+\.|\+?\d[\d\s-]{8,}\d", text, re.IGNORECASE)):
-            logger.info("general agent reply not used for %r", question)
-            return None
-        product = current_product()
-        text += "\n\n" + product.replies.general_note.format(company=product.company_short or product.company)
-        out = replace(resp, answer=text, answer_type="general", citations=[], confidence=0.5, model=result.model,
-                      warnings=["general answer (not from the documentation)"])
-        out.route = dict(resp.route) | {"domain_action": "general"}
-        out.prompt_tokens = resp.prompt_tokens + result.prompt_tokens
-        out.completion_tokens = resp.completion_tokens + result.completion_tokens
-        return out
 
     def _should_recover(self, resp: ChatResponse, question: str = "") -> bool:
         if not (self.settings.recovery_on_decline and self.llm is not None) or resp.answer_type != "refusal":
@@ -774,6 +745,14 @@ class ChatService:
         # "What is a smart contract?": a general concept of the product's field - when the documentation has no answer
         # it gets a short, labelled general explanation instead of a decline (see _general_response)
         concept = self._general_concept(original, standalone)
+        # "What is machine learning?" - a general definition question that names neither the company nor a product,
+        # about a concept that is not one of the product's own terms (certificate, credential, blockchain ...): with
+        # GENERAL_ANSWERS off it gets the "I can only answer questions about ..." reply, not a general explanation
+        outside = "" if s.general_answers else self._out_of_box_concept(original, standalone)
+        if outside:
+            base["route"].update({"intent": "out_of_scope", "reason": f"general question outside the documentation: "
+                                                                      f"{outside}"})
+            return ChatResponse(answer=s.out_of_scope_text, answer_type="out_of_scope", **base)
         if route.intent == "out_of_scope":
             # "any alternative?" / "who are your competitors?": answer that point rather than the generic decline
             # a concept question ('benefits of cloud computing') gets the general explanation, not the opinion reply
@@ -1477,6 +1456,18 @@ class ChatService:
             return ""
         bullets = "\n".join(f"- {o[0].upper()}{o[1:]}" for o in options)
         return f"Could you tell me which part of **{topic}** you mean? For example:\n{bullets}"
+
+    @staticmethod
+    def _out_of_box_concept(*questions: str) -> str:
+        """The general concept a definition question asks about when it is outside the product's own terms
+        ("machine learning", "cloud computing", "smart contract"), else "". Product terms come from the product
+        config's `domain_terms` (certificate, credential, blockchain ...)."""
+        terms = {stem(t.lower()) for t in current_product().domain_terms for t in t.split()}
+        for q in questions:
+            concept = convo.general_concept(convo.strip_social(q or ""))
+            if concept and not ({stem(w) for w in re.findall(r"[a-z0-9]+", concept.lower())} & terms):
+                return concept
+        return ""
 
     def _general_concept(self, *questions: str) -> str:
         """The field concept a general question asks about ("smart contract"), or "" (see intent.general_concept).

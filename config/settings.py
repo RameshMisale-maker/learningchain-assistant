@@ -150,7 +150,7 @@ class Settings:
     rerank_relative_cutoff: float = field(default_factory=lambda: _env_float("RERANK_RELATIVE_CUTOFF", 0.4))
     # a general concept question of the product's field that the documentation does not answer ("What is a smart
     # contract?") gets a short, labelled general explanation from the LLM instead of "no confirmed information"
-    general_answers: bool = field(default_factory=lambda: _env_bool("GENERAL_ANSWERS", True))
+    general_answers: bool = field(default_factory=lambda: _env_bool("GENERAL_ANSWERS", False))
     min_query_coverage_llm: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE_LLM", 0.25))
     min_query_coverage: float = field(default_factory=lambda: _env_float("MIN_QUERY_COVERAGE", 0.40))
     max_context_chars: int = field(default_factory=lambda: _env_int("MAX_CONTEXT_CHARS", 9000))
@@ -302,8 +302,8 @@ class Settings:
     verifier_scope: str = field(default_factory=lambda: _env("VERIFIER_SCOPE", "facts").lower())
     # pre-generation clarification when the best re-ranked passage scores below this and the question is vague
     # domain agents (backend/agents/domain.py): instead of declining, the knowledge-base agent answers with what the
-    # documents do say (names for a "how many" question), the general agent answers general questions, or a
-    # follow-up question is asked
+    # documents do say (names for a "how many" question), or a follow-up question is asked; questions about neither
+    # knowledge base keep the out-of-scope reply
     domain_agents: bool = field(default_factory=lambda: _env_bool("DOMAIN_AGENTS", True))
     clarify_max_score: float = field(default_factory=lambda: _env_float("CLARIFY_MAX_SCORE", 0.3))
     chat_history_messages: int = field(default_factory=lambda: _env_int("CHAT_HISTORY_MESSAGES", 100))

@@ -104,7 +104,7 @@ def test_replies_and_prompts_follow_the_product():
     from config.settings import get_settings
     with use_product("learningchain"):
         assert "LearningChain Assistant" in small_talk_reply("hi", set())
-        assert get_settings().out_of_scope_text.startswith("I can only help with LearningChain")
+        assert get_settings().out_of_scope_text.startswith("I can only answer questions about LearningChain")
         system = load_prompt("system_prompt.txt")
         assert "questions about LearningChain:" in system and "[[" not in system
     with use_product("sapphirus"):

@@ -1,15 +1,14 @@
-"""Domain agents: one agent per knowledge base (from config/knowledge_bases.yaml) plus a general agent.
+"""Domain agents: one agent per knowledge base (from config/knowledge_bases.yaml).
 
 They act only where the pipeline would otherwise decline, after the recovery search:
 - detect_domain:    reads EVERY word of the message (and its rewrite) against each knowledge base's routing keywords,
                     its display name and the product aliases; one related word is enough to pick that knowledge base.
-                    No word matched -> one small LLM call (classify_domain) decides: a knowledge base, "general",
-                    or "unclear" (-> a follow-up question, then decide on the next turn).
+                    No word matched -> one small LLM call (classify_domain) decides: a knowledge base, "general"
+                    (about neither: the "I can only answer questions about ..." reply, never a general-knowledge
+                    answer) or "unclear" (-> a follow-up question, then decide on the next turn).
 - knowledge-base agent: answers from that knowledge base's documents what they DO say about the question
                     ("related information"), or - for a "how many" question without a stated total - lists the names
                     the documents give, never a made-up total.
-- general agent:    general questions and normal conversation that belong to no knowledge base (labelled as general,
-                    never facts about the company or its products).
 Knowledge-base names and descriptions come from config only.
 """
 from __future__ import annotations

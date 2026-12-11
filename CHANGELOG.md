@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-11 (evening) - Only LearningChain and company questions; general agent removed
+
+- **General agent removed.** Questions about neither knowledge base ("What is the capital of France?") get
+  "I can only answer questions about LearningChain and Sapphirus Systems (the company) ..." instead of a general answer.
+- **General definition questions are out of scope** (`GENERAL_ANSWERS=false`, new default): "What is machine
+  learning?", "What is cloud computing?", "What is a smart contract?" get the same reply before any search or LLM call.
+  The product's own terms (certificate, credential, blockchain, QR) are still answered, and so are questions about
+  the company's services ("Does Sapphirus provide machine learning services?").
+- Out-of-scope reply reworded in both product configs. Diagrams 08 and 16 and `docs/architecture.md` updated.
+
 ## 2026-12-11 (later) - Domain agents: no declines for related questions
 
 - **Knowledge-base agents** (one per knowledge base: product help, company) and a **general agent**

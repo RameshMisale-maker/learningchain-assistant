@@ -155,6 +155,7 @@ general_concepts:
 - iot
 domain_terms:
 - certificate
+- qr
 - certificates
 - issue
 - issuing
@@ -305,7 +306,7 @@ ui:
   api_model_id: ''
   api_model_name: ''
 replies:
-  out_of_scope: I can only help with Sapphirus Systems and LearningChain - for example, I can explain how to verify a certificate.
+  out_of_scope: I can only answer questions about LearningChain and Sapphirus Systems (the company) - for example, I can explain how to verify a certificate.
   no_confirmed_information: 'I don''t have confirmed information on that. Let me connect you with our support team: email
     info@sapphirus.in or call +91 96531 57225.'
   blocked: I can only help with your own account and Sapphirus / LearningChain questions.
