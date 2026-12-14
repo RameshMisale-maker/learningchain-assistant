@@ -91,6 +91,16 @@ def test_grounding_flags_unsupported_numbers(workspace):
     assert not bad.supported and bad.unsupported_numbers == ["12"]
 
 
+def test_grounding_reads_list_numbering_glued_to_words(workspace):
+    # source "1.Rate Contracts, 5.Fraud Verifications": the items must count as supported, not be trimmed
+    ref = _ref("Reports modules: 1.Rate Contracts, 2.Credits,3. Certificates,4. Verifications, "
+               "5.Fraud Verifications, 6.Payment Receipts.")
+    answer = ("The Reports menu has these modules: Rate Contracts, Fraud Verifications and Payment Receipts "
+              "sections [S1]")
+    report = lexical_grounding(answer, [ref])
+    assert report.supported and not report.unsupported_sentences
+
+
 def test_citation_cleanup():
     assert remove_invalid_citations("A [S1] B [S9]", {"S1"}) == "A [S1] B "
     assert cited_ids("x [S2] y [S1] z [S2]") == ["S2", "S1"]

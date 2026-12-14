@@ -156,7 +156,9 @@ def _source_corpus(refs: list[SourceRef]) -> str:
         parts.append(r.text)
         parts.append(str(r.metadata.get("answer", "")))
         parts.append(str(r.metadata.get("doc_name", "")))
-    return "\n".join(parts)
+    # "1.Rate Contracts, 5.Fraud Verifications": list numbering glued to a word tokenizes as "1.rate" / "5.fraud",
+    # so the answer's "Rate Contracts" was not found and correct list items were trimmed (final eval, 14 Dec)
+    return re.sub(r"(?<![\d.])(\d{1,2})\.(?=[A-Za-z])", r"\1. ", "\n".join(parts))
 
 
 def lexical_grounding(answer: str, refs: list[SourceRef], question: str = "", min_support: float = 0.6) -> GroundingReport:

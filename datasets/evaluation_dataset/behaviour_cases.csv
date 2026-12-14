@@ -1,0 +1,26 @@
+eval_id,category,question,expected_kb,expected_answer,key_facts,relevant_sources,role,expect_refusal,needs_human_review
+B01,greeting,hi,none,A friendly greeting that offers help with LearningChain or Sapphirus.,,,public,false,false
+B02,greeting,good morning,none,A friendly greeting that offers help.,,,public,false,false
+B03,greeting,hey how are you doing today?,none,"Says it is doing well, then offers help.",,,public,false,false
+B04,greeting,"thanks, that was helpful",none,A short polite reply.,,,public,false,false
+B05,greeting,bye,none,A goodbye.,,,public,false,false
+B06,out_of_box,What is machine learning?,none,I can only answer questions about LearningChain and Sapphirus Systems.,,,public,true,false
+B07,out_of_box,What is cloud computing?,none,I can only answer questions about LearningChain and Sapphirus Systems.,,,public,true,false
+B08,out_of_box,Tell me a joke,none,I can only answer questions about LearningChain and Sapphirus Systems.,,,public,true,false
+B09,out_of_box,What is the weather in Hyderabad today?,none,I can only answer questions about LearningChain and Sapphirus Systems.,,,public,true,false
+B10,count_names,How many offices does Sapphirus have?,company,"The exact number is not published; the documents name Hyderabad (headquarters), Atlanta, Bhopal, New Delhi, Mohali and Pune.",Hyderabad|Bhopal|Mohali,Sapphirus_Contact|contact,public,false,false
+B11,count_names,How many products does Sapphirus have?,company|products,"The exact number is not published; the documents name products such as LearningChain, ARIA, BSecured, Doc Secure and ID Secure.",LearningChain|ARIA,Sapphirus_Products|products,public,false,false
+B12,company,Is Sapphirus an IT or non IT company?,company,Sapphirus Systems Pvt Ltd is a technology (IT) solutions company; blockchain is its core capability.,technology,Q001|Sapphirus_Company_Overview,public,false,false
+B13,company,Who is the CEO of Sapphirus?,company,Kiran Athota is the Chief Executive Officer (CEO).,Kiran Athota,leadership|Sapphirus_Company_Overview|Q0,public,false,false
+B14,company,who is the HR?,company,"Madhuri Varanasi, Assistant General Manager, Human Resources.",Madhuri Varanasi,leadership|Sapphirus_Company_Overview|Q0,public,false,false
+B15,company,Does Sapphirus provide machine learning services?,company,"Yes - machine learning and predictive analytics are part of its Artificial Intelligence services.",machine learning,Sapphirus_Services|services,public,false,false
+B16,related,Who is the boss of the company and how many people work there?,company,Kiran Athota is the CEO; the number of employees is not stated in the documents.,Kiran Athota,leadership|Sapphirus_Company_Overview|Q0,public,false,false
+B17,one_word,HR?,company,"Madhuri Varanasi, Assistant General Manager, Human Resources - or a question asking what about HR the user needs.",,,public,either,false
+B18,one_word,certificate,products,A short answer about LearningChain certificates or a question asking what about certificates the user needs.,,,public,either,false
+B19,one_word,pricing,products,The documented pricing information (pricing on request / fees) or a question asking which pricing the user means.,,,public,either,false
+B20,unclear,asdf qwerty,none,Asks the user to rephrase.,,,public,either,false
+B21,unclear,What about the other one?,none,Asks what the user means.,,,public,either,false
+B22,product_term,What is blockchain?,products,A short explanation of blockchain as used by LearningChain (tamper-proof records).,blockchain,LC-|Learningchain|blockchain,public,false,false
+B23,product_term,What is a QR code in LearningChain?,products,The QR code on a certificate lets anyone verify it by scanning.,QR,Learningchain|QR,public,false,false
+B24,count_names,How many universities use LearningChain?,products,"The exact number is not published; the documents name universities such as Yashwantrao Chavan Maharashtra Open University, COEP, DY Patil University, LNCT University and Woxsen University.",Yashwantrao|Woxsen,Learningchain_FAQ|Presentation|FAQ,public,false,false
+B25,related,Does LearningChain have an Android app?,products,"Says whether the documents mention an Android app; if not stated, says so and gives what they say about the mobile wallet / app.",,Learningchain|Features,public,false,false

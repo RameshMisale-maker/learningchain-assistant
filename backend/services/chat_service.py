@@ -554,6 +554,10 @@ class ChatService:
         refs = self._domain_passages(standalone, kbs, user, extra_queries=rewrites[:3])
         if not refs:
             return None
+        # the passages this agent reads (the trace's ranking holds the first search only)
+        tracing.note(domain_context=[{"sid": r.sid, "source": str(r.metadata.get("source_file") or ""),
+                                      "doc": str(r.metadata.get("doc_name") or ""), "text": r.text[:3000]}
+                                     for r in refs])
         allowed_urls = {str(r.metadata.get("source_url") or "") for r in refs}
         # the names-only reply is for a plain "how many X?"; a two-part question gets the related-information reply,
         # which answers the other part too (and still lists names instead of a total)
