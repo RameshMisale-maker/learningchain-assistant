@@ -1,5 +1,5 @@
 # Production-like stack:
-#   nginx (TLS, rate limits, routing)  ->  api (FastAPI + RAG + ingestion worker)  ->  postgres
+#   nginx (TLS, rate limits, routing)  ->  api (FastAPI + RAG + ingestion worker)  ->  postgres + pgvector
 #                                      ->  open-webui (internal staff chat UI, optional profile)
 # Usage:
 #   cp .env.example .env   # fill in secrets
@@ -8,7 +8,7 @@
 #   docker compose --profile staff up -d                          # also start Open WebUI
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16              # PostgreSQL 16 + pgvector: app tables and the vector index
     restart: unless-stopped
     environment:
       POSTGRES_DB: sapphirus_assistant
@@ -24,10 +24,11 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://sapphirus:${POSTGRES_PASSWORD}@db:5432/sapphirus_assistant
+      VECTOR_BACKEND: pgvector                  # vectors in the same database (PGVECTOR_URL falls back to DATABASE_URL)
       APP_ENV: production
       INGEST_WORKER_ENABLED: "true"
     volumes:
-      - appdata:/app/data                       # vector index, uploads, archives
+      - appdata:/app/data                       # uploads, archives, model cache
       - ./knowledge_bases:/app/knowledge_bases  # source documents (also written by the website monitor)
       - ./datasets:/app/datasets                # approved Q&A + evaluation datasets
       - ./logs:/app/logs

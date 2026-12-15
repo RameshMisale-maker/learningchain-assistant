@@ -224,7 +224,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <text x="410" y="418" text-anchor="middle" class="t" font-size="13.5">Index Builder</text>
 <text x="410" y="435" text-anchor="middle" class="s">bge-small-en-v1.5 (PyTorch CPU)</text>
 <text x="410" y="450" text-anchor="middle" class="s">generic headings left out</text>
-<text x="410" y="465" text-anchor="middle" class="s">new Chroma version beside live</text>
+<text x="410" y="465" text-anchor="middle" class="s">new pgvector version beside live</text>
 <circle cx="464" cy="358" r="11" fill="#13294b"/><text x="464" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">9</text>
 <use href="#gate" x="644" y="348" width="52" height="52"/>
 <text x="670" y="418" text-anchor="middle" class="t" font-size="13.5">Quality Gate</text>
@@ -246,7 +246,7 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <use href="#db" x="1191.0" y="342" width="48" height="48"/>
 <text x="1215.0" y="408" text-anchor="middle" class="t" font-size="13.5">Index Registry</text>
 <text x="1215.0" y="425" text-anchor="middle" class="s">Azure Blob · versioned</text>
-<text x="1215.0" y="440" text-anchor="middle" class="s">Chroma snapshot + manifest</text>
+<text x="1215.0" y="440" text-anchor="middle" class="s">pgvector dump + manifest</text>
 <text x="1215.0" y="455" text-anchor="middle" class="s">last 5 kept for rollback</text>
 <circle cx="1126" cy="346" r="11" fill="#13294b"/><text x="1126" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">12</text>
 <path d="M1000 374 H1106" class="flow" marker-end="url(#a)"/>
@@ -300,8 +300,8 @@ svg { display: block; width: 100%; height: auto; max-width: 1600px; margin: 0 au
 <rect x="980" y="668" width="150" height="150" rx="12" fill="#ffffff" stroke="#d5dde8" stroke-width="1.4" filter="url(#sh)"/>
 <use href="#brain" x="1033.0" y="680" width="44" height="44"/>
 <text x="1055.0" y="742" text-anchor="middle" class="t" font-size="13.5">Knowledge Brain</text>
-<text x="1055.0" y="759" text-anchor="middle" class="s">ChromaDB · rank-bm25</text>
-<text x="1055.0" y="774" text-anchor="middle" class="s">SQLite / PostgreSQL</text>
+<text x="1055.0" y="759" text-anchor="middle" class="s">pgvector · rank-bm25</text>
+<text x="1055.0" y="774" text-anchor="middle" class="s">PostgreSQL: one DB</text>
 <text x="1055.0" y="789" text-anchor="middle" class="s">approved Q&amp;A 107 + 46</text>
 <text x="1055.0" y="804" text-anchor="middle" class="s">structure-aware chunks</text>
 <circle cx="996" cy="684" r="11" fill="#13294b"/><text x="996" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">19</text>

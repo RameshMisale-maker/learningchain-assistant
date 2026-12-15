@@ -16,7 +16,8 @@ pymupdf>=1.24
 scikit-learn>=1.4
 
 # ---- Retrieval ----
-chromadb>=0.5
+psycopg-pool>=3.2            # pgvector vector store (PostgreSQL + pgvector; driver under Database)
+chromadb>=0.5                  # previous vector store: tests and scripts/migrate_chroma_to_pgvector.py
 rank-bm25>=0.2.2
 rapidfuzz>=3.0                 # fuzzy matching of misspelt product / domain terms (query normalization)
 sentence-transformers>=3.0     # local embeddings (BAAI/bge-small-en-v1.5) + cross-encoder reranking

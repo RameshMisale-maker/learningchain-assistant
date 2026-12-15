@@ -1,11 +1,12 @@
-"""Vector store abstraction with ChromaDB (default) and a flat NumPy index backend.
+"""Vector store abstraction: PostgreSQL + pgvector (default), ChromaDB (kept for migration) and a flat NumPy index.
 
 One collection per knowledge base (`<VECTOR_COLLECTION_PREFIX><kb>`) keeps the knowledge bases
-physically separated. Metadata values are flattened to scalars (Chroma requirement);
+separated. Metadata values are flattened to scalars (same shape in every backend);
 list values such as access roles are stored as ",role1,role2," strings.
 """
 from __future__ import annotations
 
+import atexit
 import json
 import logging
 import threading
@@ -90,6 +91,9 @@ class VectorStore(ABC):
     @abstractmethod
     def model_id(self, kb: str) -> str | None: ...
 
+    def close(self) -> None:
+        """Release connections (only the pgvector backend holds any)."""
+
     def ensure_model(self, kb: str, model_id: str) -> None:
         existing = self.model_id(kb)
         if existing and existing != model_id and self.count(kb) > 0:
@@ -173,6 +177,109 @@ class ChromaVectorStore(VectorStore):
         if col is None:
             return None
         return (col.metadata or {}).get("embedding_model")
+
+
+class PgVectorStore(VectorStore):
+    """PostgreSQL + pgvector. One table holds every collection (`collection` column), so index versions, KBs and the
+    app's own tables can share one database. Search is exact cosine (`<=>`) inside a collection: at a few thousand
+    chunks per KB this takes milliseconds and has no approximate-index recall loss."""
+
+    SCHEMA = """
+    CREATE EXTENSION IF NOT EXISTS vector;
+    CREATE TABLE IF NOT EXISTS vs_collections (
+        name            text PRIMARY KEY,
+        kb              text NOT NULL,
+        embedding_model text,
+        created_at      timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS vs_chunks (
+        collection text   NOT NULL REFERENCES vs_collections(name) ON DELETE CASCADE,
+        id         text   NOT NULL,
+        seq        bigserial,
+        doc_id     text,
+        text       text   NOT NULL,
+        metadata   jsonb  NOT NULL DEFAULT '{}'::jsonb,
+        embedding  vector NOT NULL,
+        PRIMARY KEY (collection, id)
+    );
+    CREATE INDEX IF NOT EXISTS vs_chunks_doc ON vs_chunks (collection, doc_id);
+    """
+
+    def __init__(self, dsn: str, pool_size: int = 8) -> None:
+        from psycopg_pool import ConnectionPool
+
+        if not dsn:
+            raise ValueError("VECTOR_BACKEND=pgvector needs PGVECTOR_URL (or a postgresql DATABASE_URL)")
+        # prepare_threshold=None: no server-side prepared statements, so it also works behind PgBouncer-style poolers
+        self.pool = ConnectionPool(dsn, min_size=1, max_size=pool_size,
+                                   kwargs={"autocommit": True, "prepare_threshold": None}, open=True)
+        atexit.register(self.pool.close)          # close before interpreter shutdown (pool threads cannot join later)
+        self._lock = threading.Lock()
+        with self.pool.connection() as conn:
+            conn.execute(self.SCHEMA)
+
+    def close(self) -> None:
+        self.pool.close()
+
+    @staticmethod
+    def _vec(v) -> str:
+        return "[" + ",".join(repr(float(x)) for x in np.asarray(v, dtype=np.float32).ravel()) + "]"
+
+    def upsert(self, kb, ids, embeddings, texts, metadatas, model_id):
+        from psycopg.types.json import Jsonb
+
+        with self._lock:
+            self.ensure_model(kb, model_id)
+            name = collection_name(kb)
+            with self.pool.connection() as conn, conn.transaction():
+                conn.execute("INSERT INTO vs_collections (name, kb, embedding_model) VALUES (%s, %s, %s) "
+                             "ON CONFLICT (name) DO UPDATE SET embedding_model = "
+                             "COALESCE(vs_collections.embedding_model, EXCLUDED.embedding_model)", (name, kb, model_id))
+                rows = []
+                for cid, vec, text, meta in zip(ids, embeddings, texts, metadatas):
+                    flat = flatten_metadata(meta)
+                    rows.append((name, cid, flat.get("doc_id"), text, Jsonb(flat), self._vec(vec)))
+                with conn.cursor() as cur:
+                    cur.executemany(
+                        "INSERT INTO vs_chunks (collection, id, doc_id, text, metadata, embedding) "
+                        "VALUES (%s, %s, %s, %s, %s, %s::vector) ON CONFLICT (collection, id) DO UPDATE SET "
+                        "doc_id = EXCLUDED.doc_id, text = EXCLUDED.text, metadata = EXCLUDED.metadata, "
+                        "embedding = EXCLUDED.embedding", rows)
+
+    def query(self, kb, embedding, k):
+        q = self._vec(embedding)
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT id, text, metadata, 1 - (embedding <=> %s::vector) FROM vs_chunks WHERE collection = %s "
+                "ORDER BY embedding <=> %s::vector LIMIT %s", (q, collection_name(kb), q, int(k))).fetchall()
+        return [StoredChunk(id=i, text=t or "", metadata=dict(m or {}), score=float(s)) for i, t, m, s in rows]
+
+    def get_all(self, kb):
+        with self.pool.connection() as conn:
+            rows = conn.execute("SELECT id, text, metadata FROM vs_chunks WHERE collection = %s ORDER BY seq",
+                                (collection_name(kb),)).fetchall()
+        return [StoredChunk(id=i, text=t or "", metadata=dict(m or {})) for i, t, m in rows]
+
+    def delete_document(self, kb, doc_id, keep_ids=None):
+        with self._lock, self.pool.connection() as conn:
+            cur = conn.execute("DELETE FROM vs_chunks WHERE collection = %s AND doc_id = %s AND NOT (id = ANY(%s))",
+                               (collection_name(kb), doc_id, list(keep_ids or [])))
+            return cur.rowcount
+
+    def drop(self, kb):
+        with self._lock, self.pool.connection() as conn:
+            conn.execute("DELETE FROM vs_collections WHERE name = %s", (collection_name(kb),))   # chunks cascade
+
+    def count(self, kb):
+        with self.pool.connection() as conn:
+            return conn.execute("SELECT count(*) FROM vs_chunks WHERE collection = %s",
+                                (collection_name(kb),)).fetchone()[0]
+
+    def model_id(self, kb):
+        with self.pool.connection() as conn:
+            row = conn.execute("SELECT embedding_model FROM vs_collections WHERE name = %s",
+                               (collection_name(kb),)).fetchone()
+        return row[0] if row else None
 
 
 class NumpyVectorStore(VectorStore):
@@ -276,6 +383,8 @@ class NumpyVectorStore(VectorStore):
 @lru_cache(maxsize=1)
 def get_vector_store() -> VectorStore:
     settings = get_settings()
+    if settings.vector_backend == "pgvector":
+        return PgVectorStore(settings.pgvector_dsn)
     if settings.vector_backend == "chroma":
         return ChromaVectorStore(settings.data_dir / "chroma")
     if settings.vector_backend == "numpy":

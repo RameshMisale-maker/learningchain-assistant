@@ -127,7 +127,10 @@ class Settings:
     # Empty -> fall back to OPENAI_API_KEY / OPENAI_BASE_URL.
     embedding_api_key: str = field(default_factory=lambda: _env("EMBEDDING_API_KEY", ""))
     embedding_base_url: str = field(default_factory=lambda: _env("EMBEDDING_BASE_URL", ""))
-    vector_backend: str = field(default_factory=lambda: _env("VECTOR_BACKEND", "chroma").lower())
+    vector_backend: str = field(default_factory=lambda: _env("VECTOR_BACKEND", "pgvector").lower())
+    # PostgreSQL + pgvector connection (postgresql://user:pass@host:5432/db). Empty -> DATABASE_URL when that is
+    # PostgreSQL, so the vectors and the app tables share one database.
+    pgvector_url: str = field(default_factory=lambda: _env("PGVECTOR_URL", ""))
     reranker_backend: str = field(default_factory=lambda: _env("RERANKER_BACKEND", "cross_encoder").lower())
     reranker_model: str = field(default_factory=lambda: _env("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"))
 
@@ -329,6 +332,11 @@ class Settings:
         self.logs_dir.mkdir(parents=True, exist_ok=True)
 
     # ---- Derived helpers ----
+    @property
+    def pgvector_dsn(self) -> str:
+        url = self.pgvector_url or (self.database_url if self.database_url.startswith("postgresql") else "")
+        return url.replace("postgresql+psycopg://", "postgresql://", 1)
+
     @property
     def effective_llm_provider(self) -> str:
         """Provider actually used: the primary if its key is set, else LLM_FALLBACK_PROVIDER if its key is set,

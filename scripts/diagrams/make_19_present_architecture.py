@@ -90,7 +90,7 @@ steps = [
     ("worker", "Load & Extract", ["PyMuPDF · pandas", "openpyxl · python-docx", "tables kept · OCR off"], 4),
     ("layers", "Clean & Chunk", ["text cleaner · dedupe", "structure-aware chunks", "injection scan"], 5),
     ("brain", "Embed", ["bge-small-en-v1.5", "sentence-transformers", "local CPU · $0"], 6),
-    ("db", "Store & Register", ["Chroma collection per KB", "registry: hash · version", "ACL roles · KB revision"], 7),
+    ("db", "Store & Register", ["pgvector collection per KB", "registry: hash · version", "ACL roles · KB revision"], 7),
 ]
 for i, (ic, t, ls, n) in enumerate(steps):
     x = 60 + i * 255
@@ -101,8 +101,8 @@ label(555, 540, "runs on upload, CLI sync or the 6-hourly web monitor · changed
       size=11.5, italic=True)
 
 card(1120, 330, 210, 220, 8, "db", "Knowledge Stores",
-     ["ChromaDB: company + products", "BM25 keyword index (rank-bm25)", "SQLite sapphirus.db:",
-      "documents · approved Q&A", "chat history · feedback · audit"], tsize=13.5, ssize=11, gap=16)
+     ["PostgreSQL + pgvector:", "company + products vectors", "BM25 keyword index (rank-bm25)",
+      "app tables: documents · Q&A", "chat history · feedback · audit"], tsize=13.5, ssize=11, gap=16)
 card(1360, 330, 210, 220, 9, "switch", "LLM Providers",
      ["Groq · OpenAI Python SDK", "gpt-oss-120b → gpt-oss-20b", "all down → extractive answer",
       "Claude configured first", "(skipped: no credit)"], tsize=13.5, ssize=11, gap=16)
@@ -128,7 +128,7 @@ rag = [
     ("gate", "Scope Check", ["general question →", "'only LearningChain", "+ Sapphirus' reply"]),
     ("layers", "Approved Q&A", ["match ≥ 0.78 →", "verbatim reply", "no LLM call"]),
     ("robot", "Planner Agent", ["search rewrites", "multi-part split", "1 LLM call"]),
-    ("search", "Hybrid Search", ["Chroma vectors +", "BM25 · 40 + 40", "fused per KB"]),
+    ("search", "Hybrid Search", ["pgvector cosine +", "BM25 · 40 + 40", "fused per KB"]),
     ("sliders", "Rerank · Clarify", ["MiniLM top 5", "weak / split →", "1 follow-up"]),
     ("brain", "Generate", ["gpt-oss-120b", "cites [S1] [S2]", "temperature 0"]),
     ("gate", "Verify", ["grounding · counts", "Verifier Agent", "bad lines removed"]),
@@ -159,7 +159,7 @@ group(30, 900, 1540, 150, "OBSERVE · EVERY ANSWER IS RECORDED")
 obs = [
     ("code", "Request Traces", ["logs/traces/*.jsonl", "each step · timings · tokens"], 22),
     ("chart", "Metrics Dashboard", ["admin.html · /admin/metrics", "answers · latency · cost"], 23),
-    ("person", "History & Feedback", ["SQLite: sessions · ratings", "audit log · 90-day retention"], 24),
+    ("person", "History & Feedback", ["PostgreSQL: sessions · ratings", "audit log · 90-day retention"], 24),
     ("gate", "Evaluation", ["run_evaluation · final_eval", "Gemini judge · on demand"], 25),
 ]
 for i, (ic, t, ls, n) in enumerate(obs):
@@ -183,11 +183,11 @@ add('<text x="32" y="1142" font-size="12" fill="#13294b"><tspan font-weight="700
     '(not drawn): </tspan>review queue · alerts · nightly evaluation · response cache · index versions &amp; hot-swap'
     '<tspan font-weight="700" dx="18">Not built: </tspan>drop folder · database connector · CI pipeline · '
     'Prometheus/Grafana</text>')
-add('<text x="32" y="1160" font-size="11" fill="#6b7a90">Embeddings, reranker and vector store run locally on the '
-    'application server (no per-use cost); only the LLM is a hosted API (Groq free tier today).</text>')
+add('<text x="32" y="1160" font-size="11" fill="#6b7a90">Embeddings and reranker run locally on the application server; vectors are in PostgreSQL + pgvector (open source, '
+    'no licence cost); only the LLM is a hosted API (Groq free tier today).</text>')
 
 aria = ("Present chatbot architecture as implemented: four data sources and manual or automatic triggers feed a "
-        "background ingestion worker (load, clean and chunk, embed with bge-small, store in Chroma and SQLite); each "
+        "background ingestion worker (load, clean and chunk, embed with bge-small, store in PostgreSQL + pgvector); each "
         "question passes guard, understanding, scope check, approved-answer match, planner, hybrid search, rerank and "
         "clarifier, generation with Groq gpt-oss and verification, with domain agents recovering declines; traces, "
         "metrics, history and evaluation observe every answer.")

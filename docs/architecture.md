@@ -100,7 +100,7 @@ reusing the queue, change detection and versioned index with quality gate below 
 | Validate & load | Type / size / macro checks, SHA-256 dedupe, text cleanup (OCR off) | `backend/security/upload_validator.py`, `ingestion/document_loader.py`, `ingestion/text_cleaner.py` |
 | Chunking | Structure-aware (`structure_recursive`, both KBs): split on the Markdown / numbered heading tree, long sections split paragraph > line > sentence > clause and merged back to ~900 chars with 150 overlap; tables and CSV rows kept whole; the document title + heading path is added to the searched text (embeddings, BM25, re-ranker); generic headings (Introduction, Overview, Conclusion ...) are kept out of the searched header. Chosen by the chunking evaluation of 10 Dec (`scripts/chunking_eval.py`, 15 strategies on 76 questions): Recall@5 0.825 vs 0.810 for the previous parent-child setup, with 30% fewer context tokens | `ingestion/chunking.py`, `config/knowledge_bases.yaml` |
 | Embedding | `BAAI/bge-small-en-v1.5` (local, free) | `ingestion/embedding.py` |
-| Store | Chroma, one collection per KB; BM25 built in memory per KB revision | `ingestion/vector_store.py`, `backend/retrieval/kb_index.py` |
+| Store | PostgreSQL + pgvector (`vs_collections`, `vs_chunks`; one collection per KB, exact cosine search); BM25 built in memory per KB revision | `ingestion/vector_store.py`, `backend/retrieval/kb_index.py` |
 
 ### Index versions and the eval gate (Phase 2, `INDEX_VERSIONING_ENABLED`)
 
@@ -274,7 +274,9 @@ Langfuse tracing is deliberately not enabled (extra paid service); the request l
   | 0007 | `alert_events` |
   | 0008 | `chat_sessions.conversation_state`; session rating fields on `feedback` (stars, session, product, versions) |
 
-- **Vector store:** embedded Chroma (one writer process); versioned collections `<prefix><kb>_v<id>`.
+- **Vector store:** PostgreSQL + pgvector (`VECTOR_BACKEND=pgvector`, `PGVECTOR_URL` or the PostgreSQL `DATABASE_URL`),
+  shared by every API process; versioned collections `<prefix><kb>_v<id>`. Chroma and NumPy remain as alternative
+  backends; `scripts/migrate_chroma_to_pgvector.py` copies an existing Chroma index without re-embedding.
 - **Runtime:** FastAPI + uvicorn (one worker), background ingestion worker and ops scheduler threads.
 - **Front ends:** chat page + embeddable widget (`/chat`, `/widget.js`; texts from `/api/v1/ui`), admin console
   (`/admin`), OpenAI-compatible API (`/v1/chat/completions`, Open WebUI), Streamlit Community Cloud demo.

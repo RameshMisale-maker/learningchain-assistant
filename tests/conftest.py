@@ -24,6 +24,8 @@ def _reset_singletons() -> None:
     reset_products()
     reset_engine()
     embedding.get_embedder.cache_clear()
+    if vector_store.get_vector_store.cache_info().currsize:
+        vector_store.get_vector_store().close()        # pgvector: release the old connection pool
     vector_store.get_vector_store.cache_clear()
     reranker.get_reranker.cache_clear()
     llm_client.get_llm.cache_clear()
@@ -49,6 +51,9 @@ def workspace(tmp_path_factory):
         "EMBEDDING_BACKEND": "local_hash" if os.getenv("TEST_FAST") else "sentence_transformers",
         "EMBEDDING_MODEL": "local_hash" if os.getenv("TEST_FAST") else "BAAI/bge-small-en-v1.5",
         "VECTOR_BACKEND": os.getenv("TEST_VECTOR_BACKEND", "chroma"),
+        # TEST_VECTOR_BACKEND=pgvector TEST_PGVECTOR_URL=postgresql://... runs the suite on PostgreSQL + pgvector
+        # (its vs_* tables are dropped first, so use a test database)
+        "PGVECTOR_URL": os.getenv("TEST_PGVECTOR_URL", ""),
         "RERANKER_BACKEND": "lexical" if os.getenv("TEST_FAST") else "cross_encoder",
         "RERANKER_MODEL": "cross-encoder/ms-marco-MiniLM-L-6-v2", "LLM_PROVIDER": "extractive", "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "",
         "AUTH_MODE": "token", "TOKEN_HASH_SECRET": "test-secret", "ALLOW_ANONYMOUS_PUBLIC": "true",
@@ -70,6 +75,10 @@ def workspace(tmp_path_factory):
 
     settings = get_settings()
     settings.base_dir = base   # resolve KB folders relative to the isolated copy
+    if settings.vector_backend == "pgvector":
+        import psycopg
+        with psycopg.connect(settings.pgvector_dsn, autocommit=True, prepare_threshold=None) as conn:
+            conn.execute("DROP TABLE IF EXISTS vs_chunks; DROP TABLE IF EXISTS vs_collections")
     from ingestion.pipeline import IngestionPipeline
 
     pipeline = IngestionPipeline()

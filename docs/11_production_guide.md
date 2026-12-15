@@ -22,7 +22,7 @@ CMS / Zendesk ──► /api/v1/webhooks/content-updated (HMAC) ─────�
        └─ Ingestion worker thread: DB job queue (retries, idempotent) + website monitor
                                                                          ▼
      PostgreSQL (users, documents registry, chats, metrics, jobs, evaluation runs)
-     ChromaDB (vectors, embedded) · BM25 (in memory) · data/uploads + data/archive (originals)
+     pgvector (vectors, same PostgreSQL) · BM25 (in memory) · data/uploads + data/archive (originals)
 ```
 
 Key decisions and why:
@@ -30,7 +30,7 @@ Key decisions and why:
 | Decision | Reason |
 |---|---|
 | Keep FastAPI + plain-Python pipeline | Already working and auditable; no framework needed for a fixed pipeline. |
-| Keep ChromaDB (embedded) | ~300 chunks today; benchmarked retrieval quality is limited by content, not the store. Single API process = single writer. Move to Qdrant server / pgvector only when running several API replicas. |
+| PostgreSQL + pgvector for vectors | Open source, no licence cost; one database for app tables and vectors (one backup, one access model); several API replicas can share it. ~1,000 chunks: exact cosine search in milliseconds, retrieval identical to the previous Chroma store on the evaluation set. |
 | DB-backed job queue (not Celery/Redis) | Volume is documents, not events; reuses PostgreSQL; durable, retryable, visible in the admin console; one less service to secure. |
 | Answer verified before streaming | Users never see text that is later withdrawn by the grounding check. Trade-off: user time-to-first-byte ≈ full answer time. |
 | Separate assistants enforced server-side | `allowed_kbs` is applied in the pipeline (routing, approved answers, retrieval), so the product assistant cannot read company content and vice versa, whatever the client sends. |

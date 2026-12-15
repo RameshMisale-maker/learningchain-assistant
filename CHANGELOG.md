@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-15 - Vector store moved from ChromaDB to PostgreSQL + pgvector
+
+- **New default `VECTOR_BACKEND=pgvector`** (`PgVectorStore` in `ingestion/vector_store.py`): tables `vs_collections`
+  and `vs_chunks` (vector, JSONB metadata), exact cosine search per collection, index versions as collections.
+  Connection from `PGVECTOR_URL`, else the PostgreSQL `DATABASE_URL`, so vectors and app tables share one database.
+  No server-side prepared statements (works behind PgBouncer-style poolers). Chroma and NumPy remain selectable.
+- **Migration:** `scripts/migrate_chroma_to_pgvector.py` copies the Chroma index with its vectors (no re-embedding);
+  997 chunks (products 563, company 434) copied 1:1.
+- **Checked on the 208 final-evaluation questions:** identical hybrid top-5 on the routed knowledge base for every
+  question; similarity scores equal within 1e-6 (the few differences are Chroma's approximate HNSW, only on the
+  other KB).
+- Docker Compose uses the `pgvector/pgvector:pg16` image; `psycopg-pool` added. Tests: `TEST_VECTOR_BACKEND=pgvector
+  TEST_PGVECTOR_URL=...` runs the suite on PostgreSQL.
+- Diagrams 08, 16 and 19 and the docs (architecture, technology selection, deployment, production guide) updated.
+
 ## 2026-12-11 (night) - Token budget raised; no plain decline when the model is off
 
 - **Token budget** defaults raised to 200,000 per user and 1,000,000 per product per 24 h (the agents use 2-3x more

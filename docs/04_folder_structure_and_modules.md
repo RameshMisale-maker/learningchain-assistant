@@ -32,7 +32,7 @@ sapphirus_chatbot/
 ├── tests/                         # pytest suite (71 tests)
 ├── reports/                       # evaluation outputs
 ├── docs/                          # these documents + diagrams/
-├── data/                          # runtime: Chroma index, SQLite DB, archive (git-ignored)
+├── data/                          # runtime: SQLite DB (dev), uploads, archive (git-ignored); vectors live in PostgreSQL
 ├── logs/                          # rotating application logs (git-ignored)
 ├── Dockerfile, docker-compose.yml # production packaging
 ├── requirements.txt, requirements-optional.txt, .env.example, pytest.ini, README.md
@@ -53,7 +53,7 @@ sapphirus_chatbot/
 | `text_cleaner.py` | Unicode normalisation, hyphenation/soft-wrap repair, repeated header/footer removal, bullet normalisation; prompt-injection detector and prompt neutraliser | text_utils | pipeline, prompt_guard, prompt_builder |
 | `chunking.py` | Structure-aware chunking: heading split → paragraph packing with sentence overlap; records/tables kept intact; contextual header per chunk; stable chunk ids | text_utils | pipeline |
 | `embedding.py` | Embedding backends (OpenAI, sentence-transformers, local hashed n-grams), normalised vectors, model id | openai / sentence-transformers / scikit-learn | pipeline, retriever, router, golden matcher |
-| `vector_store.py` | Vector store interface + ChromaDB and NumPy implementations; one collection per KB; metadata flattening; embedding-model guard | chromadb, numpy | pipeline, retrieval |
+| `vector_store.py` | Vector store interface + pgvector (default), ChromaDB and NumPy implementations; one collection per KB; metadata flattening; embedding-model guard | psycopg, psycopg-pool, chromadb, numpy | pipeline, retrieval |
 | `registry.py` | Document registry in SQL: versions, hashes, ACL, status | db.session | pipeline, admin API |
 | `pipeline.py` | Orchestrates ingestion: hash → unchanged/duplicate check → load → clean → chunk → injection scan → embed → replace chunks → registry → KB revision. Sync, re-index, delete (archive), purge, stats. `_access.yaml` resolution | all of the above | CLI, admin service, tests |
 | `cli.py` | `list-kbs`, `sync`, `reindex`, `add`, `delete`, `purge`, `list-docs` | pipeline | operators |

@@ -10,7 +10,7 @@ flowchart LR
     LB --> API1[Assistant API pod 1]
     LB --> API2[Assistant API pod N]
     API1 & API2 --> PG[(PostgreSQL HA<br/>registry, chat, feedback, audit)]
-    API1 & API2 --> VS[(Vector store<br/>Chroma server / pgvector / Qdrant)]
+    API1 & API2 --> VS[(Vector store<br/>PostgreSQL + pgvector)]
     API1 & API2 --> LLM[LLM endpoint<br/>OpenAI / Azure OpenAI / Claude]
     Worker[Ingestion worker / CronJob<br/>ingestion.cli sync] --> VS & PG
     Admin[Admin UI - internal only] --> GW
@@ -27,7 +27,7 @@ flowchart LR
 
 **Data stores**
 * PostgreSQL (managed, HA, daily backups, PITR) via `DATABASE_URL`.
-* For multiple API replicas, move vectors to a shared store: run Chroma in client/server mode or implement the `VectorStore` interface for **pgvector** (one fewer system to operate) or Qdrant/Azure AI Search. The embedded Chroma default is ideal for a single node/pilot.
+* Vectors are in **pgvector** (`VECTOR_BACKEND=pgvector`), in the same PostgreSQL or a separate one via `PGVECTOR_URL`; every API replica shares it. Managed PostgreSQL (Azure Database for PostgreSQL, RDS) supports the `vector` extension. Above ~100k chunks per KB, add an HNSW index.
 * Keep source documents in a controlled repository (SharePoint/S3) and sync them into `knowledge_bases/` with the worker; keep the golden CSV in Git with review/approval (pull requests).
 
 **Security**
