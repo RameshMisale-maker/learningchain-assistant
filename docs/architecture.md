@@ -44,7 +44,7 @@ flowchart TB
       GM -- no --> PL[Planner agent<br/>doc-word queries, vague?] --> HS[Multi-query hybrid search<br/>dense + BM25, relative fusion] --> RR[Cross-encoder rerank]
       RR --> CL{Clarifier agent<br/>vague + weak / split?}
       CL -- yes --> OUT
-      CL -- no --> CTX[Context] --> LLM[LLM failover chain<br/>Groq -> 2nd provider -> static reply]
+      CL -- no --> CTX[Context] --> LLM[LLM failover chain<br/>Ollama GPU server / Groq -> 2nd provider -> static reply]
       LLM --> GR[Grounding + citations] --> VF[Verifier agent<br/>facts vs sources] --> DEC{Decline left?}
       DEC -- no --> OUT
       DEC -- yes --> DA[Domain agents<br/>product KB / company KB]
@@ -206,6 +206,15 @@ product `replies.opinion_*`); it never claims that alternatives or problems do n
 "Is this worth using?" / "what are the benefits?" searches for the documented features and benefits
 (`intent.value_search_query`) and the model answers the user's own question with them (prompt rule 2b).
 Entries expire after `CACHE_TTL_HOURS` (24); a thumbs-down deletes the entry that produced or served the answer.
+
+### Self-hosted models (`LLM_PROVIDER=ollama`, 17 Dec 2026)
+
+Answers can come from our own GPU server: `OllamaClient` (`backend/generation/llm_client.py`) calls Ollama's native
+`/api/chat` (streamed) at `OLLAMA_BASE_URL` with `OLLAMA_MODEL`, then `OLLAMA_FALLBACK_MODELS` when a model is
+missing or erroring (before the first token only). Every call sets the context window (`OLLAMA_NUM_CTX`, 16384 -
+Ollama's default would silently cut the retrieved passages) and switches reasoning output off (`OLLAMA_THINK=false`);
+any `<think>` text is removed. No API key, cost 0. In the failover chain Ollama is used only as the primary.
+Deployment on the GPU server: [`12_gpu_server_deployment.md`](12_gpu_server_deployment.md).
 
 ### Provider failover (Phase 5, `LLM_FAILOVER_ENABLED`)
 

@@ -17,6 +17,9 @@ Resumable: answers and grades are saved per question. Exit code 3 = Groq daily q
 
   python -I scripts/final_eval.py              # run / resume
   python -I scripts/final_eval.py --report     # only rebuild summary + report from what is saved
+
+Self-hosted models (GPU server, Ollama) - one results folder per model, reports/final_eval_local/<model>/:
+  python -I scripts/final_eval.py --ollama qwen3.6:latest --ollama-url http://<gpu-server>:11434
 """
 from __future__ import annotations
 
@@ -142,7 +145,7 @@ def phase_answers(cases: list[dict], answers_path: Path, pause: float) -> None:
                 break
             print(f"  {c['eval_id']}: model unavailable (attempt {attempt + 1}) - waiting", flush=True)
             if attempt == 6:
-                raise QuotaExceeded("Groq free quota reached - resume later")
+                raise QuotaExceeded("LLM (Groq quota / Ollama server) unavailable - resume later")
             time.sleep(75)
         with answers_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
@@ -289,7 +292,10 @@ def summarise(cases: list[dict], answers: dict, grades: dict) -> dict:
                        "latency_p95_ms": _pct([r.get("latency_ms") for r in recs], 0.95),
                        "avg_tokens_per_question": _mean((r.get("prompt_tokens") or 0) + (r.get("completion_tokens") or 0)
                                                         for r in recs),
-                       "models": sorted({str(r.get("model")) for r in llm if "/" in str(r.get("model"))}),
+                       "models": sorted({str(r.get("model")) for r in llm
+                                         if "/" in str(r.get("model")) or ":" in str(r.get("model"))}),
+                       "latency_llm_p50_ms": _pct([r.get("latency_ms") for r in llm], 0.5),
+                       "latency_llm_p95_ms": _pct([r.get("latency_ms") for r in llm], 0.95),
                        "cost_usd": 0.0},
         "worst": [{"id": r["eval_id"], "category": r["category"], "expected": r["expected_behavior"],
                    "question": r["question"], "answer_type": r["answer_type"], "answer": r["answer"][:400],
@@ -302,7 +308,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", action="store_true", help="only rebuild the summary from saved results")
     ap.add_argument("--pause", type=float, default=20.0, help="seconds between LLM questions")
+    ap.add_argument("--ollama", default="", help="evaluate this self-hosted Ollama model instead of Groq")
+    ap.add_argument("--ollama-url", default="", help="Ollama server, e.g. http://<gpu-server>:11434")
     args = ap.parse_args()
+    global OUT
+    if args.ollama:
+        OUT = ROOT / "reports" / "final_eval_local" / args.ollama.replace(":", "_").replace("/", "_")
+        os.environ.update({"EVAL_LLM_PROVIDER": "ollama", "OLLAMA_MODEL": args.ollama, "OLLAMA_FALLBACK_MODELS": "",
+                           "LLM_FAILOVER_ENABLED": "false", "LLM_FALLBACK_PROVIDER": "",
+                           "LLM_TIMEOUT_SECONDS": os.environ.get("LLM_TIMEOUT_SECONDS", "180")})
+        if args.ollama_url:
+            os.environ["OLLAMA_BASE_URL"] = args.ollama_url
+        if "--pause" not in sys.argv:
+            args.pause = 0.0                  # own server: no tokens-per-minute limit
     OUT.mkdir(parents=True, exist_ok=True)
     os.environ.update({"TRACE_DIR": str(OUT / "traces"), "TRACE_ENABLED": "true", "TOKEN_BUDGET_ENABLED": "false",
                        "RESPONSE_CACHE_ENABLED": "false",
@@ -322,7 +340,7 @@ def main() -> int:
             phase_judge(cases, answers_path, grades_path, key)
         except QuotaExceeded as exc:
             print(f"STOPPED: {exc}", flush=True)
-            code = 3 if "Groq" in str(exc) else 4
+            code = 3 if "LLM" in str(exc) else 4
     summary = summarise(cases, _load(answers_path), _load(grades_path))
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("questions_answered", "questions_judged", "questions_total", "complete")}))

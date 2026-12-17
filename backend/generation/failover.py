@@ -167,16 +167,21 @@ def build_failover_llm(settings: Settings) -> FailoverLLM | None:
     """Primary provider, the other built-in provider (if its key is set), then the optional secondary endpoint."""
     from dataclasses import replace
 
-    from backend.generation.llm_client import AnthropicClient, OpenAIClient
+    from backend.generation.llm_client import AnthropicClient, OllamaClient, OpenAIClient
 
     fast = replace(settings, llm_timeout_seconds=settings.llm_failover_timeout_seconds, llm_max_retries=1)
     providers: list[tuple[str, LLMClient]] = []
     order = [settings.llm_provider] + [p for p in ("openai", "anthropic") if p != settings.llm_provider]
-    keys = {"openai": settings.openai_api_key, "anthropic": settings.anthropic_api_key}
+    # Ollama only when it is the primary: it needs no key, so it would otherwise always join the chain
+    keys = {"openai": settings.openai_api_key, "anthropic": settings.anthropic_api_key,
+            "ollama": settings.ollama_base_url if settings.llm_provider == "ollama" else ""}
     for name in order:
         if not keys.get(name):
             continue
         try:
+            if name == "ollama":    # a local model may need to load into GPU memory: keep the normal timeout
+                providers.append((name, OllamaClient(settings)))
+                continue
             client = OpenAIClient(fast) if name == "openai" else AnthropicClient(fast)
             if name == "openai":
                 client.client = client.client.with_options(max_retries=1)

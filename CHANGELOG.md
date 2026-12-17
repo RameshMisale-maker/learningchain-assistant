@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17 - Self-hosted models on the GPU server (Ollama)
+
+- **New `LLM_PROVIDER=ollama`** (`OllamaClient`): native Ollama `/api/chat`, streamed; `OLLAMA_NUM_CTX` (16384) and
+  `OLLAMA_THINK=false` sent on every call, `<think>` text never shown, `OLLAMA_FALLBACK_MODELS` before the first
+  token, no key and zero cost. Used as the only provider when primary (not added to the cloud failover chain).
+- **Ready to move:** `.env.example` defaults to Ollama + pgvector; `docker-compose.yml` reaches Ollama on the host
+  (`host.docker.internal`); guide `docs/12_gpu_server_deployment.md`.
+- **Evaluation:** `scripts/final_eval.py --ollama <model> --ollama-url <url>` runs the 208 questions against a local
+  model into `reports/final_eval_local/<model>/`. Candidates: qwen3.6, llama3.3 (70B), qwen2.5:7b - run pending
+  network access to the GPU server.
+- Tests: `tests/test_ollama_client.py` (fake Ollama server).
+
 ## 2026-12-15 - Vector store moved from ChromaDB to PostgreSQL + pgvector
 
 - **New default `VECTOR_BACKEND=pgvector`** (`PgVectorStore` in `ingestion/vector_store.py`): tables `vs_collections`

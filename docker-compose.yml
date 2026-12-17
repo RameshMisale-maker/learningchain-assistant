@@ -1,5 +1,6 @@
-# Production-like stack:
+# Production-like stack (on the GPU server):
 #   nginx (TLS, rate limits, routing)  ->  api (FastAPI + RAG + ingestion worker)  ->  postgres + pgvector
+#                                         api  ->  Ollama on the host (LLM answers, OLLAMA_BASE_URL)
 #                                      ->  open-webui (internal staff chat UI, optional profile)
 # Usage:
 #   cp .env.example .env   # fill in secrets
@@ -27,6 +28,8 @@ services:
       VECTOR_BACKEND: pgvector                  # vectors in the same database (PGVECTOR_URL falls back to DATABASE_URL)
       APP_ENV: production
       INGEST_WORKER_ENABLED: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"     # reach Ollama running on the GPU server itself (port 11434)
     volumes:
       - appdata:/app/data                       # uploads, archives, model cache
       - ./knowledge_bases:/app/knowledge_bases  # source documents (also written by the website monitor)

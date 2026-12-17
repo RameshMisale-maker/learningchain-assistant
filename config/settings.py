@@ -72,6 +72,17 @@ class Settings:
     openai_price_output_per_1m: float = field(default_factory=lambda: _env_float("OPENAI_PRICE_OUTPUT_PER_1M", 0.0))
     # Used only while the primary provider has no API key (e.g. Claude primary, Groq/OpenAI-compatible fallback)
     llm_fallback_provider: str = field(default_factory=lambda: _env("LLM_FALLBACK_PROVIDER", "").lower())
+    # Self-hosted models on the GPU server via Ollama's native API (LLM_PROVIDER=ollama; no API key, no token cost).
+    # The native API is used, not /v1: it lets us set the context window (Ollama's default silently cuts long RAG
+    # prompts) and switch off "thinking" output (Qwen3 / gpt-oss), which would otherwise eat the answer budget.
+    ollama_base_url: str = field(default_factory=lambda: _env("OLLAMA_BASE_URL", "http://localhost:11434"))
+    ollama_model: str = field(default_factory=lambda: _env("OLLAMA_MODEL", "qwen3.6:latest"))
+    ollama_fallback_models: list[str] = field(default_factory=lambda: [m.strip() for m in _env(
+        "OLLAMA_FALLBACK_MODELS", "").split(",") if m.strip()])
+    ollama_num_ctx: int = field(default_factory=lambda: _env_int("OLLAMA_NUM_CTX", 16384))
+    ollama_keep_alive: str = field(default_factory=lambda: _env("OLLAMA_KEEP_ALIVE", "30m"))
+    # false | true | low | medium | high (gpt-oss takes a level; Qwen3 true/false)
+    ollama_think: str = field(default_factory=lambda: _env("OLLAMA_THINK", "false").lower())
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY", ""))
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-5-5"))
     # Claude thinking depth: low | medium | high | xhigh | max. "low" suits a support chat (fast replies; thinking
@@ -339,9 +350,10 @@ class Settings:
 
     @property
     def effective_llm_provider(self) -> str:
-        """Provider actually used: the primary if its key is set, else LLM_FALLBACK_PROVIDER if its key is set,
-        else extractive (no LLM)."""
-        has_key = {"openai": bool(self.openai_api_key), "anthropic": bool(self.anthropic_api_key)}
+        """Provider actually used: the primary if its key (Ollama: URL + model) is set, else LLM_FALLBACK_PROVIDER
+        if its key is set, else extractive (no LLM)."""
+        has_key = {"openai": bool(self.openai_api_key), "anthropic": bool(self.anthropic_api_key),
+                   "ollama": bool(self.ollama_base_url and self.ollama_model)}     # self-hosted: no key needed
         for provider in (self.llm_provider, self.llm_fallback_provider):
             if provider in has_key and has_key[provider]:
                 return provider
@@ -354,6 +366,8 @@ class Settings:
             return self.openai_model
         if provider == "anthropic":
             return self.anthropic_model
+        if provider == "ollama":
+            return self.ollama_model
         return "extractive-fallback"
 
     @property

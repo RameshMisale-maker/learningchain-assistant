@@ -1,6 +1,6 @@
-"""Provider-agnostic LLM client (OpenAI default, Anthropic Claude optional).
+"""Provider-agnostic LLM client (OpenAI-compatible, Anthropic Claude, or self-hosted Ollama on the GPU server).
 
-LLM_PROVIDER=openai | anthropic | extractive
+LLM_PROVIDER=openai | anthropic | ollama | extractive
 When the selected provider has no API key, `get_llm()` returns None and the
 pipeline uses the extractive (no-LLM) answerer, so the system still works offline.
 """
@@ -58,6 +58,8 @@ class LLMResult:
         return round((self.completion_tokens - 1) / (self.generation_ms / 1000), 2)
 
     def cost_usd(self, settings: Settings) -> float:
+        if self.provider == "ollama":   # self-hosted on our GPU server: no per-token price
+            return 0.0
         if self.provider == "openai":   # OpenAI-compatible provider (e.g. Groq) has its own configurable price
             pin, pout = settings.openai_price_input_per_1m, settings.openai_price_output_per_1m
         else:
@@ -284,6 +286,118 @@ class AnthropicClient(LLMClient):
                         stop_reason=message.stop_reason or "", request_id=getattr(message, "_request_id", "") or "",
                         provider="anthropic")
 
+_THINK_RE = re.compile(r"<think>.*?(</think>|$)", re.DOTALL | re.IGNORECASE)
+
+
+class OllamaClient(LLMClient):
+    """Self-hosted models through Ollama's native /api/chat (streamed, so time-to-first-token is measured).
+    OLLAMA_NUM_CTX sets the context window on every call (Ollama's own default would silently drop the start of a
+    long RAG prompt), OLLAMA_THINK switches reasoning output off, and OLLAMA_FALLBACK_MODELS are tried in order when
+    the primary model is missing, unloaded or erroring. No API key and no token cost."""
+    provider = "ollama"
+
+    def __init__(self, settings: Settings) -> None:
+        super().__init__(settings)
+        import httpx
+
+        self._httpx = httpx
+        self.base_url = settings.ollama_base_url.rstrip("/")
+        self.model = settings.ollama_model
+        self.fallback_models = [m for m in settings.ollama_fallback_models if m and m != self.model]
+        # a cold model has to load into GPU memory first: allow longer than one answer takes
+        self.client = httpx.Client(timeout=httpx.Timeout(max(settings.llm_timeout_seconds, 30), connect=10))
+
+    def _think(self):
+        value = (self.settings.ollama_think or "false").strip().lower()
+        if value in ("low", "medium", "high"):
+            return value
+        return value in ("true", "1", "yes", "on")
+
+    def complete(self, system, user, max_tokens=None, temperature=None, json_mode=False):
+        result: LLMResult | None = None
+        for item in self.stream(system, user, max_tokens=max_tokens, json_mode=json_mode, temperature=temperature):
+            if isinstance(item, LLMResult):
+                result = item
+        assert result is not None
+        return result
+
+    def stream(self, system: str, user: str, max_tokens: int | None = None, json_mode: bool = False,
+               temperature: float | None = None) -> Iterator[str | LLMResult]:
+        models = [self.model, *self.fallback_models]
+        last_exc: Exception | None = None
+        for model in models:
+            emitted = False
+            try:
+                for item in self._stream(model, system, user, max_tokens, json_mode, temperature):
+                    if isinstance(item, str):
+                        emitted = True
+                    yield item
+                if model != self.model:
+                    logger.warning("LLM answered by fallback model %s (primary %s unavailable)", model, self.model)
+                return
+            except (self._httpx.TransportError, OllamaError) as exc:
+                if emitted:          # text already sent to the user: switching models now would garble the reply
+                    raise
+                last_exc = exc
+                logger.warning("Ollama model %s unavailable (%s)%s", model, exc,
+                               " - trying fallback model" if model != models[-1] else "")
+        raise last_exc  # type: ignore[misc]
+
+    def _stream(self, model, system, user, max_tokens, json_mode, temperature):
+        body = {"model": model, "stream": True, "keep_alive": self.settings.ollama_keep_alive,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                "think": self._think(),
+                "options": {"num_ctx": self.settings.ollama_num_ctx,
+                            "num_predict": max_tokens or self.settings.llm_max_tokens,
+                            "temperature": self.settings.llm_temperature if temperature is None else temperature}}
+        if json_mode:
+            body["format"] = "json"
+        started = time.perf_counter()
+        first: float | None = None
+        parts: list[str] = []
+        final: dict = {}
+        in_think = False
+        with self.client.stream("POST", f"{self.base_url}/api/chat", json=body) as response:
+            if response.status_code != 200:
+                response.read()
+                raise OllamaError(f"HTTP {response.status_code}: {response.text[:200]}")
+            for line in response.iter_lines():
+                if not line.strip():
+                    continue
+                chunk = json.loads(line)
+                if chunk.get("error"):
+                    raise OllamaError(str(chunk["error"])[:200])
+                text = (chunk.get("message") or {}).get("content") or ""
+                # models that ignore think=false still wrap reasoning in <think>...</think>: never show it
+                if "<think>" in text:
+                    in_think, text = True, text.split("<think>", 1)[0]
+                if in_think:
+                    if "</think>" not in text:
+                        text = ""
+                    else:
+                        in_think, text = False, text.split("</think>", 1)[1]
+                if text:
+                    if first is None:
+                        first = time.perf_counter()
+                    parts.append(text)
+                    yield text
+                if chunk.get("done"):
+                    final = chunk
+                    break
+        ended = time.perf_counter()
+        reason = final.get("done_reason", "")
+        yield LLMResult(text=_THINK_RE.sub("", "".join(parts)).strip(),
+                        prompt_tokens=int(final.get("prompt_eval_count") or 0),
+                        completion_tokens=int(final.get("eval_count") or 0), model=model,
+                        latency_ms=(ended - started) * 1000, ttft_ms=((first or ended) - started) * 1000,
+                        generation_ms=(ended - (first or ended)) * 1000,
+                        stop_reason="max_tokens" if reason == "length" else reason, provider="ollama")
+
+
+class OllamaError(RuntimeError):
+    """Ollama returned an error (model not found, out of GPU memory, ...)."""
+
+
 
 @lru_cache(maxsize=1)
 def get_llm() -> LLMClient | None:
@@ -304,6 +418,8 @@ def get_llm() -> LLMClient | None:
             return OpenAIClient(settings)
         if provider == "anthropic":
             return AnthropicClient(settings)
+        if provider == "ollama":
+            return OllamaClient(settings)
     except Exception as exc:
         logger.error("Could not initialise LLM provider %s: %s - using extractive answers", provider, exc)
     return None
