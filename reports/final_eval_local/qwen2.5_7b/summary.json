@@ -1,0 +1,44 @@
+{
+  "questions_answered": 30,
+  "questions_total": 208,
+  "questions_judged": 0,
+  "complete": false,
+  "retrieval": {
+    "n": 30,
+    "recall_at_5": 0.967,
+    "precision_at_5": 0.567,
+    "mrr": 0.911,
+    "ndcg_at_5": 0.911,
+    "context_precision": 0.876,
+    "precision_sent": 0.729,
+    "context_recall_key_facts": 0.983,
+    "routing_accuracy": 0.967
+  },
+  "generation": {
+    "answer_correctness": null,
+    "pass_rate": null,
+    "faithfulness": null,
+    "answer_relevance": null,
+    "hallucination_rate": null,
+    "hallucination_rate_llm_answers": null,
+    "false_decline_rate": null,
+    "word_correctness_key_facts": 0.76
+  },
+  "by_expected_behaviour": {},
+  "by_category": {},
+  "operations": {
+    "approved_answers": 3,
+    "llm_answers": 27,
+    "domain_agent_used": 0,
+    "latency_p50_ms": 4269,
+    "latency_p95_ms": 7252,
+    "avg_tokens_per_question": 3105.9,
+    "models": [
+      "qwen2.5:7b"
+    ],
+    "latency_llm_p50_ms": 4314,
+    "latency_llm_p95_ms": 7252,
+    "cost_usd": 0.0
+  },
+  "worst": []
+}
