@@ -21,3 +21,6 @@ reports/.relevancy_cache.json
 reports/final_eval/traces/
 reports/final_eval_local/*/traces/
 reports/final_eval_local/*_run.log
+data_nomic/
+data_jina/
+data_jina_chroma/

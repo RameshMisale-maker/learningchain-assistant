@@ -310,10 +310,12 @@ def main() -> int:
     ap.add_argument("--pause", type=float, default=20.0, help="seconds between LLM questions")
     ap.add_argument("--ollama", default="", help="evaluate this self-hosted Ollama model instead of Groq")
     ap.add_argument("--ollama-url", default="", help="Ollama server, e.g. http://<gpu-server>:11434")
+    ap.add_argument("--tag", default="", help="suffix for the results folder, e.g. nomic (another embedding model)")
     args = ap.parse_args()
     global OUT
     if args.ollama:
-        OUT = ROOT / "reports" / "final_eval_local" / args.ollama.replace(":", "_").replace("/", "_")
+        OUT = ROOT / "reports" / "final_eval_local" / (args.ollama.replace(":", "_").replace("/", "_")
+                                                        + (f"_{args.tag}" if args.tag else ""))
         os.environ.update({"EVAL_LLM_PROVIDER": "ollama", "OLLAMA_MODEL": args.ollama, "OLLAMA_FALLBACK_MODELS": "",
                            "LLM_FAILOVER_ENABLED": "false", "LLM_FALLBACK_PROVIDER": "",
                            "LLM_TIMEOUT_SECONDS": os.environ.get("LLM_TIMEOUT_SECONDS", "180")})

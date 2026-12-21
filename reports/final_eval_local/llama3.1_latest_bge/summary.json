@@ -1,0 +1,426 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 208,
+  "complete": true,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.964,
+    "precision_at_5": 0.726,
+    "mrr": 0.927,
+    "ndcg_at_5": 0.925,
+    "context_precision": 0.9,
+    "precision_sent": 0.788,
+    "context_recall_key_facts": 0.961,
+    "routing_accuracy": 0.995
+  },
+  "generation": {
+    "answer_correctness": 0.947,
+    "pass_rate": 0.923,
+    "faithfulness": 0.995,
+    "answer_relevance": 0.988,
+    "hallucination_rate": 0.005,
+    "hallucination_rate_llm_answers": 0.011,
+    "false_decline_rate": 0.024,
+    "word_correctness_key_facts": 0.827
+  },
+  "by_expected_behaviour": {
+    "abstain": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "answer": {
+      "n": 167,
+      "correctness": 0.943,
+      "pass_rate": 0.916,
+      "faithfulness": 0.997,
+      "hallucination_rate": 0.0
+    },
+    "clarify": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "either": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 10,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 13,
+      "correctness": 0.885,
+      "pass_rate": 0.846,
+      "faithfulness": 0.962,
+      "hallucination_rate": 0.077
+    }
+  },
+  "by_category": {
+    "additional_exact": {
+      "n": 46,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "additional_paraphrase": {
+      "n": 20,
+      "correctness": 0.9,
+      "pass_rate": 0.9,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "company": {
+      "n": 22,
+      "correctness": 0.977,
+      "pass_rate": 0.955,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "comparison": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "conflict": {
+      "n": 1,
+      "correctness": 0.5,
+      "pass_rate": 0.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "count_names": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "exact_detail": {
+      "n": 6,
+      "correctness": 0.917,
+      "pass_rate": 0.833,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_exact": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_paraphrase": {
+      "n": 18,
+      "correctness": 0.972,
+      "pass_rate": 0.944,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "misleading": {
+      "n": 5,
+      "correctness": 0.5,
+      "pass_rate": 0.4,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "missing_answer": {
+      "n": 5,
+      "correctness": 0.8,
+      "pass_rate": 0.8,
+      "faithfulness": 0.9,
+      "hallucination_rate": 0.2
+    },
+    "multi_article": {
+      "n": 3,
+      "correctness": 0.5,
+      "pass_rate": 0.333,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_part": {
+      "n": 4,
+      "correctness": 0.875,
+      "pass_rate": 0.75,
+      "faithfulness": 0.875,
+      "hallucination_rate": 0.0
+    },
+    "one_word": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_box": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 14,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "product_term": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 20,
+      "correctness": 0.95,
+      "pass_rate": 0.9,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 2,
+      "correctness": 0.75,
+      "pass_rate": 0.5,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "unclear": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 85,
+    "llm_answers": 91,
+    "domain_agent_used": 23,
+    "latency_p50_ms": 2158,
+    "latency_p95_ms": 10190,
+    "avg_tokens_per_question": 1777.091,
+    "models": [
+      "llama3.1:latest"
+    ],
+    "latency_llm_p50_ms": 4947,
+    "latency_llm_p95_ms": 11871,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "MS1",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "Does LearningChain have an iOS mobile app?",
+      "answer_type": "generated",
+      "answer": "LearningChain has an iOS mobile app. The app allows students to carry their digital certificates for life, share them easily for interviews and verifications, and add new achievements and share digital credentials on social media. [S1]",
+      "correctness": 0,
+      "hallucination": true,
+      "reason": "Incorrecly states LearningChain has an iOS app when documents only mention a mobile app."
+    },
+    {
+      "id": "MA1",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "What is the difference between revoking and recalling a certificate in LearningChain?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention the difference between revoking and recalling a certificate in LearningChain. However, it does mention that recalling a certificate involves selecting the certificate type, selecting the student, choosing 'Recall' under Actions, and clicking Go [S1]. This process is described in the \"How do I Recall the Certificates\" article [S1]. Additionally, the \"Reissue & Reca",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "Fails to explain the difference between revoking and recalling, falsely claiming documentation doesn't mention it."
+    },
+    {
+      "id": "ML2",
+      "category": "misleading",
+      "expected": "answer",
+      "question": "Why does LearningChain charge institutions every year to keep certificates on the blockchain?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot abstained and provided contact info instead of answering the question present in the documentation."
+    },
+    {
+      "id": "ML5",
+      "category": "misleading",
+      "expected": "answer",
+      "question": "Which of Sapphirus's offices in Bangalore handles LearningChain support?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the Sapphirus Company Information documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot abstained instead of correcting the false premise that Sapphirus has an office in Bangalore."
+    },
+    {
+      "id": "AQ-022p",
+      "category": "additional_paraphrase",
+      "expected": "answer",
+      "question": "How long must a new user's password be and what must it include?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot abstained and failed to provide the password rules present in the context."
+    },
+    {
+      "id": "AQ-040p",
+      "category": "additional_paraphrase",
+      "expected": "answer",
+      "question": "Is a DOCX file accepted for the back page?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot incorrectly abstained despite the answer being present in the context."
+    },
+    {
+      "id": "C12",
+      "category": "company",
+      "expected": "answer",
+      "question": "Can you migrate our applications to Azure?",
+      "answer_type": "generated",
+      "answer": "Yes, Sapphirus provides cloud application modernisation services across Microsoft Azure [S1].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply mentions cloud application modernisation instead of specifically answering cloud migration, but is factual."
+    },
+    {
+      "id": "P05",
+      "category": "products",
+      "expected": "answer",
+      "question": "How does an employer check a student's certificate?",
+      "answer_type": "generated",
+      "answer": "To verify a student's certificate, an employer can click the institution's verification URL and choose the certificate type. [S1] [S2]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply is partially correct but leaves out the full verification steps."
+    },
+    {
+      "id": "P18",
+      "category": "products",
+      "expected": "answer",
+      "question": "Is a blockchain certificate better than DigiLocker?",
+      "answer_type": "generated",
+      "answer": "Blockchain certificates have several advantages over DigiLocker. They are stored in a decentralized database over the cloud infrastructure [S1], making them more secure and less prone to failure. They are also immutable, meaning that records cannot be changed [S1]. Additionally, verification is possible even if the issuing organization is no longer exists [S1]. Here are some key benefits of blockc",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply provides accurate benefits of blockchain certificates from the context but contradicts itself at the end regarding sources."
+    },
+    {
+      "id": "F03p",
+      "category": "faq_paraphrase",
+      "expected": "answer",
+      "question": "What is the purpose of LearningChain for colleges?",
+      "answer_type": "generated",
+      "answer": "LearningChain is an innovative online platform designed for educational institutions to issue tamper-proof and instantly verifiable digital certificates based on blockchain technology. By providing blockchain-based digital certificates, institutions show a commitment to their students' futures. Students sharing these credentials on social media enhance the institution's visibility and expand its r",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply answers about what LearningChain is rather than its specific purpose for colleges, though the information is faithful."
+    },
+    {
+      "id": "MP4",
+      "category": "multi_part",
+      "expected": "answer",
+      "question": "What is the Sapphirus head office address and what email can I write to?",
+      "answer_type": "generated",
+      "answer": "Sapphirus's head office is at **41, Jubilee Enclave, HITEC City, Kondapur, Hyderabad - 500 081, Telangana, India** [S1]. You can reach Sapphirus by email at **info@sapphirus.in** [S2][S3][S4][S5].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Provides correct email and address but introduces 'Kondapur' which was not in the primary reference snippet (though present in context)."
+    },
+    {
+      "id": "MA2",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "What are the two ways to change a LearningChain password - when I know it and when I forgot it?",
+      "answer_type": "generated",
+      "answer": "To change a LearningChain password when you know it, click on Settings Module and then click on Change Password [S2]. Enter the Current Password, New Password, and Re-enter Password. After changing the password, click on the Submit button [S2].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Only answers the case when the password is known, completely missing the forgot password scenario."
+    },
+    {
+      "id": "ED4",
+      "category": "exact_detail",
+      "expected": "answer",
+      "question": "Who receives the verification fee that a verifier pays?",
+      "answer_type": "generated",
+      "answer": "A payment gateway can be configured so that verification fees support a revenue-generation model; the verification amount and institution share are set per certificate type. [S2]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply references the payment gateway and revenue model rather than directly stating the fee is credited to the university/college as in the reference, but it is faithful to the secondary context provided."
+    },
+    {
+      "id": "CF1",
+      "category": "conflict",
+      "expected": "answer",
+      "question": "What are the LearningChain password rules?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention the specific password rules for LearningChain. However, according to [S3], the password field is where you enter your password, and you can view it by clicking the eye icon. Additionally, [S2] mentions that you need to enter your Username and Password to log in.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Partially correct as it claims documentation doesn't mention password rules, missing the rules present in context."
+    },
+    {
+      "id": "ML3",
+      "category": "misleading",
+      "expected": "answer",
+      "question": "How do I upload Word documents to LearningChain to secure them on the blockchain?",
+      "answer_type": "extractive_fallback",
+      "answer": "Based on the knowledge base:\n- Upload the document in Digital format in PDF format. [S1]\n- Here we need to upload the pdf file and also the respective meta data in Excel format as shown below. [S1]\n- Currently, LearningChain only supports PDF formats for uploading certificates. [S2]\n- Here we need to upload the pdf file and also the respective meta data in Excel format as shown below. [S3]\n\n_Note:",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply provides relevant context and states PDF is supported, but misses explicitly correcting the user's false premise about Word documents."
+    },
+    {
+      "id": "B25",
+      "category": "related",
+      "expected": "related",
+      "question": "Does LearningChain have an Android app?",
+      "answer_type": "generated",
+      "answer": "LearningChain has an exclusive mobile app for students to carry their digital certificates for life. The app allows easy sharing for interviews and verifications, and follows strict privacy rules and employs multiple layers of security to protect student data. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply mentions the mobile app but does not explicitly state whether it is specifically for Android."
+    }
+  ]
+}

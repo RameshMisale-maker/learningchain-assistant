@@ -328,7 +328,19 @@ class OllamaClient(LLMClient):
         for model in models:
             emitted = False
             try:
-                for item in self._stream(model, system, user, max_tokens, json_mode, temperature):
+                try:
+                    items = list(self._stream(model, system, user, max_tokens, json_mode, temperature)) \
+                        if self._buffer else None
+                except OllamaError as exc:
+                    if "repeat" not in str(exc).lower():
+                        raise
+                    # the model looped and Ollama aborted the reply: one retry with a repetition penalty
+                    logger.warning("Ollama model %s looped (%s) - retrying with repeat_penalty %.2f", model, exc,
+                                   self.settings.ollama_retry_repeat_penalty)
+                    items = list(self._stream(model, system, user, max_tokens, json_mode, temperature,
+                                              repeat_penalty=self.settings.ollama_retry_repeat_penalty))
+                for item in (items if items is not None else
+                             self._stream(model, system, user, max_tokens, json_mode, temperature)):
                     if isinstance(item, str):
                         emitted = True
                     yield item
@@ -343,13 +355,19 @@ class OllamaClient(LLMClient):
                                " - trying fallback model" if model != models[-1] else "")
         raise last_exc  # type: ignore[misc]
 
-    def _stream(self, model, system, user, max_tokens, json_mode, temperature):
+    # the repetition abort only arrives at the end of a looping reply, so text is collected before it is passed on
+    # (a retry must not follow text already shown); the full reply still arrives with its timings
+    _buffer = True
+
+    def _stream(self, model, system, user, max_tokens, json_mode, temperature, repeat_penalty: float | None = None):
         body = {"model": model, "stream": True, "keep_alive": self.settings.ollama_keep_alive,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "think": self._think(),
                 "options": {"num_ctx": self.settings.ollama_num_ctx,
                             "num_predict": max_tokens or self.settings.llm_max_tokens,
                             "temperature": self.settings.llm_temperature if temperature is None else temperature}}
+        if repeat_penalty:
+            body["options"]["repeat_penalty"] = repeat_penalty
         if json_mode:
             body["format"] = "json"
         started = time.perf_counter()

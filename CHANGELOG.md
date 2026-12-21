@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-21 - Self-hosted model evaluation (13 combinations), Ollama embeddings, loop retry
+
+- **Evaluated on the GPU server** (208 questions each, ChromaDB): llama3.3 (bge-small / nomic / jina), qwen2.5:7b,
+  KTModel, llama3Metadatamodel, llama3.2:3b, llama3.1, llama3json_1, llama3.1_20250224. Retrieval is the same for
+  every LLM (Recall@5 0.952-0.970); pass rate 82.2-98.6%. Recommended: **llama3.3 + bge-small + pgvector, backup
+  qwen2.5:7b** (98.1% / 0% hallucination). Results: `reports/final_eval_local/<model>_<embedding>/`.
+- **`EMBEDDING_BACKEND=ollama`** (`OllamaEmbedder`): embedding models served by Ollama (nomic-embed-text with its task
+  prefixes, jina-embeddings-v2-base-en); `EMBEDDING_BASE_URL`, else `OLLAMA_BASE_URL`. Default stays bge-small (local).
+- **Loop retry:** a reply Ollama aborts with "token repeat limit reached" is retried once with
+  `OLLAMA_RETRY_REPEAT_PENALTY` (1.15).
+- `scripts/final_eval.py --tag` names the results folder per embedding / setup.
+- Tests: `tests/test_ollama_client.py` (embedder prefixes, loop retry).
+
 ## 2026-12-17 - Self-hosted models on the GPU server (Ollama)
 
 - **New `LLM_PROVIDER=ollama`** (`OllamaClient`): native Ollama `/api/chat`, streamed; `OLLAMA_NUM_CTX` (16384) and

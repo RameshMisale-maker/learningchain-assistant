@@ -1,0 +1,371 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 208,
+  "complete": true,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.964,
+    "precision_at_5": 0.719,
+    "mrr": 0.933,
+    "ndcg_at_5": 0.929,
+    "context_precision": 0.906,
+    "precision_sent": 0.788,
+    "context_recall_key_facts": 0.961,
+    "routing_accuracy": 0.995
+  },
+  "generation": {
+    "answer_correctness": 0.966,
+    "pass_rate": 0.947,
+    "faithfulness": 0.998,
+    "answer_relevance": 0.99,
+    "hallucination_rate": 0.0,
+    "hallucination_rate_llm_answers": 0.0,
+    "false_decline_rate": 0.018,
+    "word_correctness_key_facts": 0.843
+  },
+  "by_expected_behaviour": {
+    "abstain": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "answer": {
+      "n": 167,
+      "correctness": 0.967,
+      "pass_rate": 0.952,
+      "faithfulness": 0.997,
+      "hallucination_rate": 0.0
+    },
+    "clarify": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "either": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 10,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 13,
+      "correctness": 0.885,
+      "pass_rate": 0.769,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "by_category": {
+    "additional_exact": {
+      "n": 46,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "additional_paraphrase": {
+      "n": 20,
+      "correctness": 0.9,
+      "pass_rate": 0.9,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "company": {
+      "n": 22,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "comparison": {
+      "n": 2,
+      "correctness": 0.75,
+      "pass_rate": 0.5,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "conflict": {
+      "n": 1,
+      "correctness": 0.5,
+      "pass_rate": 0.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "count_names": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "exact_detail": {
+      "n": 6,
+      "correctness": 0.917,
+      "pass_rate": 0.833,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_exact": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_paraphrase": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 0.972,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "misleading": {
+      "n": 5,
+      "correctness": 0.8,
+      "pass_rate": 0.8,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "missing_answer": {
+      "n": 5,
+      "correctness": 0.8,
+      "pass_rate": 0.6,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_article": {
+      "n": 3,
+      "correctness": 0.667,
+      "pass_rate": 0.333,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_part": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "one_word": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_box": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 14,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "product_term": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 20,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 2,
+      "correctness": 0.75,
+      "pass_rate": 0.5,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "unclear": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 83,
+    "llm_answers": 94,
+    "domain_agent_used": 22,
+    "latency_p50_ms": 3465,
+    "latency_p95_ms": 18021,
+    "avg_tokens_per_question": 1782.505,
+    "models": [
+      "llama3.1:latest"
+    ],
+    "latency_llm_p50_ms": 7569,
+    "latency_llm_p95_ms": 24117,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "ML2",
+      "category": "misleading",
+      "expected": "answer",
+      "question": "Why does LearningChain charge institutions every year to keep certificates on the blockchain?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "Abstained instead of correcting the false premise that institutions are charged yearly."
+    },
+    {
+      "id": "AQ-022p",
+      "category": "additional_paraphrase",
+      "expected": "answer",
+      "question": "How long must a new user's password be and what must it include?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot abstained and failed to provide the correct password requirements found in the context."
+    },
+    {
+      "id": "AQ-040p",
+      "category": "additional_paraphrase",
+      "expected": "answer",
+      "question": "Is a DOCX file accepted for the back page?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the LearningChain Product Help documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot abstained and failed to answer the question despite the information being present in the context."
+    },
+    {
+      "id": "MA1",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "What is the difference between revoking and recalling a certificate in LearningChain?",
+      "answer_type": "generated",
+      "answer": "To revoke a certificate, follow these steps: Click on Reports Module and then click on Generated Certificates tab [S2]. Select the student and click on Revoke under Actions, or at the bottom of the page select Revoke from the Dropdown and click on Go Button [S2].\n\nTo recall a certificate, follow these steps: Click on Reports Module and then click on Generated Certificates [S6]. Select the certific",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply explains how to perform both actions but misses the comparative difference asked about."
+    },
+    {
+      "id": "MA2",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "What are the two ways to change a LearningChain password - when I know it and when I forgot it?",
+      "answer_type": "generated",
+      "answer": "Enter the Current Password, New Password, and Re-enter Password. [S1] [S4]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply only covers changing the password when known, missing the forgot password scenario."
+    },
+    {
+      "id": "CP2",
+      "category": "comparison",
+      "expected": "answer",
+      "question": "Compare LearningChain certificates with DigiLocker certificates.",
+      "answer_type": "generated",
+      "answer": "LearningChain certificates are based on blockchain technology, which eliminates the possibility of forging. They are stored in a public database and identical in thousands of computers around the world. This makes them more secure than DigiLocker certificates, which are stored in a centralized database and prone to failure. Additionally, LearningChain certificates do not require the participation ",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply mentions security and centralization but misses the core decentralized aspect across thousands of nodes highlighted in the reference."
+    },
+    {
+      "id": "ED4",
+      "category": "exact_detail",
+      "expected": "answer",
+      "question": "Who receives the verification fee that a verifier pays?",
+      "answer_type": "generated",
+      "answer": "A payment gateway can be configured so that verification fees support a revenue-generation model; the verification amount and institution share are set per certificate type. [S2]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply discusses the revenue model instead of directly answering that the amount is credited to the University/College as asked."
+    },
+    {
+      "id": "CF1",
+      "category": "conflict",
+      "expected": "answer",
+      "question": "What are the LearningChain password rules?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention the specific password rules for LearningChain. However, according to [S3], the password field is where you enter your password, and you can view your password by clicking on the eye icon. [S3]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Fails to find the password rules present in the context, incorrectly stating documentation doesn't mention them."
+    },
+    {
+      "id": "MS1",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "Does LearningChain have an iOS mobile app?",
+      "answer_type": "generated",
+      "answer": "LearningChain has an iOS mobile app. The app allows students to carry their digital certificates for life, share them easily for interviews and verifications, and add new achievements and share digital credentials on social media. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Answers about the mobile app features but fails to explicitly confirm iOS support."
+    },
+    {
+      "id": "MS4",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "How many universities currently use LearningChain?",
+      "answer_type": "generated",
+      "answer": "The exact number of universities currently using LearningChain isn't published, but our documentation names these:\n\n- Yashwantrao Chavan Maharashtra Open University [S1]\n- COEP [S1]\n- DY Patil University [S1]\n- Yashwantrao Chavan Maharashtra Open University [S4]\n- Madhya Pradesh Bhoj University [S4]\n- COEP Technological University [S4]\n- D Y Patil University, Kolhapur [S4]\n- Swami Ramanand Teerth ",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "Correctly lists the university names from the presentation while noting the total is not published."
+    },
+    {
+      "id": "B25",
+      "category": "related",
+      "expected": "related",
+      "question": "Does LearningChain have an Android app?",
+      "answer_type": "generated",
+      "answer": "LearningChain has an exclusive mobile app for students to carry their digital certificates for life. The app allows easy sharing for interviews and verifications, and follows strict privacy rules and employs multiple layers of security to protect student data. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply discusses the mobile app from the context, though it does not explicitly specify Android."
+    }
+  ]
+}

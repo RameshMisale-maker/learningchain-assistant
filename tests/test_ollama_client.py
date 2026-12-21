@@ -89,3 +89,45 @@ def test_ollama_not_added_to_chain_when_not_primary():
                 ollama_base_url="http://gpu:11434", llm_secondary_api_key="")
     chain = build_failover_llm(s)
     assert [n for n, _ in chain.providers] == ["openai"]
+
+
+def test_ollama_embedder_adds_nomic_prefixes_and_normalises():
+    import numpy as np
+
+    from ingestion.embedding import OllamaEmbedder
+
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        seen.append(body)
+        return httpx.Response(200, json={"embeddings": [[3.0, 4.0] for _ in body["input"]]})
+
+    e = OllamaEmbedder("nomic-embed-text:latest", "http://gpu:11434")
+    e.client = httpx.Client(transport=httpx.MockTransport(handler))
+    docs = e.embed_documents(["a", "b"])
+    q = e.embed_query("c")
+    assert seen[0]["input"] == ["search_document: a", "search_document: b"]
+    assert seen[1]["input"] == ["search_query: c"]
+    assert e.model_id == "ollama:nomic-embed-text:latest"
+    assert np.allclose(np.linalg.norm(docs, axis=1), 1.0) and np.isclose(np.linalg.norm(q), 1.0)
+
+
+def test_looping_reply_is_retried_with_repeat_penalty():
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        seen.append(body)
+        if "repeat_penalty" not in body["options"]:
+            return httpx.Response(200, text=_ndjson({"message": {"content": "the the the"}, "done": False},
+                                                    {"error": "prediction aborted, token repeat limit reached"}))
+        return httpx.Response(200, text=_ndjson({"message": {"content": "Answer [S1]."}, "done": False},
+                                                {"message": {"content": ""}, "done": True, "done_reason": "stop",
+                                                 "prompt_eval_count": 10, "eval_count": 3}))
+
+    c, _, _ = _client({})
+    c.client = httpx.Client(transport=httpx.MockTransport(handler))
+    r = c.complete("s", "q")
+    assert r.text == "Answer [S1]." and len(seen) == 2
+    assert seen[1]["options"]["repeat_penalty"] == 1.15

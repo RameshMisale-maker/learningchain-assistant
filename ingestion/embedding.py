@@ -3,6 +3,8 @@
 EMBEDDING_BACKEND=
   openai                -> OpenAI embeddings API (default; EMBEDDING_MODEL=text-embedding-3-small)
   sentence_transformers -> local/on-prem model (e.g. BAAI/bge-small-en-v1.5, all-MiniLM-L6-v2)
+  ollama                -> embedding model served by Ollama on the GPU server (e.g. nomic-embed-text);
+                           EMBEDDING_BASE_URL, else OLLAMA_BASE_URL
   local_hash            -> dependency-free hashed n-gram vectors (offline tests / air-gapped demos;
                            lexical, not truly semantic)
 
@@ -115,6 +117,43 @@ class OpenAIEmbedder(Embedder):
         return self._normalize(np.asarray(vectors, dtype=np.float32))
 
 
+class OllamaEmbedder(Embedder):
+    """Embedding model on an Ollama server (native /api/embed). Model-specific task prefixes from the model cards:
+    nomic-embed-text needs "search_document: " / "search_query: " (without them retrieval quality drops)."""
+
+    def __init__(self, model_name: str, base_url: str, batch_size: int = 64, timeout: float = 120) -> None:
+        import httpx
+
+        self.client = httpx.Client(timeout=timeout)
+        self.base_url = base_url.rstrip("/")
+        self.model_name = model_name
+        self.batch_size = batch_size
+        self.model_id = f"ollama:{model_name}"
+        name = model_name.lower()
+        if "nomic-embed" in name:
+            self._query_prefix, self._doc_prefix = "search_query: ", "search_document: "
+        elif "bge-" in name and "-en" in name:
+            self._query_prefix, self._doc_prefix = "Represent this sentence for searching relevant passages: ", ""
+        else:
+            self._query_prefix, self._doc_prefix = "", ""
+
+    def _embed(self, texts: list[str]) -> np.ndarray:
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), self.batch_size):
+            batch = [t or " " for t in texts[start:start + self.batch_size]]
+            r = self.client.post(f"{self.base_url}/api/embed",
+                                 json={"model": self.model_name, "input": batch, "truncate": True})
+            r.raise_for_status()
+            vectors.extend(r.json()["embeddings"])
+        return self._normalize(np.asarray(vectors, dtype=np.float32))
+
+    def embed_documents(self, texts: list[str]) -> np.ndarray:
+        return self._embed([self._doc_prefix + t for t in texts])
+
+    def embed_query(self, text: str) -> np.ndarray:
+        return self._embed([self._query_prefix + text])[0]
+
+
 def build_embedder(settings: Settings) -> Embedder:
     backend = settings.embedding_backend
     if backend == "openai":
@@ -125,6 +164,9 @@ def build_embedder(settings: Settings) -> Embedder:
         return OpenAIEmbedder(settings.embedding_model, api_key, base_url, settings.embedding_batch_size)
     if backend == "sentence_transformers":
         return SentenceTransformerEmbedder(settings.embedding_model, settings.embedding_batch_size)
+    if backend == "ollama":
+        return OllamaEmbedder(settings.embedding_model, settings.embedding_base_url or settings.ollama_base_url,
+                              settings.embedding_batch_size)
     if backend == "local_hash":
         return LocalHashEmbedder()
     raise ValueError(f"Unknown EMBEDDING_BACKEND '{backend}'")

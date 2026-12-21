@@ -83,6 +83,9 @@ class Settings:
     ollama_keep_alive: str = field(default_factory=lambda: _env("OLLAMA_KEEP_ALIVE", "30m"))
     # false | true | low | medium | high (gpt-oss takes a level; Qwen3 true/false)
     ollama_think: str = field(default_factory=lambda: _env("OLLAMA_THINK", "false").lower())
+    # A reply that Ollama aborts for looping ("token repeat limit reached", common with small 7B models) is retried
+    # once with this repetition penalty instead of being treated as an outage
+    ollama_retry_repeat_penalty: float = field(default_factory=lambda: _env_float("OLLAMA_RETRY_REPEAT_PENALTY", 1.15))
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY", ""))
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-5-5"))
     # Claude thinking depth: low | medium | high | xhigh | max. "low" suits a support chat (fast replies; thinking
