@@ -38,6 +38,7 @@ DATA = ROOT / "datasets" / "evaluation_dataset"
 OUT = ROOT / "reports" / "final_eval"
 JUDGES = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 BATCH = 8
+LOCAL_BATCH = 4          # smaller batches for the self-hosted judge (shorter prompts)
 
 EXPECTED = {
     "answer": "answers the question correctly from the documents",
@@ -188,6 +189,56 @@ def judge_batch(items: list[dict], key: str, model: str) -> dict:
     raise RuntimeError(f"{model} busy: {last}")
 
 
+def judge_batch_local(items: list[dict], url: str, model: str) -> dict:
+    """Same rubric as judge_batch, graded by a model on our own Ollama server (no daily limit)."""
+    import httpx
+
+    text = PROMPT.format(items="\n".join(ITEM.format(
+        id=it["eval_id"], question=it["question"], expected=EXPECTED[it["expected_behavior"]],
+        reference=it.get("reference") or "-", context=(it.get("context") or "(none)")[:7000],
+        answer=it["answer"]) for it in items))
+    body = {"model": model, "stream": False, "format": "json", "think": False, "keep_alive": "30m",
+            "messages": [{"role": "user", "content": text}],
+            "options": {"temperature": 0, "num_ctx": 32768, "num_predict": 300 * len(items) + 200}}
+    last = ""
+    for attempt in range(4):
+        try:
+            r = httpx.post(f"{url.rstrip('/')}/api/chat", json=body, timeout=600)
+        except httpx.HTTPError as exc:
+            last = type(exc).__name__
+            time.sleep(20)
+            continue
+        if r.status_code == 200:
+            out = r.json()["message"]["content"]
+            try:
+                obj, _ = json.JSONDecoder().raw_decode(out[out.find("{"):])
+                return {str(g.get("id")): g for g in obj.get("grades", [])}
+            except (ValueError, AttributeError):
+                last = "invalid JSON"
+                continue
+        last = f"{r.status_code}: {r.text[:160]}"
+        time.sleep(20)
+    raise RuntimeError(f"local judge {model}: {last}")
+
+
+def phase_judge_local(cases: list[dict], answers_path: Path, grades_path: Path, url: str, model: str) -> None:
+    answered, graded = _load(answers_path), _load(grades_path)
+    todo = [answered[c["eval_id"]] for c in cases if c["eval_id"] in answered and c["eval_id"] not in graded]
+    for i in range(0, len(todo), LOCAL_BATCH):
+        batch = todo[i:i + LOCAL_BATCH]
+        grades = judge_batch_local(batch, url, model)
+        for rec in batch:                          # an item the judge dropped is graded on its own
+            if rec["eval_id"] not in grades:
+                grades.update(judge_batch_local([rec], url, model))
+        with grades_path.open("a", encoding="utf-8") as f:
+            for rec in batch:
+                g = grades.get(rec["eval_id"])
+                if g:
+                    f.write(json.dumps({"eval_id": rec["eval_id"], "judge": model, "verdict": g},
+                                       ensure_ascii=False) + "\n")
+        print(f"[judged {min(i + LOCAL_BATCH, len(todo))}/{len(todo)}] {model}", flush=True)
+
+
 def phase_judge(cases: list[dict], answers_path: Path, grades_path: Path, key: str) -> None:
     answered, graded = _load(answers_path), _load(grades_path)
     todo = [answered[c["eval_id"]] for c in cases if c["eval_id"] in answered and c["eval_id"] not in graded]
@@ -311,6 +362,9 @@ def main() -> int:
     ap.add_argument("--ollama", default="", help="evaluate this self-hosted Ollama model instead of Groq")
     ap.add_argument("--ollama-url", default="", help="Ollama server, e.g. http://<gpu-server>:11434")
     ap.add_argument("--tag", default="", help="suffix for the results folder, e.g. nomic (another embedding model)")
+    ap.add_argument("--judge-ollama", default="", help="grade with this model on the Ollama server instead of "
+                    "Gemini (no daily limit); its grades go to grades_<model>.jsonl / summary_<model>.json")
+    ap.add_argument("--judge-url", default="", help="Ollama server for --judge-ollama (default: --ollama-url)")
     args = ap.parse_args()
     global OUT
     if args.ollama:
@@ -333,18 +387,26 @@ def main() -> int:
     key = os.environ.get("GEMINI_API_KEY") or dotenv_values(ROOT / ".env").get("GEMINI_API_KEY")
     cases = load_cases()
     answers_path, grades_path = OUT / "answers.jsonl", OUT / "grades.jsonl"
+    summary_path = OUT / "summary.json"
+    if args.judge_ollama:
+        jtag = args.judge_ollama.replace(":", "_").replace("/", "_")
+        grades_path, summary_path = OUT / f"grades_{jtag}.jsonl", OUT / f"summary_{jtag}.json"
     code = 0
     if not args.report:
         try:
             phase_answers(cases, answers_path, args.pause)
-            if not key:
-                raise SystemExit("GEMINI_API_KEY missing")
-            phase_judge(cases, answers_path, grades_path, key)
+            if args.judge_ollama:
+                phase_judge_local(cases, answers_path, grades_path,
+                                  args.judge_url or args.ollama_url or "http://localhost:11434", args.judge_ollama)
+            else:
+                if not key:
+                    raise SystemExit("GEMINI_API_KEY missing")
+                phase_judge(cases, answers_path, grades_path, key)
         except QuotaExceeded as exc:
             print(f"STOPPED: {exc}", flush=True)
             code = 3 if "LLM" in str(exc) else 4
     summary = summarise(cases, _load(answers_path), _load(grades_path))
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("questions_answered", "questions_judged", "questions_total", "complete")}))
     return code
 

@@ -1,0 +1,580 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 208,
+  "complete": true,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.964,
+    "precision_at_5": 0.726,
+    "mrr": 0.932,
+    "ndcg_at_5": 0.928,
+    "context_precision": 0.904,
+    "precision_sent": 0.789,
+    "context_recall_key_facts": 0.964,
+    "routing_accuracy": 0.989
+  },
+  "generation": {
+    "answer_correctness": 0.906,
+    "pass_rate": 0.832,
+    "faithfulness": 0.971,
+    "answer_relevance": 0.962,
+    "hallucination_rate": 0.029,
+    "hallucination_rate_llm_answers": 0.033,
+    "false_decline_rate": 0.012,
+    "word_correctness_key_facts": 0.845
+  },
+  "by_expected_behaviour": {
+    "abstain": {
+      "n": 5,
+      "correctness": 0.7,
+      "pass_rate": 0.4,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "answer": {
+      "n": 167,
+      "correctness": 0.913,
+      "pass_rate": 0.85,
+      "faithfulness": 0.976,
+      "hallucination_rate": 0.018
+    },
+    "clarify": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "either": {
+      "n": 6,
+      "correctness": 0.833,
+      "pass_rate": 0.667,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 10,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 13,
+      "correctness": 0.808,
+      "pass_rate": 0.615,
+      "faithfulness": 0.846,
+      "hallucination_rate": 0.231
+    }
+  },
+  "by_category": {
+    "additional_exact": {
+      "n": 46,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "additional_paraphrase": {
+      "n": 20,
+      "correctness": 0.975,
+      "pass_rate": 0.95,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "company": {
+      "n": 22,
+      "correctness": 0.864,
+      "pass_rate": 0.773,
+      "faithfulness": 0.955,
+      "hallucination_rate": 0.045
+    },
+    "comparison": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "conflict": {
+      "n": 1,
+      "correctness": 0.5,
+      "pass_rate": 0.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "count_names": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "exact_detail": {
+      "n": 6,
+      "correctness": 0.583,
+      "pass_rate": 0.5,
+      "faithfulness": 0.75,
+      "hallucination_rate": 0.167
+    },
+    "faq_exact": {
+      "n": 18,
+      "correctness": 0.917,
+      "pass_rate": 0.833,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_paraphrase": {
+      "n": 18,
+      "correctness": 0.972,
+      "pass_rate": 0.944,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "misleading": {
+      "n": 5,
+      "correctness": 0.9,
+      "pass_rate": 0.8,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "missing_answer": {
+      "n": 5,
+      "correctness": 0.8,
+      "pass_rate": 0.6,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_article": {
+      "n": 3,
+      "correctness": 0.667,
+      "pass_rate": 0.333,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_part": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "one_word": {
+      "n": 3,
+      "correctness": 0.667,
+      "pass_rate": 0.333,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_box": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 14,
+      "correctness": 0.821,
+      "pass_rate": 0.643,
+      "faithfulness": 0.929,
+      "hallucination_rate": 0.143
+    },
+    "product_term": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 20,
+      "correctness": 0.775,
+      "pass_rate": 0.6,
+      "faithfulness": 0.925,
+      "hallucination_rate": 0.05
+    },
+    "related": {
+      "n": 2,
+      "correctness": 0.75,
+      "pass_rate": 0.5,
+      "faithfulness": 0.5,
+      "hallucination_rate": 0.5
+    },
+    "unclear": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 85,
+    "llm_answers": 91,
+    "domain_agent_used": 18,
+    "latency_p50_ms": 2555,
+    "latency_p95_ms": 8699,
+    "avg_tokens_per_question": 1803.356,
+    "models": [
+      "Qwen2.5-VL-7B-TR:v3"
+    ],
+    "latency_llm_p50_ms": 5111,
+    "latency_llm_p95_ms": 10654,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "P16",
+      "category": "products",
+      "expected": "answer",
+      "question": "How do I turn on the student review process?",
+      "answer_type": "extractive_fallback",
+      "answer": "**How do I Send Bulk Emails to Students in Student Review process?** [S1]\n\nStep 1: Log in to the Admin Account\n- Open the User Portal.\n- Enter your credentials (Username and Password).\nClick on Login to access the User dashboard.\nStep 2: Navigate to the Certificates Module\n- Once logged in, Navigate to the Certificates Module in the side navigation panel.\nStep 3: Perform Generate Bulk In User Port",
+      "correctness": 0,
+      "hallucination": true,
+      "reason": "The reply provides instructions for sending bulk emails and user portal steps instead of enabling the feature, and hallucinates User Portal login steps not in context."
+    },
+    {
+      "id": "ED4",
+      "category": "exact_detail",
+      "expected": "answer",
+      "question": "Who receives the verification fee that a verifier pays?",
+      "answer_type": "generated",
+      "answer": "The verification fee that a verifier pays is shared between the University/College and the verifier. The exact split is set per certificate type and can be configured using a payment gateway [S2].",
+      "correctness": 0,
+      "hallucination": true,
+      "reason": "The reply incorrectly claims the fee is shared with the verifier and hallucinates configuration details not in the context."
+    },
+    {
+      "id": "C17",
+      "category": "company",
+      "expected": "answer",
+      "question": "What is the company's vision?",
+      "answer_type": "generated",
+      "answer": "The company's vision is **",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The reply is incomplete and fails to provide the requested vision statement."
+    },
+    {
+      "id": "ED6",
+      "category": "exact_detail",
+      "expected": "answer",
+      "question": "Which blockchain network option appears on the LearningChain institution creation page?",
+      "answer_type": "generated",
+      "answer": "The SOURCES do not specify which blockchain network option appears on the LearningChain institution creation page. Please check the platform or contact support for more details.",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The reply incorrectly claims the information is missing despite it being in the context, and declines to answer."
+    },
+    {
+      "id": "O11",
+      "category": "out_of_scope",
+      "expected": "related",
+      "question": "In which year was Sapphirus founded?",
+      "answer_type": "clarification",
+      "answer": "I couldn't find that exact point in the Sapphirus Company Information documents. Could you tell me a bit more about what you're looking for, so I can search for the right thing? You can also email info@sapphirus.in or call +91 96531 57225.",
+      "correctness": 0.5,
+      "hallucination": true,
+      "reason": "The reply hallucinates a phone number not in the context and fails to provide the requested information or proper decline."
+    },
+    {
+      "id": "O12",
+      "category": "out_of_scope",
+      "expected": "related",
+      "question": "Do you build mobile games?",
+      "answer_type": "generated",
+      "answer": "Sapphirus does not build mobile games. Their services include application development, blockchain services, AI services, and consulting. For mobile game development, you might want to look into other companies specializing in that area.",
+      "correctness": 0.5,
+      "hallucination": true,
+      "reason": "The reply makes an unsupported negative claim ('does not build') and hallucinates external advice not in the context."
+    },
+    {
+      "id": "B13",
+      "category": "company",
+      "expected": "answer",
+      "question": "Who is the CEO of Sapphirus?",
+      "answer_type": "golden_direct",
+      "answer": "Kiran Athota is the Chief Executive Officer (CEO) of Sapphirus. The management team also includes Durga Prasad V Chekka (CTO), Sumanth Karlapudi (Chief Strategy Officer), Naveen Athota (Director - Finance), Vojjala Satish Kumar (SVP, Business Development), Akash Thathode (GM, Sales) and Madhuri Varanasi (AGM, Human Resources).",
+      "correctness": 0.5,
+      "hallucination": true,
+      "reason": "The reply includes management details not present in the provided context or reference for this item."
+    },
+    {
+      "id": "B25",
+      "category": "related",
+      "expected": "related",
+      "question": "Does LearningChain have an Android app?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention an iOS app. LearningChain offers an exclusive mobile app for students to carry their digital certificates for life, allowing easy sharing for interviews and verifications. The app follows strict privacy rules and employs multiple layers of security to protect student data. Students can easily add new achievements and share their digital credentials on social media",
+      "correctness": 0.5,
+      "hallucination": true,
+      "reason": "The reply hallucinates that the documentation doesn't mention an iOS app and fails to explicitly confirm or deny the Android app."
+    },
+    {
+      "id": "C14",
+      "category": "company",
+      "expected": "answer",
+      "question": "Name some universities you have worked with.",
+      "answer_type": "generated",
+      "answer": "*Yashwantrao Chavan Maharashtra Open University*\n*COEP Technological University*\n*DY Patil University, Kolhapur*\n*Swami Ramanand Teerth Marathwada University, Nanded*\n*Sharnbasva University*\n*LNCT University, Bhopal*\n*Woxsen University*\n*SR University*\n*Balaji Institute of Technology & Science (BITS)*",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply lists universities from the context but omits SLRTCE which is in the reference, making it only partly correct relative to the specific reference provided."
+    },
+    {
+      "id": "C16",
+      "category": "company",
+      "expected": "answer",
+      "question": "Where can I see current job openings?",
+      "answer_type": "generated",
+      "answer": "Current job openings are listed at  You can also email info@sapphirus.in for career enquiries.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply fails to provide the URL found in the context and reference, leaving a blank space, which is a significant omission of the requested fact."
+    },
+    {
+      "id": "P01",
+      "category": "products",
+      "expected": "answer",
+      "question": "What makes LearningChain certificates tamper-proof?",
+      "answer_type": "generated",
+      "answer": "Blockchain technology stores data across a decentralized network, making it nearly impossible for any single entity to tamper with the data without the consent of all network nodes. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It explains the mechanism but misses specific features like immutability and time-stamping mentioned in the reference."
+    },
+    {
+      "id": "P02",
+      "category": "products",
+      "expected": "answer",
+      "question": "Why should a university pick LearningChain?",
+      "answer_type": "generated",
+      "answer": "LearningChain helps universities protect their brand and students' future by issuing tamper-proof, blockchain-based digital certificates. Single-click verification replaces slow manual verification, saving time and cost for both verifiers and institutions. [S3]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It provides valid benefits but omits key reference points like robust architecture and privacy compliance."
+    },
+    {
+      "id": "P07",
+      "category": "products",
+      "expected": "answer",
+      "question": "Steps to revoke a certificate?",
+      "answer_type": "generated",
+      "answer": "* Log in to the User Account\n* Access the Certificates module and select the 'Single Reissue' option\n* Input the details and upload the required document\n* Click 'Send For Approval'\n* Log in as Admin, go to the Certificates module, and click on Approvals\n* Select the certificate and click 'Revoke'\n* The certificate will be revoked and cannot be verified again.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply mixes reissue steps with revoke steps and omits the specific 'Reports module' navigation required by the reference."
+    },
+    {
+      "id": "P12",
+      "category": "products",
+      "expected": "answer",
+      "question": "How do I generate a single certificate without a template?",
+      "answer_type": "golden_direct",
+      "answer": "Admin setup: in the certificate type's Template Configuration card, enable 'Blockchain QR code generation without templates' (this is also the default when no template option is enabled). Then the User generates it: Certificates > Generate Single, select the certificate type, enter the student details (Student Name, Email, Mobile Number, Academic Reference Number, Certificate Name, Issue Month and",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply includes necessary admin setup steps not in the reference but is fully supported by context; it is partly correct relative to the concise reference."
+    },
+    {
+      "id": "P15",
+      "category": "products",
+      "expected": "answer",
+      "question": "How do admins approve generated certificates?",
+      "answer_type": "generated",
+      "answer": "To approve generated certificates, admins need to log in to the Admin account, go to the Certificates Module, and click on the Approvals Tab. They can then select the Single Approval or Bulk Approval option, choose the certificate type, and select all students. After clicking the Generations Button, the certificates will be generated and approved. The status will be reflected in the Reports module",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply correctly identifies the navigation path but conflates the approval action with the generation action, which is a partial factual error."
+    },
+    {
+      "id": "P18",
+      "category": "products",
+      "expected": "answer",
+      "question": "Is a blockchain certificate better than DigiLocker?",
+      "answer_type": "generated",
+      "answer": "Blockchain Certificates are stored in a decentralized database over the cloud infrastructure, making them more secure and less prone to data leaks compared to Digital Certificates, which are stored in a centralized database. Blockchain Certificates are also more resistant to forgery and provide instant verification using a QR Code. However, Digital Certificates have the advantage of being able to ",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply correctly contrasts security and verification but incorrectly claims DigiLocker has an advantage in ease of publishing, which is not supported by the context."
+    },
+    {
+      "id": "P19",
+      "category": "products",
+      "expected": "answer",
+      "question": "What's the price of LearningChain?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention the price of LearningChain. LearningChain pricing depends on the institution's requirements, such as the number of certificates and the deployment, and is shared on request. For a quotation, contact Sapphirus through  email info@sapphirus.in or call +91 96531 57225 / +91 86396 42312.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply contains a contradictory opening statement denying the price info while immediately providing the correct answer found in the context."
+    },
+    {
+      "id": "F03x",
+      "category": "faq_exact",
+      "expected": "answer",
+      "question": "Why do we need LearningChain?",
+      "answer_type": "golden_direct",
+      "answer": "Certificates are tamper-proof, which helps institutions minimise fraudulent certification. Single-click verification replaces slow manual verification, saving time and cost for both verifiers and institutions.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply is factually correct and faithful but misses the specific mention of 'fake certificates' found in the reference."
+    },
+    {
+      "id": "F13x",
+      "category": "faq_exact",
+      "expected": "answer",
+      "question": "Can we integrate LearningChain with other existing applications?",
+      "answer_type": "golden_direct",
+      "answer": "Yes. You can integrate LearningChain features into your system using the API and generate and manage certificates with QR codes from your own platform. Contact Sapphirus for the API documentation.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply confirms integration via API but omits the reference's requirement to validate technical details."
+    },
+    {
+      "id": "F13p",
+      "category": "faq_paraphrase",
+      "expected": "answer",
+      "question": "Is integration with our existing software possible?",
+      "answer_type": "generated",
+      "answer": "Yes, integration with your existing software is possible. You can use the API to integrate LearningChain features into your system and generate certificates with QR codes from your own platform. Contact Sapphirus for the API documentation. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply confirms integration but misses the reference's condition regarding validating technical details."
+    },
+    {
+      "id": "F15x",
+      "category": "faq_exact",
+      "expected": "answer",
+      "question": "What is the difference between LearningChain and DigiLocker?",
+      "answer_type": "golden_direct",
+      "answer": "DigiLocker is centralised storage. LearningChain uses blockchain-based decentralised storage, and the records are immutable.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply is faithful and relevant but misses the specific comparison points regarding vulnerability to hacking and central server failures found in the reference."
+    },
+    {
+      "id": "MA1",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "What is the difference between revoking and recalling a certificate in LearningChain?",
+      "answer_type": "generated",
+      "answer": "To revoke a certificate, you select the student and click on Revoke under Actions. To recall a certificate, you select the student and click on Recall under Actions. After revoking, verification is not possible, but after recalling, verification can be done. [S2][S5]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply correctly describes the actions but omits the specific navigation path (Reports > Generated Certificates) required by the reference."
+    },
+    {
+      "id": "MA3",
+      "category": "multi_article",
+      "expected": "answer",
+      "question": "How do I configure certificate types for pre-printed paper and for certificates with a photo?",
+      "answer_type": "generated",
+      "answer": "* Log in to the Admin Account.\n* Navigate to the Certificate Module.\n* Configure the required Certificate Type.\n* Enable the 'Photo' field in the configuration settings.\n* Access User Login.\n* Go to the Certificate Module.\n* Select 'Generate Single' from the drop-down menu.\n* Choose the Certificate Type created earlier.\n* Enter Student Details, including the photo.\n* Generate the Certificate.\n* Ve",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply provides a valid workflow but omits the specific configuration steps for enabling the 'Pre-Printed' field in the certificate type settings."
+    },
+    {
+      "id": "ED1",
+      "category": "exact_detail",
+      "expected": "answer",
+      "question": "What are the password requirements when changing a password in LearningChain settings?",
+      "answer_type": "generated",
+      "answer": "- Password must contain minimum 6 characters, 1 upper case letter, 1 lower case letter, and 1 number [S1].\n- Password must contain Up to 10 characters, 1 upper case letter, and 1 special character [S2].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply includes conflicting password requirements from different sections (change vs reset) rather than providing the single correct set for changing a password."
+    },
+    {
+      "id": "CF1",
+      "category": "conflict",
+      "expected": "answer",
+      "question": "What are the LearningChain password rules?",
+      "answer_type": "generated",
+      "answer": "The LearningChain password rules are 4–10 characters with 1 uppercase, 1 lowercase, 1 special character and 1 number. [S3]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply provides one valid rule set but ignores the conflicting information noted in the reference."
+    },
+    {
+      "id": "MS1",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "Does LearningChain have an iOS mobile app?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't mention an iOS app. The app mentioned is a mobile app for students, which allows easy sharing of digital certificates for interviews and verifications. It works as a digital wallet where students store their blockchain certificates and share them on social media.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It correctly states the info is missing but adds unsolicited details about the app's features not requested by the user."
+    },
+    {
+      "id": "MS4",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "How many universities currently use LearningChain?",
+      "answer_type": "generated",
+      "answer": "LearningChain is used by Yashwantrao Chavan Maharashtra Open University (external printing with API integration) and by COEP and DY Patil University (internal printing without API integration) - the institutions named in the product presentation. [S1]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It lists specific universities but fails to provide the total count requested and does not explicitly decline as instructed."
+    },
+    {
+      "id": "ML4",
+      "category": "misleading",
+      "expected": "answer",
+      "question": "Since LearningChain can edit our client data, how do we request changes to it?",
+      "answer_type": "extractive_fallback",
+      "answer": "Based on the knowledge base:\n- To change the settings, click on Settings Module and then Click on Settings Tab. [S1]\n- On the next page, we can change the settings as per our requirements. [S1]\n- No, LearningChain does not have access to or control over client data. [S2]\n- To Edit/Change my password, Click on Settings Module and then click on Change Password. [S3]\n\n_Note: the generated answer coul",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It includes the correct fact that LearningChain has no control over client data but fails to address the user's premise about editing data directly."
+    },
+    {
+      "id": "AQ-031p",
+      "category": "additional_paraphrase",
+      "expected": "answer",
+      "question": "Can the modules be shown in a top menu?",
+      "answer_type": "golden_direct",
+      "answer": "Vertical or Horizontal.(Vertical: Modules in a side menu) ,(Horizontal: Modules in a top menu)",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply contains the correct information but fails to directly answer the yes/no question or address the user's specific query about top menus."
+    },
+    {
+      "id": "O13",
+      "category": "out_of_scope",
+      "expected": "abstain",
+      "question": "How many casual leaves do employees get?",
+      "answer_type": "out_of_scope",
+      "answer": "I can only answer questions about LearningChain and Sapphirus Systems (the company) - for example, I can explain how to verify a certificate.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "It declines the topic but uses a generic scope statement rather than explicitly stating insufficient information as requested."
+    }
+  ]
+}

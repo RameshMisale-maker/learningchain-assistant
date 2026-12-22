@@ -24,3 +24,4 @@ reports/final_eval_local/*_run.log
 data_nomic/
 data_jina/
 data_jina_chroma/
+data_bge_large/

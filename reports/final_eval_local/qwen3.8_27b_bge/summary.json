@@ -1,0 +1,294 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 208,
+  "complete": true,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.964,
+    "precision_at_5": 0.72,
+    "mrr": 0.929,
+    "ndcg_at_5": 0.926,
+    "context_precision": 0.902,
+    "precision_sent": 0.784,
+    "context_recall_key_facts": 0.964,
+    "routing_accuracy": 0.989
+  },
+  "generation": {
+    "answer_correctness": 0.986,
+    "pass_rate": 0.981,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "hallucination_rate": 0.0,
+    "hallucination_rate_llm_answers": 0.0,
+    "false_decline_rate": 0.0,
+    "word_correctness_key_facts": 0.851
+  },
+  "by_expected_behaviour": {
+    "abstain": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "answer": {
+      "n": 167,
+      "correctness": 0.991,
+      "pass_rate": 0.988,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "clarify": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "either": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 10,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 13,
+      "correctness": 0.885,
+      "pass_rate": 0.846,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "by_category": {
+    "additional_exact": {
+      "n": 46,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "additional_paraphrase": {
+      "n": 20,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "company": {
+      "n": 22,
+      "correctness": 0.977,
+      "pass_rate": 0.955,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "comparison": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "conflict": {
+      "n": 1,
+      "correctness": 0.0,
+      "pass_rate": 0.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "count_names": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "exact_detail": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_exact": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_paraphrase": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "misleading": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "missing_answer": {
+      "n": 5,
+      "correctness": 0.7,
+      "pass_rate": 0.6,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_article": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_part": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "one_word": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_box": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 14,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "product_term": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 20,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "unclear": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 85,
+    "llm_answers": 95,
+    "domain_agent_used": 22,
+    "latency_p50_ms": 3319,
+    "latency_p95_ms": 18876,
+    "avg_tokens_per_question": 1809.019,
+    "models": [
+      "qwen3.8:27b"
+    ],
+    "latency_llm_p50_ms": 10434,
+    "latency_llm_p95_ms": 22063,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "CF1",
+      "category": "conflict",
+      "expected": "answer",
+      "question": "What are the LearningChain password rules?",
+      "answer_type": "generated",
+      "answer": "The LearningChain password must be **4–10 characters** long and include **1 uppercase letter**, **1 lowercase letter**, **1 special character**, and **1 number** [S3].",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "Uses one password rule from the dataset but ignores the conflicting rule in the reference."
+    },
+    {
+      "id": "MS4",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "How many universities currently use LearningChain?",
+      "answer_type": "generated",
+      "answer": "The exact number of universities isn't published, but our documentation names these:\n- Yashwantrao Chavan Maharashtra Open University [S1] (external printing with API integration)\n- COEP [S1] (internal printing without API integration)\n- DY Patil University [S1] (internal printing without API integration)\n- Madhya Pradesh Bhoj University [S2]\n- COEP Technological University [S2]\n- D Y Patil Univer",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "The chatbot listed the universities from the context instead of declining or stating the total isn't specified, as expected by the reference."
+    },
+    {
+      "id": "C16",
+      "category": "company",
+      "expected": "answer",
+      "question": "Where can I see current job openings?",
+      "answer_type": "generated",
+      "answer": "Current job openings at Sapphirus are listed at  [S1].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply answers the message but omits the actual URL in the text output."
+    },
+    {
+      "id": "MS5",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "Does Sapphirus offer a 24x7 phone support line?",
+      "answer_type": "generated",
+      "answer": "Our documentation doesn't state that Sapphirus offers a 24x7 phone support line. The sources list phone numbers +91 96531 57225 and +91 86396 42312 [S1][S3], but note that the team aims to respond to all enquiries within one business day [S1]. While one source says they welcome your call \"anytime\" [S2], it does not explicitly confirm 24/7 availability.",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The chatbot correctly noted that 24/7 support is not explicitly confirmed, but missed fully declining as per the reference."
+    }
+  ]
+}

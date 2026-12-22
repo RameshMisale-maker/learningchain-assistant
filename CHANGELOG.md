@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22 - Qwen models, self-hosted grader, 24-combination final evaluation
+
+- **Qwen runs on the GPU server** (208 questions each, ChromaDB): qwen3.6 (bge-small / nomic), qwen3.8:27b, qwen3-coder:30b
+  (bge-small / nomic), qwen2.5:7b (bge-small / Jina), qwen2.5vl:7b (bge-small / nomic), Qwen2.5-VL-7B-TR:v3, mistral 7B.
+- **Self-hosted grader:** `scripts/final_eval.py --judge-ollama <model> [--judge-url]` grades with a model on the Ollama
+  server (no daily limit) into `grades_<model>.jsonl` / `summary_<model>.json`; Gemini grades stay in `grades.jsonl`.
+  All 24 combinations re-graded with qwen3.6 (90% pass/fail agreement with Gemini, about 10 points stricter, same
+  ranking, no Qwen-family bias in the calibration). A model never grades its own answers for decisions (Gemini then).
+- **New recommendation:** qwen3.6 + bge-small + pgvector (Gemini 98.1%, same as llama3.3, 6.5 s vs 12.9 s median,
+  ~24 GB vs ~42 GB GPU memory); backup qwen2.5:7b (95.2%, ~5 GB). Top 5 in the final evaluation document.
+
 ## 2026-12-21 - Self-hosted model evaluation (13 combinations), Ollama embeddings, loop retry
 
 - **Evaluated on the GPU server** (208 questions each, ChromaDB): llama3.3 (bge-small / nomic / jina), qwen2.5:7b,

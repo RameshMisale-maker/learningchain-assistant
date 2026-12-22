@@ -1,0 +1,90 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 24,
+  "complete": false,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.958,
+    "precision_at_5": 0.723,
+    "mrr": 0.923,
+    "ndcg_at_5": 0.92,
+    "context_precision": 0.896,
+    "precision_sent": 0.792,
+    "context_recall_key_facts": 0.958,
+    "routing_accuracy": 0.989
+  },
+  "generation": {
+    "answer_correctness": 0.938,
+    "pass_rate": 0.917,
+    "faithfulness": 1.0,
+    "answer_relevance": 0.958,
+    "hallucination_rate": 0.0,
+    "hallucination_rate_llm_answers": 0.0,
+    "false_decline_rate": 0.042,
+    "word_correctness_key_facts": 0.838
+  },
+  "by_expected_behaviour": {
+    "answer": {
+      "n": 24,
+      "correctness": 0.938,
+      "pass_rate": 0.917,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "by_category": {
+    "company": {
+      "n": 18,
+      "correctness": 0.944,
+      "pass_rate": 0.944,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 6,
+      "correctness": 0.917,
+      "pass_rate": 0.833,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 85,
+    "llm_answers": 95,
+    "domain_agent_used": 17,
+    "latency_p50_ms": 2390,
+    "latency_p95_ms": 8703,
+    "avg_tokens_per_question": 1723.413,
+    "models": [
+      "qwen2.5vl:7b"
+    ],
+    "latency_llm_p50_ms": 4949,
+    "latency_llm_p95_ms": 10400,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "C16",
+      "category": "company",
+      "expected": "answer",
+      "question": "Where can I see current job openings?",
+      "answer_type": "clarification",
+      "answer": "Are you looking for job openings in Sapphirus or LearningChain?\n\n- Sapphirus\n- LearningChain",
+      "correctness": 0,
+      "hallucination": false,
+      "reason": "Asks a unnecessary clarification question instead of providing the direct URL provided in the context."
+    },
+    {
+      "id": "P02",
+      "category": "products",
+      "expected": "answer",
+      "question": "Why should a university pick LearningChain?",
+      "answer_type": "generated",
+      "answer": "> Certificates are tamper-proof, which helps institutions minimize fraudulent certification. Single-click verification replaces slow manual verification, saving time and cost for both verifiers and institutions. [S3]",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply mentions tamper-proof certificates and manual verification savings, missing specific points from the primary reference."
+    }
+  ]
+}
