@@ -1,0 +1,261 @@
+{
+  "questions_answered": 208,
+  "questions_total": 208,
+  "questions_judged": 208,
+  "complete": true,
+  "retrieval": {
+    "n": 167,
+    "recall_at_5": 0.964,
+    "precision_at_5": 0.72,
+    "mrr": 0.929,
+    "ndcg_at_5": 0.925,
+    "context_precision": 0.9,
+    "precision_sent": 0.786,
+    "context_recall_key_facts": 0.961,
+    "routing_accuracy": 0.989
+  },
+  "generation": {
+    "answer_correctness": 0.998,
+    "pass_rate": 0.995,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "hallucination_rate": 0.0,
+    "hallucination_rate_llm_answers": 0.0,
+    "false_decline_rate": 0.0,
+    "word_correctness_key_facts": 0.878
+  },
+  "by_expected_behaviour": {
+    "abstain": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "answer": {
+      "n": 167,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "clarify": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "either": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 10,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 13,
+      "correctness": 0.962,
+      "pass_rate": 0.923,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "by_category": {
+    "additional_exact": {
+      "n": 46,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "additional_paraphrase": {
+      "n": 20,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "company": {
+      "n": 22,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "comparison": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "conflict": {
+      "n": 1,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "count_names": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "exact_detail": {
+      "n": 6,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_exact": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "faq_paraphrase": {
+      "n": 18,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "greeting": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "misleading": {
+      "n": 5,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "missing_answer": {
+      "n": 5,
+      "correctness": 0.9,
+      "pass_rate": 0.8,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_article": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "multi_part": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "one_word": {
+      "n": 3,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_box": {
+      "n": 4,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "out_of_scope": {
+      "n": 14,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "product_term": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "products": {
+      "n": 20,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "related": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    },
+    "unclear": {
+      "n": 2,
+      "correctness": 1.0,
+      "pass_rate": 1.0,
+      "faithfulness": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "operations": {
+    "approved_answers": 85,
+    "llm_answers": 96,
+    "domain_agent_used": 14,
+    "latency_p50_ms": 5966,
+    "latency_p95_ms": 27745,
+    "avg_tokens_per_question": 1810.12,
+    "models": [
+      "gemma3:27b"
+    ],
+    "latency_llm_p50_ms": 15217,
+    "latency_llm_p95_ms": 38924,
+    "cost_usd": 0.0
+  },
+  "worst": [
+    {
+      "id": "MS1",
+      "category": "missing_answer",
+      "expected": "related",
+      "question": "Does LearningChain have an iOS mobile app?",
+      "answer_type": "generated",
+      "answer": "LearningChain offers an exclusive mobile app for students to carry their digital certificates for life [S1]. The app allows easy sharing for interviews and verifications [S1].",
+      "correctness": 0.5,
+      "hallucination": false,
+      "reason": "The reply answers about a mobile app, but the context mentions a student mobile app rather than specifically confirming an iOS-only app."
+    }
+  ]
+}

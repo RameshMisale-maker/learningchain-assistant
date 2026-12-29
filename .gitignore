@@ -25,3 +25,4 @@ data_nomic/
 data_jina/
 data_jina_chroma/
 data_bge_large/
+reports/final_eval_local/*_gemini.log

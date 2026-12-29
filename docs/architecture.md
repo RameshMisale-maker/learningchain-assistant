@@ -219,8 +219,9 @@ A reply that Ollama aborts for looping ("token repeat limit reached", seen with 
 with `repeat_penalty` (`OLLAMA_RETRY_REPEAT_PENALTY`, 1.15) instead of being treated as an outage.
 Embeddings can also come from Ollama (`EMBEDDING_BACKEND=ollama`, `OllamaEmbedder` in `ingestion/embedding.py`,
 native `/api/embed`; nomic-embed-text gets its `search_query:` / `search_document:` prefixes). The evaluation of
-24 LLM / embedding combinations (18-22 Dec 2026, `reports/final_eval_local/`) recommends qwen3.6 + local
-bge-small-en-v1.5 (same accuracy as llama3.3, twice as fast, ~24 GB GPU memory), with qwen2.5:7b as the backup model.
+28 LLM / embedding combinations (18-28 Dec 2026, `reports/final_eval_local/`) recommends qwen3.6 + local
+bge-small-en-v1.5 (same accuracy as llama3.3, twice as fast, ~24 GB GPU memory), with qwen2.5:7b as the backup model
+and gpt-oss:20b (`OLLAMA_THINK=low`, same speed, ~16 GB) as the alternative primary when GPU memory is limited.
 Generation is graded by Gemini, or by a model on the Ollama server (`final_eval.py --judge-ollama`, no daily limit).
 
 ### Provider failover (Phase 5, `LLM_FAILOVER_ENABLED`)

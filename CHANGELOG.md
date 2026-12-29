@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 - Alternative LLMs, final top 5 for production
+
+- **Alternative LLMs on the GPU server** (208 questions each, bge-small, ChromaDB, graded by Gemini and qwen3.6):
+  gpt-oss:20b (97.6%, 6.5 s median, ~16 GB, `OLLAMA_THINK=low`), gemma3:27b (99.5%, 15.2 s, ~20 GB),
+  mistral-small (98.6%, 10.0 s, ~15 GB), phi4 (94.2%, 4 unfinished answers, ~11 GB).
+- **Final top 5 for production** (Gemini pass rate of at least 95%, then speed and GPU memory): qwen3.6 (primary),
+  gpt-oss:20b (alternative primary, less GPU memory), mistral-small, qwen3.8:27b, qwen2.5:7b (lightweight backup).
+  Recommendation unchanged: qwen3.6 + bge-small + pgvector, backup qwen2.5:7b.
+- Reports: `reports/Chatbot_Alternative_LLM_Models_Evaluation_28Dec2026.docx`,
+  `reports/Chatbot_Final_Model_Evaluation_Top5_LLMs_29Dec2026.docx`.
+
 ## 2026-12-22 - Qwen models, self-hosted grader, 24-combination final evaluation
 
 - **Qwen runs on the GPU server** (208 questions each, ChromaDB): qwen3.6 (bge-small / nomic), qwen3.8:27b, qwen3-coder:30b
