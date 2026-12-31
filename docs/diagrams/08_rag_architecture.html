@@ -217,7 +217,7 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
 <text x="638" y="1157" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">office? website? → direct</text>
   <rect x="340" y="1035" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="358" y="1068" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Hybrid search</text>
-  <text x="358" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">dense 40 + BM25 40</text>
+  <text x="358" y="1094" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">pgvector 40 + BM25 40</text>
   <text x="358" y="1115" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">relative score fusion</text>
   <text x="358" y="1136" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">multi-query (RAG-Fusion)</text>
 <text x="358" y="1157" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">+ planner agent: doc-word queries</text>
@@ -406,7 +406,7 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
   <rect x="340" y="2220" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="358" y="2253" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">Vector store</text>
   <text x="358" y="2279" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">PostgreSQL + pgvector</text>
-  <text x="358" y="2300" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">versioned collections</text>
+  <text x="358" y="2300" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">cosine search · versions</text>
   <text x="358" y="2321" fill="#a9cdee" font-size="14" font-weight="400" text-anchor="start">shared by all API replicas</text>
   <rect x="620" y="2220" width="250" height="130" rx="12" fill="#0a4a80"/>
   <text x="638" y="2253" fill="#ffffff" font-size="19" font-weight="600" text-anchor="start">nginx (TLS) + limiter</text>
@@ -438,7 +438,7 @@ td code { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
     <span class="chip">Products: <b>sapphirus</b> (default, company + products) · <b>learningchain</b> (products)</span>
     <span class="chip">LLM: <b>Groq gpt-oss-120b → gpt-oss-20b</b> (rate-limited model skipped until its limit resets; + optional free 2nd provider)</span>
     <span class="chip">Embeddings: <b>bge-small-en-v1.5</b> (local)</span>
-    <span class="chip">Search: <b>dense 40 + BM25 40, relative fusion, multi-query</b></span>
+    <span class="chip">Search: <b>pgvector 40 + BM25 40, relative fusion, multi-query</b></span>
     <span class="chip">Rerank: <b>ms-marco-MiniLM-L-6-v2</b>, top 5</span>
     <span class="chip">Database: <b>SQLite / PostgreSQL</b>, Alembic 0001-0008</span>
     <span class="chip">Replies: <b>English only</b> (other languages understood)</span>

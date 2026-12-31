@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31 - pgvector in use, five LLMs re-evaluated on it
+
+- `.env` switched to `VECTOR_BACKEND=pgvector` (PostgreSQL 17 + pgvector 1.0); 997 chunks copied from Chroma, vectors verified.
+- New `scripts/check_db_connection.py`: read-only check of the connection, extension and stored chunks.
+- **pgvector vs ChromaDB** (208 questions, bge-small, Gemini grader), pass rate pgvector / Chroma: qwen3.6 99.0 / 98.1%,
+  qwen3.8:27b 99.0 / 98.1%, llama3.3 98.1 / 98.1%, qwen2.5:7b 96.2 / 95.2%, mistral 95.7 / 94.2%. Recall@5 identical per LLM.
+- Diagram `docs/diagrams/20_Chatbot_pgvector_Architecture`; `08_rag_architecture` names pgvector in search and storage.
+
 ## 2026-12-29 - Alternative LLMs, final top 5 for production
 
 - **Alternative LLMs on the GPU server** (208 questions each, bge-small, ChromaDB, graded by Gemini and qwen3.6):

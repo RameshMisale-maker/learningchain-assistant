@@ -294,6 +294,9 @@ Langfuse tracing is deliberately not enabled (extra paid service); the request l
 - **Vector store:** PostgreSQL + pgvector (`VECTOR_BACKEND=pgvector`, `PGVECTOR_URL` or the PostgreSQL `DATABASE_URL`),
   shared by every API process; versioned collections `<prefix><kb>_v<id>`. Chroma and NumPy remain as alternative
   backends; `scripts/migrate_chroma_to_pgvector.py` copies an existing Chroma index without re-embedding.
+  In use since 31 Dec 2026 (PostgreSQL 17 + pgvector 1.0, 997 chunks copied from Chroma); check the connection with
+  `python scripts/check_db_connection.py`. Diagram of this setup:
+  [`20_Chatbot_pgvector_Architecture.svg`](diagrams/20_Chatbot_pgvector_Architecture.svg).
 - **Runtime:** FastAPI + uvicorn (one worker), background ingestion worker and ops scheduler threads.
 - **Front ends:** chat page + embeddable widget (`/chat`, `/widget.js`; texts from `/api/v1/ui`), admin console
   (`/admin`), OpenAI-compatible API (`/v1/chat/completions`, Open WebUI), Streamlit Community Cloud demo.
